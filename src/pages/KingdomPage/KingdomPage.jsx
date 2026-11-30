@@ -1,4 +1,7 @@
 import { EXPANDED_LESSONS } from '../../activities/floorplanning/expanded/fpExpandedCurriculumData.js';
+import { CTS_EXPANDED_CURRICULUM } from '../../activities/cts/expanded/ctsCurriculumData.js';
+import { RT_EXPANDED_CURRICULUM } from '../../activities/routing/expanded/rtExpandedCurriculumData.js';
+import CTSStudioPage from '../CTSStudioPage/CTSStudioPage.jsx';
 /**
  * KingdomPage.jsx
  * ================
@@ -22,6 +25,7 @@ import {
   getKingdomStatus,
   getKingdomXP,
   isKingdomUnlocked,
+  isLevelUnlocked,
   getKingdomSanityChecks,
   countPassedKingdomSanityChecks,
   areAllKingdomLevelsCompleted,
@@ -81,11 +85,29 @@ const FP_MODULES = [
   },
 ];
 
+const CTS_MODULES = [
+  {
+    num: 2,
+    title: 'Module 2: Hands-On CAD Engineering & Optimization (Labs 6–12)',
+    desc: 'Wire RC delay mitigation, fanout/cap constraints, centroid clustering, macro blockage avoidance, low-power clock gating, useful skew optimization, and 12-Gate SoC Capstone.',
+    range: ['cts-6', 'cts-7', 'cts-8', 'cts-9', 'cts-10', 'cts-11', 'cts-12'],
+  },
+];
+
+const RT_MODULES = [
+  {
+    num: 2,
+    title: 'Module 2: Deeper Routing Engineering Laboratories (RT-6–RT-9)',
+    desc: 'Hands-on GCell global congestion balancing, Lee BFS shortest-path maze routing, detailed M1–M2 DRC/connectivity repair, and Elmore RC timing-driven layer promotion.',
+    range: ['rt-6', 'rt-7', 'rt-8', 'rt-9'],
+  },
+];
+
 export default function KingdomPage({ isExploreMode = false }) {
   const { kingdomId } = useParams();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { player, passSanityCheck } = usePlayer();
+  const { player, passSanityCheck, isHydrated } = usePlayer();
 
   const isExplore = Boolean(isExploreMode || location.pathname.startsWith('/explore'));
   const checkParam = searchParams.get('check');
@@ -101,6 +123,9 @@ export default function KingdomPage({ isExploreMode = false }) {
   const [auditMode, setAuditMode] = useState('student');
   const [demoDefect, setDemoDefect] = useState(false);
   const [studentAuditInfo, setStudentAuditInfo] = useState(null);
+
+  // In-page embedded studio workspace toggle (CTS banner)
+  const [showInlineStudio, setShowInlineStudio] = useState(false);
 
   // Find kingdom by ID from central data
   const kingdom = KINGDOMS.find((k) => k.id === kingdomId);
@@ -118,12 +143,18 @@ export default function KingdomPage({ isExploreMode = false }) {
   ).length;
   const levelsDone = areAllKingdomLevelsCompleted(player, kingdomId);
 
-  // Expanded Floorplanning lessons count (31 expanded + 5 core = 36 total)
-  const expandedLessonsList = kingdomId === 'floorplanning' ? Object.keys(EXPANDED_LESSONS) : [];
-  const expandedCompleted = kingdomId === 'floorplanning'
+  // Expanded lessons count (Floorplanning: 31+5=36, CTS: 7+5=12, Routing: 4+5=9)
+  const expandedLessonsList = kingdomId === 'floorplanning'
+    ? Object.keys(EXPANDED_LESSONS)
+    : kingdomId === 'cts'
+    ? Object.keys(CTS_EXPANDED_CURRICULUM)
+    : kingdomId === 'routing'
+    ? Object.keys(RT_EXPANDED_CURRICULUM)
+    : [];
+  const expandedCompleted = (kingdomId === 'floorplanning' || kingdomId === 'cts' || kingdomId === 'routing')
     ? expandedLessonsList.filter((id) => player.levelProgress?.[id]?.completed).length
     : 0;
-  const totalDisplayLevels = kingdomId === 'floorplanning'
+  const totalDisplayLevels = (kingdomId === 'floorplanning' || kingdomId === 'cts' || kingdomId === 'routing')
     ? kingdom.levels.length + expandedLessonsList.length
     : kingdom.levels.length;
   const totalDisplayCompleted = completedLevels + expandedCompleted;
@@ -192,6 +223,7 @@ export default function KingdomPage({ isExploreMode = false }) {
 
   // Automatically open terminal if bookmarkable ?check= query parameter matches
   useEffect(() => {
+    if (!isHydrated) return;
     if (checkParam && kingdom) {
       if (activeCheck?.id !== checkParam) {
         const found = (kingdom.sanityChecks || []).find((c) => c.id === checkParam);
@@ -202,7 +234,13 @@ export default function KingdomPage({ isExploreMode = false }) {
     } else if (!checkParam && activeCheck) {
       setActiveCheck(null);
     }
-  }, [checkParam, kingdom, activeCheck]);
+  }, [isHydrated, checkParam, kingdom, activeCheck]);
+
+  // Keep open sanity audit modal context synchronized with player progress after storage hydration/updates
+  useEffect(() => {
+    if (!isHydrated || !activeCheck) return;
+    setStudentAuditInfo(getStudentDesignForSanityCheck(player, activeCheck.id));
+  }, [isHydrated, player, activeCheck]);
 
 
   // ESC key closes active verification modal (Fix 07)
@@ -341,8 +379,8 @@ export default function KingdomPage({ isExploreMode = false }) {
               <div className="kingdom-page__stat-item">
                 <span className="kingdom-page__stat-label">Levels</span>
                 <span className="kingdom-page__stat-value">
-                  {kingdom.id === 'floorplanning'
-                    ? (isExplore ? '36 Lessons' : `${totalDisplayCompleted}/36`)
+                  {(kingdom.id === 'floorplanning' || kingdom.id === 'cts' || kingdom.id === 'routing')
+                    ? (isExplore ? `${totalDisplayLevels} Lessons` : `${totalDisplayCompleted}/${totalDisplayLevels}`)
                     : (isExplore ? `${kingdom.levels.length} Available` : `${completedLevels}/${kingdom.levels.length}`)}
                 </span>
               </div>
@@ -381,7 +419,7 @@ export default function KingdomPage({ isExploreMode = false }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               <span style={{ fontSize: '1.5rem' }}>🧭</span>
               <div>
-                <strong>Explore Sandbox Active:</strong> All {kingdom.id === 'floorplanning' ? 36 : kingdom.levels.length} lessons and {totalSanity} sanity checks in {kingdom.name} are unlocked for free browsing. Simulations run ephemerally and Normal Game progress remains isolated.
+                <strong>Explore Sandbox Active:</strong> All {(kingdom.id === 'floorplanning' || kingdom.id === 'cts' || kingdom.id === 'routing') ? totalDisplayLevels : kingdom.levels.length} lessons and {totalSanity} sanity checks in {kingdom.name} are unlocked for free browsing. Simulations run ephemerally and Normal Game progress remains isolated.
               </div>
             </div>
             <Link to="/explore" className="btn btn--secondary btn--sm">
@@ -409,6 +447,66 @@ export default function KingdomPage({ isExploreMode = false }) {
         {/* Unlocked content */}
         {(unlocked || isExplore) && (
           <>
+            {kingdom.id === 'cts' && (
+              <div className="kingdom-external-lab-card cts-studio-banner" data-testid="cts-studio-banner" style={{ border: '2px solid #0284c7', background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.08), rgba(30, 58, 95, 0.12))' }}>
+                <div className="kingdom-external-lab-info">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
+                    <h3>⚡ Clock Tree Synthesis (CTS) Learning Studio</h3>
+                    <span className="badge badge--available">Interactive Educational Model</span>
+                  </div>
+                  <p>
+                    Build and inspect a clock-distribution tree. Explore buffer sizing, estimated Elmore-style wire delay, clock arrival differences, setup/hold examples, and modelled design-rule diagnostics. Start with the guided workspace here; advanced editing stays opt-in.
+                  </p>
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    data-testid="cts-studio-inline-toggle"
+                    aria-expanded={showInlineStudio}
+                    onClick={() => setShowInlineStudio((visible) => !visible)}
+                    style={{ fontWeight: 800 }}
+                  >
+                    {showInlineStudio ? '▲ Collapse In-Page CTS Studio' : '🌲 Open CTS Studio in This Page'}
+                  </button>
+                  <Link
+                    to={isExplore ? "/explore/studio/cts" : "/studio/cts"}
+                    className="btn btn--secondary"
+                  >
+                    Full-Screen Studio
+                  </Link>
+                </div>
+                {showInlineStudio && (
+                  <div data-testid="cts-inline-studio" style={{ width: '100%', marginTop: '1rem' }}>
+                    <CTSStudioPage isExploreMode={isExplore} embedded />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {kingdom.id === 'routing' && (
+              <div className="kingdom-external-lab-card">
+                <div className="kingdom-external-lab-info">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
+                    <h3>🛣️ Lightweight Routing Workbench Studio</h3>
+                    <span className="badge badge--available">Interactive Track &amp; Via Sandbox</span>
+                  </div>
+                  <p>
+                    Practice manual orthogonal wire routing, Lee BFS auto-routing, M1–M6 layer selection, via placement, short/DRC diagnostics, and live RC Elmore delay calculations.
+                  </p>
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <Link
+                    to={isExplore ? '/explore/studio/routing' : '/studio/routing'}
+                    className="btn btn--primary"
+                    data-testid="launch-routing-studio-btn"
+                  >
+                    🛣️ Launch Routing Workbench
+                  </Link>
+                </div>
+              </div>
+            )}
+
             {/* Progress bar in normal mode */}
             {!isExplore && (
               <div className="kingdom-page__progress-section">
@@ -725,6 +823,198 @@ export default function KingdomPage({ isExploreMode = false }) {
                                   >
                                     {completed ? '✓ Review' : isCapstone ? '🚀 Launch Capstone' : '▶ Start'}
                                   </Link>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </details>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* ─── CLOCK TREE SYNTHESIS COMPLETE CURRICULUM MODULES (CTS-6 to CTS-12) ─── */}
+            {kingdom.id === 'cts' && (
+              <div className="kingdom-page__section-wrapper" style={{ marginTop: '2.5rem' }}>
+                <div className="kingdom-page__section-title-row">
+                  <div>
+                    <h2 className="kingdom-page__levels-title">
+                      🎓 Part 2: Advanced CTS Curriculum (Labs 6 – 12)
+                    </h2>
+                    <p style={{ color: '#64748b', fontSize: '0.88rem', margin: '0.25rem 0 0' }}>
+                      7 hands-on CAD engineering laboratories covering wire RC delay mitigation, fanout limits, centroid clustering, macro blockage routing, low-power clock gating, useful skew optimization, and 12-Gate Capstone.
+                    </p>
+                  </div>
+                  <span className="badge badge--available">
+                    7 Advanced CAD Labs
+                  </span>
+                </div>
+
+                <div className="fp-curriculum-modules-list" style={{ marginTop: '1rem' }}>
+                  {CTS_MODULES.map((mod) => {
+                    const modCompletedCount = mod.range.filter((lvlId) => player.levelProgress?.[lvlId]?.completed).length;
+                    return (
+                      <details key={mod.num} className="fp-curriculum-module fp-module-accordion" open>
+                        <summary className="fp-curriculum-module__header">
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                            <span style={{ fontWeight: 800, color: '#0284c7' }}>{mod.title}</span>
+                            <span style={{ fontSize: '0.75rem', color: '#64748b' }}>({mod.range.length} Lessons)</span>
+                            <span className="fp-module-progress-chip">
+                              {modCompletedCount}/{mod.range.length} Done
+                            </span>
+                          </div>
+                          <span style={{ fontSize: '0.78rem', color: '#0284c7', fontWeight: 700 }}>Expand / Collapse</span>
+                        </summary>
+                        <p style={{ padding: '0.5rem 1.25rem 0', margin: 0, fontSize: '0.82rem', color: '#64748b' }}>
+                          {mod.desc}
+                        </p>
+                        <div className="fp-curriculum-module__body">
+                          {mod.range.map((lvlId) => {
+                            const lData = CTS_EXPANDED_CURRICULUM[lvlId];
+                            if (!lData) return null;
+                            const completed = Boolean(player.levelProgress?.[lvlId]?.completed);
+                            const isCapstone = lvlId === 'cts-12';
+                            const isUnlocked = isExplore || isLevelUnlocked(player, kingdom, { id: lvlId });
+
+                            return (
+                              <div
+                                key={lvlId}
+                                className={`fp-lesson-card ${isCapstone ? 'fp-lesson-card--capstone' : ''} ${!isUnlocked ? 'fp-lesson-card--locked' : ''}`}
+                                style={!isUnlocked ? { opacity: 0.65 } : undefined}
+                              >
+                                <div className="fp-lesson-card__header">
+                                  <span className="fp-lesson-card__id">{lvlId.toUpperCase()}</span>
+                                  {isCapstone && (
+                                    <span className="fp-capstone-badge">🏆 CTS Capstone</span>
+                                  )}
+                                  {completed && (
+                                    <span className="badge badge--completed" style={{ fontSize: '0.68rem', padding: '0.1rem 0.45rem' }}>✓ Done</span>
+                                  )}
+                                  {!completed && !isUnlocked && (
+                                    <span style={{ color: '#64748b', fontSize: '0.72rem', fontWeight: 700 }}>🔒 Locked</span>
+                                  )}
+                                </div>
+                                <h4 className="fp-lesson-card__title">{lData.title}</h4>
+                                <p className="fp-lesson-card__desc">{lData.subtitle}</p>
+                                <div className="fp-lesson-card__footer">
+                                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#b45309' }}>
+                                    ⭐ +{lData.xpReward} XP
+                                  </span>
+                                  {isUnlocked ? (
+                                    <Link
+                                      to={isExplore ? `/explore/kingdom/cts/level/${lvlId}` : `/kingdom/cts/level/${lvlId}`}
+                                      className={`btn ${completed ? 'btn--secondary' : isCapstone ? 'btn--primary' : 'btn--secondary'} btn--sm`}
+                                      style={{ fontSize: '0.75rem' }}
+                                    >
+                                      {completed ? '✓ Review' : isCapstone ? '🚀 Launch Capstone' : '▶ Start'}
+                                    </Link>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      disabled
+                                      className="btn btn--secondary btn--sm"
+                                      style={{ fontSize: '0.75rem', opacity: 0.5, cursor: 'not-allowed' }}
+                                      title="Complete previous CTS lesson to unlock"
+                                    >
+                                      🔒 Locked
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </details>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* ─── DEEPER ROUTING CURRICULUM MODULES (RT-6 to RT-9) ─── */}
+            {kingdom.id === 'routing' && (
+              <div className="kingdom-page__section-wrapper" style={{ marginTop: '2.5rem' }}>
+                <div className="kingdom-page__section-title-row">
+                  <div>
+                    <h2 className="kingdom-page__levels-title">
+                      🎓 Part 2: Deeper Routing Labs (RT-6 – RT-9)
+                    </h2>
+                    <p style={{ color: '#64748b', fontSize: '0.88rem', margin: '0.25rem 0 0' }}>
+                      Hands-on engineering labs covering GCell congestion overflow, Lee BFS maze routing, multilayer DRC &amp; connectivity verification, and Elmore RC timing-driven routing.
+                    </p>
+                  </div>
+                  <span className="badge badge--available">
+                    4 Deeper Labs
+                  </span>
+                </div>
+
+                <div className="fp-curriculum-modules-list" style={{ marginTop: '1rem' }}>
+                  {RT_MODULES.map((mod) => {
+                    const modCompletedCount = mod.range.filter((lvlId) => player.levelProgress?.[lvlId]?.completed).length;
+                    return (
+                      <details key={mod.num} className="fp-curriculum-module fp-module-accordion" open>
+                        <summary className="fp-curriculum-module__header">
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                            <span style={{ fontWeight: 800, color: '#0284c7' }}>{mod.title}</span>
+                            <span style={{ fontSize: '0.75rem', color: '#64748b' }}>({mod.range.length} Lessons)</span>
+                            <span className="fp-module-progress-chip">
+                              {modCompletedCount}/{mod.range.length} Done
+                            </span>
+                          </div>
+                          <span style={{ fontSize: '0.78rem', color: '#0284c7', fontWeight: 700 }}>Expand / Collapse</span>
+                        </summary>
+                        <p style={{ padding: '0.5rem 1.25rem 0', margin: 0, fontSize: '0.82rem', color: '#64748b' }}>
+                          {mod.desc}
+                        </p>
+                        <div className="fp-curriculum-module__body">
+                          {mod.range.map((lvlId) => {
+                            const lData = RT_EXPANDED_CURRICULUM[lvlId];
+                            if (!lData) return null;
+                            const completed = Boolean(player.levelProgress?.[lvlId]?.completed);
+                            const isUnlocked = isExplore || isLevelUnlocked(player, kingdom, { id: lvlId });
+
+                            return (
+                              <div
+                                key={lvlId}
+                                className={`fp-lesson-card ${!isUnlocked ? 'fp-lesson-card--locked' : ''}`}
+                                style={!isUnlocked ? { opacity: 0.65 } : undefined}
+                              >
+                                <div className="fp-lesson-card__header">
+                                  <span className="fp-lesson-card__id">{lvlId.toUpperCase()}</span>
+                                  {completed && (
+                                    <span className="badge badge--completed" style={{ fontSize: '0.68rem', padding: '0.1rem 0.45rem' }}>✓ Done</span>
+                                  )}
+                                  {!completed && !isUnlocked && (
+                                    <span style={{ color: '#64748b', fontSize: '0.72rem', fontWeight: 700 }}>🔒 Locked</span>
+                                  )}
+                                </div>
+                                <h4 className="fp-lesson-card__title">{lData.title}</h4>
+                                <p className="fp-lesson-card__desc">{lData.description}</p>
+                                <div className="fp-lesson-card__footer">
+                                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#b45309' }}>
+                                    ⭐ +{lData.xpReward} XP
+                                  </span>
+                                  {isUnlocked ? (
+                                    <Link
+                                      to={isExplore ? `/explore/kingdom/routing/level/${lvlId}` : `/kingdom/routing/level/${lvlId}`}
+                                      className={`btn ${completed ? 'btn--secondary' : 'btn--primary'} btn--sm`}
+                                      style={{ fontSize: '0.75rem' }}
+                                    >
+                                      {completed ? '✓ Review' : '▶ Start'}
+                                    </Link>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      disabled
+                                      className="btn btn--secondary btn--sm"
+                                      style={{ fontSize: '0.75rem', opacity: 0.5, cursor: 'not-allowed' }}
+                                      title="Complete previous Routing lesson to unlock"
+                                    >
+                                      🔒 Locked
+                                    </button>
+                                  )}
                                 </div>
                               </div>
                             );

@@ -242,6 +242,20 @@ export default function ExplorePage() {
                     </Link>
                   </div>
                 )}
+                {k.id === 'cts' && (
+                  <div className="explore-kingdom-card__studio-badge" style={{ marginTop: '0.35rem' }}>
+                    <Link to="/explore/studio/cts">
+                      🌲 Interactive CTS CAD Studio Available ›
+                    </Link>
+                  </div>
+                )}
+                {k.id === 'routing' && (
+                  <div className="explore-kingdom-card__studio-badge" style={{ marginTop: '0.35rem' }}>
+                    <Link to="/explore/studio/routing">
+                      🛣️ Lightweight Routing Workbench Studio ›
+                    </Link>
+                  </div>
+                )}
 
                 {/* 5 Lessons List */}
                 <div className="explore-kingdom-card__lessons">
