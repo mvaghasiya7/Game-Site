@@ -9,7 +9,7 @@
  * and Explore Everything Mode (instant open access, no XP mutation, ephemeral feedback).
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link, Navigate, useLocation } from 'react-router-dom';
 import { usePlayer } from '../../context/PlayerContext.jsx';
 import {
@@ -17,6 +17,8 @@ import {
 } from '../../logic/progressionEngine.js';
 import { KINGDOMS } from '../../data/kingdomsData.js';
 import { EXPANDED_LESSONS } from '../../activities/floorplanning/expanded/fpExpandedCurriculumData.js';
+import { CTS_EXPANDED_CURRICULUM } from '../../activities/cts/expanded/ctsCurriculumData.js';
+import { RT_EXPANDED_CURRICULUM } from '../../activities/routing/expanded/rtExpandedCurriculumData.js';
 import ActivityHost from '../../components/ActivityHost/ActivityHost.jsx';
 import { hasActivity } from '../../activities/activityRegistry.js';
 import { getRTLBlockLevelData } from '../../activities/rtl/rtlBlockLevelsData.js';
@@ -45,25 +47,71 @@ export default function LevelPage({ isExploreMode = false }) {
   let level = kingdom?.levels.find((l) => l.id === levelId);
   const rtlLevelData = kingdomId === 'rtl-understanding' && level ? getRTLBlockLevelData(level.id) : null;
 
-  // Fallback for Floorplanning 2.0 expanded lessons (fp-6 to fp-24)
-  const expandedIds = Object.keys(EXPANDED_LESSONS);
+  // Fallback for expanded lessons (Floorplanning, CTS, and Routing)
+  const expandedIds = kingdomId === 'floorplanning'
+    ? Object.keys(EXPANDED_LESSONS)
+    : kingdomId === 'cts'
+    ? Object.keys(CTS_EXPANDED_CURRICULUM)
+    : kingdomId === 'routing'
+    ? Object.keys(RT_EXPANDED_CURRICULUM)
+    : [];
   const coreLevelCount = kingdom?.levels.length || 0;
   const toExpandedLevel = (id) => {
-    const exp = EXPANDED_LESSONS[id];
-    return {
-      id: exp.id,
-      name: exp.title,
-      title: exp.title,
-      description: exp.description,
-      xpReward: exp.xpReward || 35,
-      starThresholds: exp.starThresholds,
-      duration: exp.duration || '~10 min',
-      module: exp.module,
-      order: coreLevelCount + expandedIds.indexOf(id) + 1,
-      isExpanded: true,
-    };
+    if (kingdomId === 'floorplanning') {
+      const exp = EXPANDED_LESSONS[id];
+      if (!exp) return null;
+      return {
+        id: exp.id,
+        name: exp.title,
+        title: exp.title,
+        description: exp.description,
+        xpReward: exp.xpReward || 35,
+        starThresholds: exp.starThresholds,
+        duration: exp.duration || '~10 min',
+        module: exp.module,
+        order: coreLevelCount + expandedIds.indexOf(id) + 1,
+        isExpanded: true,
+      };
+    }
+    if (kingdomId === 'cts') {
+      const exp = CTS_EXPANDED_CURRICULUM[id];
+      if (!exp) return null;
+      return {
+        id: exp.id,
+        name: exp.title,
+        title: exp.title,
+        description: exp.subtitle || exp.objective,
+        xpReward: exp.xpReward || 55,
+        starThresholds: exp.starThresholds,
+        duration: exp.duration || '~15 min',
+        module: exp.module || 2,
+        order: coreLevelCount + expandedIds.indexOf(id) + 1,
+        isExpanded: true,
+      };
+    }
+    if (kingdomId === 'routing') {
+      const exp = RT_EXPANDED_CURRICULUM[id];
+      if (!exp) return null;
+      return {
+        id: exp.id,
+        name: exp.title,
+        title: exp.title,
+        description: exp.description || exp.subtitle,
+        xpReward: exp.xpReward || 45,
+        starThresholds: exp.starThresholds,
+        duration: exp.duration || '~15 min',
+        module: exp.module || 2,
+        order: coreLevelCount + expandedIds.indexOf(id) + 1,
+        isExpanded: true,
+      };
+    }
+    return null;
   };
-  if (!level && kingdomId === 'floorplanning' && EXPANDED_LESSONS[levelId]) {
+  if (!level && (
+    (kingdomId === 'floorplanning' && EXPANDED_LESSONS[levelId]) ||
+    (kingdomId === 'cts' && CTS_EXPANDED_CURRICULUM[levelId]) ||
+    (kingdomId === 'routing' && RT_EXPANDED_CURRICULUM[levelId])
+  )) {
     level = toExpandedLevel(levelId);
   }
 
@@ -71,11 +119,20 @@ export default function LevelPage({ isExploreMode = false }) {
   const [showHint, setShowHint] = useState(false);
   const [completionData, setCompletionData] = useState(null);
 
+  useEffect(() => {
+    setCompletionData(null);
+    setShowHint(false);
+  }, [kingdomId, levelId]);
+
   if (!kingdom || !level) {
     return <Navigate to={isExplore ? "/explore" : "/world-map"} replace />;
   }
 
-  const isUnlocked = isExplore || level.isExpanded || isLevelUnlocked(player, kingdom, level);
+  const isUnlocked =
+    isExplore ||
+    (kingdom?.id === 'cts' || kingdom?.id === 'routing'
+      ? isLevelUnlocked(player, kingdom, level)
+      : (level.isExpanded || isLevelUnlocked(player, kingdom, level)));
   const isCompleted = player.levelProgress?.[level.id]?.completed ?? false;
   const currentLevelXP = player.levelProgress?.[level.id]?.xpEarned ?? 0;
   const currentLevelStars = player.levelProgress?.[level.id]?.stars ?? 0;
@@ -137,15 +194,19 @@ export default function LevelPage({ isExploreMode = false }) {
   };
 
   // Find adjacent levels for navigation
-  // Expanded Floorplanning lessons (fp-6 … fp-24) continue the sequence after the core levels.
+  // Expanded lessons continue the sequence after the core levels.
   let prevLevel = kingdom.levels.find((l) => l.order === level.order - 1);
   let nextLevel = kingdom.levels.find((l) => l.order === level.order + 1);
   if (level.isExpanded) {
     const idx = expandedIds.indexOf(level.id);
     prevLevel = idx > 0 ? toExpandedLevel(expandedIds[idx - 1]) : kingdom.levels[kingdom.levels.length - 1];
     nextLevel = idx < expandedIds.length - 1 ? toExpandedLevel(expandedIds[idx + 1]) : null;
+  } else if ((kingdom.id === 'cts' || kingdom.id === 'routing') && !nextLevel && expandedIds.length > 0 && level.order === coreLevelCount) {
+    nextLevel = toExpandedLevel(expandedIds[0]);
   }
-  const totalLessons = kingdom.id === 'floorplanning' ? coreLevelCount + expandedIds.length : coreLevelCount;
+  const totalLessons = (kingdom.id === 'floorplanning' || kingdom.id === 'cts' || kingdom.id === 'routing')
+    ? coreLevelCount + expandedIds.length
+    : coreLevelCount;
   const nextKingdom = KINGDOMS.find((k) => k.order === kingdom.order + 1);
 
   // Show full completion overlay when completed
@@ -236,11 +297,9 @@ export default function LevelPage({ isExploreMode = false }) {
             <div className="level-page__badge">
               <span style={{ fontSize: '1.25rem' }}>{kingdom.emoji}</span>
               <span>
-                {kingdom.id === 'floorplanning'
-                  ? `Lesson ${level.order} of 36 · Module ${level.module || 1}`
-                  : (level.isExpanded
-                    ? `Lesson ${level.order} of ${totalLessons} · Module ${level.module}`
-                    : `Level ${level.order} of ${kingdom.levels.length}`)}
+                {(kingdom.id === 'floorplanning' || kingdom.id === 'cts' || kingdom.id === 'routing')
+                  ? `Lesson ${level.order} of ${totalLessons} · Module ${level.module || 1}`
+                  : `Level ${level.order} of ${kingdom.levels.length}`}
               </span>
             </div>
 

@@ -36,6 +36,34 @@ import { validateFPMacroPlacement } from './floorplanning/validators/validateFPM
 import FPKingdomChallenge from './floorplanning/FPKingdomChallenge.jsx';
 import { validateFPKingdom } from './floorplanning/validators/validateFPKingdom.js';
 
+// Kingdom 5: Clock Tree Synthesis (CTS)
+import CTSIntroChallenge from './cts/CTSIntroChallenge.jsx';
+import { validateCTSIntro } from './cts/validators/validateCTSIntro.js';
+import CTSSkewLatencyChallenge from './cts/CTSSkewLatencyChallenge.jsx';
+import { validateCTSSkewLatency } from './cts/validators/validateCTSSkewLatency.js';
+import CTSBufferInsertionChallenge from './cts/CTSBufferInsertionChallenge.jsx';
+import { validateCTSBufferInsertion } from './cts/validators/validateCTSBufferInsertion.js';
+import CTSTopologiesChallenge from './cts/CTSTopologiesChallenge.jsx';
+import { validateCTSTopologies } from './cts/validators/validateCTSTopologies.js';
+import CTSKingdomChallenge from './cts/CTSKingdomChallenge.jsx';
+import { validateCTSKingdom } from './cts/validators/validateCTSKingdom.js';
+import CTSExpandedLessonChallenge from './cts/expanded/CTSExpandedLessonChallenge.jsx';
+import { validateCTSExpandedLesson } from './cts/validators/validateCTSExpandedLesson.js';
+import { CTS_EXPANDED_CURRICULUM } from './cts/expanded/ctsCurriculumData.js';
+
+// Kingdom 6: Routing
+import RTIntroChallenge from './routing/RTIntroChallenge.jsx';
+import { validateRTIntro } from './routing/validators/validateRTIntro.js';
+import RTMetalLayersChallenge from './routing/RTMetalLayersChallenge.jsx';
+import { validateRTMetalLayers } from './routing/validators/validateRTMetalLayers.js';
+import RTViasContactsChallenge from './routing/RTViasContactsChallenge.jsx';
+import { validateRTViasContacts } from './routing/validators/validateRTViasContacts.js';
+import RTSignalIntegrityChallenge from './routing/RTSignalIntegrityChallenge.jsx';
+import { validateRTSignalIntegrity } from './routing/validators/validateRTSignalIntegrity.js';
+import RTKingdomChallenge from './routing/RTKingdomChallenge.jsx';
+import { validateRTKingdom } from './routing/validators/validateRTKingdom.js';
+import { RT_EXPANDED_CURRICULUM } from './routing/expanded/rtExpandedCurriculumData.js';
+
 export const ACTIVITY_REGISTRY = {
   // RTL Understanding — 14-Level Progressive Block Programming Learning Journey
   'rtl-1': {
@@ -168,6 +196,80 @@ export const ACTIVITY_REGISTRY = {
     component: FPKingdomChallenge,
     validator: validateFPKingdom,
   },
+
+  // Clock Tree Synthesis Core (CTS-1 to CTS-5)
+  'cts-1': {
+    levelId: 'cts-1',
+    kingdomId: 'cts',
+    title: 'What is Clock Tree Synthesis (CTS)?',
+    component: CTSIntroChallenge,
+    validator: validateCTSIntro,
+  },
+  'cts-2': {
+    levelId: 'cts-2',
+    kingdomId: 'cts',
+    title: 'Clock Skew and Timing Latency',
+    component: CTSSkewLatencyChallenge,
+    validator: validateCTSSkewLatency,
+  },
+  'cts-3': {
+    levelId: 'cts-3',
+    kingdomId: 'cts',
+    title: 'Buffer Insertion & Transition Slew Control',
+    component: CTSBufferInsertionChallenge,
+    validator: validateCTSBufferInsertion,
+  },
+  'cts-4': {
+    levelId: 'cts-4',
+    kingdomId: 'cts',
+    title: 'Clock Tree Topologies (H-Tree, Spine, Mesh)',
+    component: CTSTopologiesChallenge,
+    validator: validateCTSTopologies,
+  },
+  'cts-5': {
+    levelId: 'cts-5',
+    kingdomId: 'cts',
+    title: 'CTS Kingdom Capstone — Multi-Sink Balancing & ICG',
+    component: CTSKingdomChallenge,
+    validator: validateCTSKingdom,
+  },
+
+  // Routing Core (RT-1 to RT-5)
+  'rt-1': {
+    levelId: 'rt-1',
+    kingdomId: 'routing',
+    title: 'Introduction to Routing (Global & Detailed)',
+    component: RTIntroChallenge,
+    validator: validateRTIntro,
+  },
+  'rt-2': {
+    levelId: 'rt-2',
+    kingdomId: 'routing',
+    title: 'Metal Layer Stacks & Preferred Directions',
+    component: RTMetalLayersChallenge,
+    validator: validateRTMetalLayers,
+  },
+  'rt-3': {
+    levelId: 'rt-3',
+    kingdomId: 'routing',
+    title: 'Via & Contact Rules (Multi-Cut Overhang DRC)',
+    component: RTViasContactsChallenge,
+    validator: validateRTViasContacts,
+  },
+  'rt-4': {
+    levelId: 'rt-4',
+    kingdomId: 'routing',
+    title: 'Signal Integrity & Crosstalk Noise Shielding',
+    component: RTSignalIntegrityChallenge,
+    validator: validateRTSignalIntegrity,
+  },
+  'rt-5': {
+    levelId: 'rt-5',
+    kingdomId: 'routing',
+    title: 'Routing Kingdom Capstone — Multi-Layer LVS & Connectivity',
+    component: RTKingdomChallenge,
+    validator: validateRTKingdom,
+  },
 };
 
 // Register Floorplanning 3.0 Expanded Track (FP-6 through FP-36)
@@ -178,6 +280,34 @@ Object.entries(EXPANDED_LESSONS).forEach(([id, lesson]) => {
     title: lesson.title + ' — ' + lesson.moduleTitle,
     component: FPExpandedLessonChallenge,
     validator: lesson.validate,
+    maxScore: lesson.xpReward,
+    starThresholds: lesson.starThresholds,
+    isExpanded: true,
+  };
+});
+
+// Register CTS 1.1 Expanded Track (CTS-6 through CTS-12)
+Object.entries(CTS_EXPANDED_CURRICULUM).forEach(([id, lesson]) => {
+  ACTIVITY_REGISTRY[id] = {
+    levelId: id,
+    kingdomId: 'cts',
+    title: lesson.title,
+    component: CTSExpandedLessonChallenge,
+    validator: (submission) => validateCTSExpandedLesson({ ...submission, lessonId: id }),
+    maxScore: lesson.xpReward,
+    starThresholds: lesson.starThresholds,
+    isExpanded: true,
+  };
+});
+
+// Register Routing Expanded Track (RT-6 through RT-9)
+Object.entries(RT_EXPANDED_CURRICULUM).forEach(([id, lesson]) => {
+  ACTIVITY_REGISTRY[id] = {
+    levelId: id,
+    kingdomId: 'routing',
+    title: lesson.title,
+    component: lesson.component,
+    validator: lesson.validator,
     maxScore: lesson.xpReward,
     starThresholds: lesson.starThresholds,
     isExpanded: true,

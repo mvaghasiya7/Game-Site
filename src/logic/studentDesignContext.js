@@ -189,15 +189,19 @@ export const SANITY_CHECK_REQUIREMENTS = {
   'rt-lvs': {
     classification: CHECK_CLASSIFICATION.CERTIFIABLE_EDUCATIONAL_CHECK,
     prerequisiteLevels: ['rt-5'],
-    title: 'Layout Versus Schematic (LVS) Netlist Extraction',
-    description: 'Extracts physical interconnect polygons and compares against the logical netlist for opens and shorts.',
+    title: 'Wire/Via Connectivity & Short Audit (Educational LVS)',
+    description: 'Verifies zero electrical shorts and continuous pin-to-pin wire/via connectivity across signal nets (simplified educational model; not transistor SPICE LVS).',
     extractData: (player) => {
       const rt5 = getValidMeasurements(player, 'rt-5') || {};
       return {
         shorts: rt5.shorts,
         hasShorts: rt5.hasShorts,
+        opens: rt5.opens,
         lvsMatch: rt5.lvsMatch,
+        connectivityVerified: rt5.connectivityVerified,
         segments: rt5.segments,
+        netlist: rt5.netlist,
+        vias: rt5.vias,
       };
     },
   },
@@ -212,13 +216,13 @@ export const SANITY_CHECK_REQUIREMENTS = {
     classification: CHECK_CLASSIFICATION.CERTIFIABLE_EDUCATIONAL_CHECK,
     prerequisiteLevels: ['rt-3'],
     title: 'Via Enclosure & Metal Spacing DRC',
-    description: 'Validates metal wire width, spacing, notch rules, and via layer enclosure margins (>= 0.010 µm).',
+    description: 'Validates measured metal-over-via enclosure margins (>= 0.010 µm / 10 nm) and DRC error counts.',
     extractData: (player) => {
       const rt3 = getValidMeasurements(player, 'rt-3') || {};
       return {
         enclosureUm: rt3.viaEnclosureUm ?? rt3.enclosureUm,
         viaEnclosureUm: rt3.viaEnclosureUm ?? rt3.enclosureUm,
-        drcErrors: rt3.drcViolations ?? 0,
+        drcErrors: rt3.drcErrors ?? rt3.drcViolations,
       };
     },
   },

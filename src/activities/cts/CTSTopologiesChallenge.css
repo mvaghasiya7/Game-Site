@@ -1,0 +1,35 @@
+.cts-topologies-challenge {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.cts-topology-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.cts-topology-tab {
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm, 8px);
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+}
+
+.cts-topology-tab:hover {
+  border-color: #0284c7;
+  color: #0369a1;
+}
+
+.cts-topology-tab.active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}

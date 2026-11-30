@@ -19,18 +19,22 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { useParams, Link, Navigate, useSearchParams } from 'react-router-dom';
+import { useParams, Link, Navigate, useSearchParams, useLocation } from 'react-router-dom';
 import { usePlayer } from '../../context/PlayerContext.jsx';
 import { KINGDOMS } from '../../data/kingdomsData.js';
 import { getStudioForKingdom } from '../../data/studiosData.js';
 import { isStudioUnlocked } from '../../logic/progressionEngine.js';
 import FloorplanStudioPage from '../FloorplanStudioPage/FloorplanStudioPage.jsx';
+import CTSStudioPage from '../CTSStudioPage/CTSStudioPage.jsx';
+import RoutingStudioPage from '../RoutingStudioPage/RoutingStudioPage.jsx';
 import './KingdomStudioPage.css';
 
 export default function KingdomStudioPage() {
   const { kingdomId } = useParams();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { player } = usePlayer();
+  const isExplore = Boolean(location.pathname.startsWith('/explore'));
 
   const kingdom = KINGDOMS.find((k) => k.id === kingdomId);
   const studio = getStudioForKingdom(kingdomId);
@@ -54,7 +58,7 @@ export default function KingdomStudioPage() {
     return <Navigate to="/world-map" replace />;
   }
 
-  const unlocked = isStudioUnlocked(player, kingdomId);
+  const unlocked = isExplore || isStudioUnlocked(player, kingdomId);
 
   // RTL tabs definition
   const rtlTabs = [
@@ -213,6 +217,20 @@ export default function KingdomStudioPage() {
             {studio.componentType === 'floorplanning' && (
               <div className="kingdom-studio-fullscreen-mount">
                 <FloorplanStudioPage />
+              </div>
+            )}
+
+            {/* 1b. Clock Tree Synthesis (CTS) Studio */}
+            {studio.componentType === 'cts' && (
+              <div className="kingdom-studio-fullscreen-mount">
+                <CTSStudioPage embedded={true} isExploreMode={isExplore} />
+              </div>
+            )}
+
+            {/* 1c. Routing Workbench Studio */}
+            {studio.componentType === 'routing' && (
+              <div className="kingdom-studio-fullscreen-mount">
+                <RoutingStudioPage isExploreMode={isExplore} />
               </div>
             )}
 
