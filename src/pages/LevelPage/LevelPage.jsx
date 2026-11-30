@@ -19,6 +19,7 @@ import { KINGDOMS } from '../../data/kingdomsData.js';
 import { EXPANDED_LESSONS } from '../../activities/floorplanning/expanded/fpExpandedCurriculumData.js';
 import ActivityHost from '../../components/ActivityHost/ActivityHost.jsx';
 import { hasActivity } from '../../activities/activityRegistry.js';
+import { getRTLBlockLevelData } from '../../activities/rtl/rtlBlockLevelsData.js';
 import './LevelPage.css';
 
 // ─── Stars display ────────────────────────────────────────────────────────────
@@ -42,6 +43,7 @@ export default function LevelPage({ isExploreMode = false }) {
   // Find kingdom and level
   const kingdom = KINGDOMS.find((k) => k.id === kingdomId);
   let level = kingdom?.levels.find((l) => l.id === levelId);
+  const rtlLevelData = kingdomId === 'rtl-understanding' && level ? getRTLBlockLevelData(level.id) : null;
 
   // Fallback for Floorplanning 2.0 expanded lessons (fp-6 to fp-24)
   const expandedIds = Object.keys(EXPANDED_LESSONS);
@@ -68,7 +70,6 @@ export default function LevelPage({ isExploreMode = false }) {
   // States
   const [showHint, setShowHint] = useState(false);
   const [completionData, setCompletionData] = useState(null);
-  const [showStudioModal, setShowStudioModal] = useState(false);
 
   if (!kingdom || !level) {
     return <Navigate to={isExplore ? "/explore" : "/world-map"} replace />;
@@ -296,29 +297,68 @@ export default function LevelPage({ isExploreMode = false }) {
           </div>
         )}
 
-        {/* Level Overview & Concept */}
-        <div className="card level-page__concept-card">
-          <div className="level-page__concept-header">
-            <div>
-              <span className="badge badge--available" style={{ marginBottom: '0.5rem' }}>
-                {kingdom.name} · Level {level.order}
+        {/* ─── A. Level Title ───────────────────────────── */}
+        <div className="level-page__title-card">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.45rem' }}>
+            <span className="badge" style={{ background: '#f1f5f9', color: '#1e293b', fontWeight: 700 }}>
+              {kingdom.name} · Level {level.order}
+            </span>
+            <span className="badge" style={{ background: '#eff6ff', color: '#2563eb', fontWeight: 700 }}>
+              ⭐ {level.xpReward} XP Reward
+            </span>
+            {level.duration && (
+              <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
+                ⏱️ {level.duration}
               </span>
-              <h2 style={{ fontSize: '1.3rem', margin: '0.25rem 0' }}>{level.title}</h2>
-              <p style={{ color: 'var(--color-text-muted)', fontSize: '0.95rem' }}>
-                {level.description}
-              </p>
+            )}
+          </div>
+          <h1 className="level-page__heading">{level.title}</h1>
+        </div>
+
+        {/* ─── B. Concept Explanation (Integrated directly into level page) ───── */}
+        <div className="card level-page__concept-card" style={{ marginBottom: '1.5rem' }}>
+          <div className="level-page__explanation-body">
+            <p className="level-page__explanation-summary">
+              {rtlLevelData?.conceptExplanation?.summary || level.description}
+            </p>
+
+            {rtlLevelData?.conceptExplanation?.keyConcepts && rtlLevelData.conceptExplanation.keyConcepts.length > 0 && (
+              <div className="level-page__concepts-list-wrap">
+                <strong style={{ color: '#0f172a', fontSize: '0.9rem', display: 'block', marginBottom: '0.45rem' }}>
+                  🔑 Key Concepts to Understand:
+                </strong>
+                <ul className="level-page__concepts-list">
+                  {rtlLevelData.conceptExplanation.keyConcepts.map((concept, i) => (
+                    <li key={i}>{concept}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="level-page__why-it-matters">
+              <strong>🔍 Why This Matters in Digital Design:</strong>{' '}
+              {rtlLevelData?.conceptExplanation?.whyItMatters ||
+                (kingdom.id === 'rtl-understanding'
+                  ? `RTL is the foundation of every chip. Mastering "${level.title}" gives you the fundamental mental models that every digital ASIC engineer uses daily — from writing synthesizable Verilog to achieving timing closure.`
+                  : kingdom.id === 'synthesis'
+                  ? `Synthesis converts human-readable RTL into real hardware gates. Understanding "${level.title}" teaches you how EDA tools optimize logic to meet timing, area, and power budgets.`
+                  : kingdom.id === 'floorplanning'
+                  ? `Floorplanning shapes the silicon die. The principles in "${level.title}" directly determine macro placement, power grid robustness, and routing feasibility.`
+                  : `Understanding "${level.title}" in ${kingdom.name} is essential for creating high-performance, error-free silicon hardware.`)}
             </div>
           </div>
         </div>
 
-        {/* Interactive Challenge & Learning Activity Area */}
+        {/* ─── C. Interactive Challenge (Primary Activity) ─────────────────── */}
         <div className="card level-page__activity-card">
           <div className="level-page__activity-header">
-            <span className="level-page__activity-badge">⚔️ Verified Engineering Challenge</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+              <span className="level-page__activity-badge">⚔️ Interactive Challenge</span>
+            </div>
             <span style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
               {isExplore
                 ? `Explore Sandbox Exercise (${level.xpReward} XP nominal value)`
-                : `Demonstrate mastery to earn up to ${level.xpReward} XP`}
+                : `Complete challenge to earn up to ${level.xpReward} XP`}
             </span>
           </div>
 
@@ -375,115 +415,95 @@ export default function LevelPage({ isExploreMode = false }) {
             </Link>
           )}
         </div>
-
-        {/* Quick Assistance / Hint */}
-        <div className="level-page__hint-box">
-          <button
-            type="button"
-            className="btn btn--ghost btn--sm"
-            onClick={() => setShowHint(!showHint)}
-          >
-            {showHint ? '🙈 Hide Hint' : '💡 Need a Hint?'}
-          </button>
-
-          {showHint && (
-            <div className="card level-page__hint-content">
-              <p style={{ fontWeight: 700, marginBottom: '0.25rem', color: '#b45309' }}>
-                💡 Key Hint for {level.title}:
-              </p>
-              <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
-                Analyze the engineering specifications carefully. Verify all required parameters, pin assignments, or logic states before submitting to achieve full certification!
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* Standalone Lab Studio Bridge */}
-        <div style={{ marginTop: '1.5rem', padding: '1rem', background: '#0f172a', borderRadius: '8px', border: '1px solid #1e293b' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
-            <div style={{ fontSize: '0.86rem', color: '#94a3b8' }}>
-              {kingdom.id === 'rtl-understanding' && (
-                <>
-                  <strong style={{ color: '#f1f5f9' }}>⚡ RTL Studio Companion:</strong> Open-ended circuit simulator with live waveforms and Verilog generation.
-                </>
-              )}
-              {(kingdom.id === 'synthesis' || kingdom.id === 'placement' || kingdom.id === 'cts' || kingdom.id === 'routing') && (
-                <>
-                  <strong style={{ color: '#f1f5f9' }}>⏱️ STA Studio Companion:</strong> Multi-corner timing graph analyzer with setup/hold slack path tracing.
-                </>
-              )}
-              {(kingdom.id === 'floorplanning' || kingdom.id === 'filler-cells' || kingdom.id === 'gds') && (
-                <>
-                  <strong style={{ color: '#f1f5f9' }}>🛡️ Physical Design Sign-Off:</strong> Complete this level to generate verified layout parameters for stage sanity checks!
-                </>
-              )}
-            </div>
-
-            {(kingdom.id === 'rtl-understanding' || kingdom.id === 'synthesis' || kingdom.id === 'placement' || kingdom.id === 'cts' || kingdom.id === 'routing') && (
-              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  className="btn btn--secondary btn--sm"
-                  onClick={() => setShowStudioModal(true)}
-                >
-                  ⚡ Open Studio Companion
-                </button>
-                <Link
-                  to={isExplore ? (kingdom.id === 'rtl-understanding' ? '/studio/rtl?from=explore' : `/studio/sta?stage=${kingdom.id}&from=explore`) : (kingdom.id === 'rtl-understanding' ? '/studio/rtl' : `/studio/sta?stage=${kingdom.id}`)}
-                  className="btn btn--ghost btn--sm"
-                >
-                  🖥️ Full Studio
-                </Link>
-                <a
-                  href={kingdom.id === 'rtl-understanding' ? 'https://ppawar-7.github.io/rtl-playground/' : 'https://ppawar-7.github.io/sta-playground/'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn--ghost btn--sm"
-                  style={{ color: '#38bdf8' }}
-                >
-                  External ↗
-                </a>
-              </div>
-            )}
-          </div>
-        </div>
       </div>
 
-      {/* Embedded Studio Companion Modal */}
-      {showStudioModal && (
-        <div className="sanity-modal-overlay" onClick={() => setShowStudioModal(false)}>
-          <div className="sanity-modal" style={{ maxWidth: '1100px', width: '95%' }} onClick={(e) => e.stopPropagation()}>
-            <div className="sanity-modal__header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <span style={{ fontSize: '1.6rem' }}>{kingdom.id === 'rtl-understanding' ? '⚡' : '⏱️'}</span>
-                <div>
-                  <h3 style={{ margin: 0, fontSize: '1.2rem' }}>
-                    {kingdom.id === 'rtl-understanding' ? 'RTL Playground Studio Companion' : 'STA Timing Studio Companion'}
-                  </h3>
-                  <span style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
-                    {kingdom.name} · Level {level.order}
-                  </span>
-                </div>
-              </div>
+      {/* ─── Floating Persistent Hint (Fixed at bottom-right corner while scrolling, level solving only) ─── */}
+      <div
+        className="level-page__floating-hint-anchor"
+        style={{
+          position: 'fixed',
+          bottom: '24px',
+          right: '24px',
+          zIndex: 9999,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-end',
+          gap: '0.65rem',
+          maxWidth: '360px',
+        }}
+      >
+        {showHint && (
+          <div
+            className="card"
+            style={{
+              background: '#fffbeb',
+              border: '2px solid #fde68a',
+              borderRadius: '12px',
+              padding: '1rem 1.15rem',
+              boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.25), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+              color: '#78350f',
+              fontSize: '0.88rem',
+              lineHeight: 1.55,
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.45rem' }}>
+              <strong style={{ color: '#92400e', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                💡 Level Hint: {level.title}
+              </strong>
               <button
                 type="button"
-                className="sanity-modal__close"
-                onClick={() => setShowStudioModal(false)}
+                onClick={() => setShowHint(false)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: '0.95rem',
+                  color: '#92400e',
+                  fontWeight: 800,
+                  padding: '0 4px',
+                }}
+                aria-label="Close Hint"
               >
                 ✕
               </button>
             </div>
-            <div className="sanity-modal__body" style={{ padding: 0 }}>
-              <iframe
-                src={kingdom.id === 'rtl-understanding' ? '/studios/rtl/index.html' : '/studios/sta/index.html'}
-                title="Studio Companion"
-                style={{ width: '100%', height: '650px', border: 'none', display: 'block', background: '#050811' }}
-                sandbox="allow-scripts allow-same-origin allow-forms allow-modals"
-              />
-            </div>
+            {rtlLevelData?.hints && rtlLevelData.hints.length > 0 ? (
+              <ul style={{ margin: 0, paddingLeft: '1.2rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                {rtlLevelData.hints.map((h, i) => (
+                  <li key={i}>{h}</li>
+                ))}
+              </ul>
+            ) : (
+              <p style={{ margin: 0 }}>
+                Focus on the fundamental principles of <em>"{level.title}"</em>. In {kingdom.name}, verify inputs, transitions, and logic states carefully before confirming your solution!
+              </p>
+            )}
           </div>
-        </div>
-      )}
+        )}
+
+        <button
+          type="button"
+          onClick={() => setShowHint(!showHint)}
+          style={{
+            background: showHint ? '#d97706' : '#f59e0b',
+            color: '#ffffff',
+            border: '2px solid #b45309',
+            borderRadius: '9999px',
+            padding: '0.65rem 1.25rem',
+            fontSize: '0.92rem',
+            fontWeight: 800,
+            boxShadow: '0 4px 16px rgba(0, 0, 0, 0.25)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            cursor: 'pointer',
+          }}
+          title={showHint ? 'Hide Hint' : 'Click to reveal level hint'}
+        >
+          <span style={{ fontSize: '1.2rem' }}>💡</span>
+          <span>{showHint ? 'Hide Hint' : 'Hint'}</span>
+        </button>
+      </div>
     </div>
   );
 }

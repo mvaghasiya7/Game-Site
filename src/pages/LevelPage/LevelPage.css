@@ -289,3 +289,57 @@
   .level-page__level-title { font-size: 1.4rem; }
   .level-page__thresholds { flex-direction: column; gap: 0.2rem; }
 }
+
+/* Revised Level Structure Styles */
+.level-page__title-card {
+  margin-bottom: 1.25rem;
+}
+
+.level-page__heading {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.level-page__explanation-body {
+  font-size: 0.95rem;
+  color: #334155;
+  line-height: 1.65;
+}
+
+.level-page__explanation-summary {
+  font-size: 1rem;
+  color: #1e293b;
+  margin: 0 0 1rem;
+}
+
+.level-page__concepts-list-wrap {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.85rem 1.15rem;
+  margin-bottom: 1rem;
+}
+
+.level-page__concepts-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+.level-page__why-it-matters {
+  padding: 0.85rem 1.15rem;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  color: #1e40af;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+

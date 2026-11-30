@@ -1646,3 +1646,53 @@ html, body {
   justify-content: space-between;
 }
 
+/* ==========================================================================
+   Embedded Sandbox Mode (Pure Circuit Sandbox with Gate Palette & Waveforms)
+   ========================================================================== */
+body.sandbox-mode #app-header {
+  display: none !important;
+}
+
+body.sandbox-mode #canvas-tutor-banner {
+  display: none !important;
+}
+
+body.sandbox-mode #right-panel {
+  display: none !important;
+}
+
+body.sandbox-mode .sidebar-tabs {
+  display: none !important;
+}
+
+body.sandbox-mode #lessons-container {
+  display: none !important;
+}
+
+body.sandbox-mode #palette-container {
+  display: block !important;
+}
+
+body.sandbox-mode #app-container {
+  height: 100vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+body.sandbox-mode #main-workspace {
+  flex: 1 1 auto !important;
+  height: calc(100vh - 180px) !important;
+  min-height: 320px !important;
+}
+
+body.sandbox-mode #bottom-panel {
+  height: 180px !important;
+  flex: 0 0 180px !important;
+}
+
+body.sandbox-mode #bottom-panel .drawer-tabs button[data-tab="verilog"],
+body.sandbox-mode #bottom-panel .drawer-tabs button[data-tab="rtl-guide"] {
+  display: none !important;
+}
+
+

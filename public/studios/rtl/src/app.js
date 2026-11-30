@@ -44,9 +44,18 @@ export class RTLPlaygroundApp {
         this.handbook = new HandbookController();
         this._setupAudioControls();
 
+        const urlParams = new URLSearchParams(window.location.search);
+        const isSandboxMode = urlParams.get('mode') === 'sandbox' || urlParams.get('sandbox') === 'true';
+        if (isSandboxMode) {
+            document.body.classList.add('sandbox-mode');
+            if (this.panels) {
+                this.panels.switchDrawerTab('waveform');
+            }
+        }
+
         // Check if user is visiting for the first time
         try {
-            if (!localStorage.getItem('rtl_tour_seen')) {
+            if (!isSandboxMode && !localStorage.getItem('rtl_tour_seen')) {
                 setTimeout(() => {
                     this.tour.open();
                 }, 500);

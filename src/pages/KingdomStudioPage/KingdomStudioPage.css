@@ -1,0 +1,317 @@
+/**
+ * KingdomStudioPage.css
+ * =====================
+ * Layout, header, responsive frames, and terminal styling for Kingdom Studios.
+ */
+
+.kingdom-studio-page {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 64px);
+  background: #0b0f19;
+  color: #f8fafc;
+}
+
+.kingdom-studio-page--fullscreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  height: 100vh;
+}
+
+.kingdom-studio-page__header {
+  background: #111827;
+  border-bottom: 2px solid #2563eb;
+  padding: 1rem 0 0.5rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.kingdom-studio-page__header-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.kingdom-studio-page__nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.88rem;
+}
+
+.kingdom-studio-page__back-link {
+  color: #60a5fa;
+  text-decoration: none;
+  font-weight: 700;
+  transition: color 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.kingdom-studio-page__back-link:hover {
+  color: #93c5fd;
+  text-decoration: underline;
+}
+
+.kingdom-studio-page__divider {
+  color: #4b5563;
+}
+
+.kingdom-studio-page__world-link {
+  color: #94a3b8;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.kingdom-studio-page__world-link:hover {
+  color: #e2e8f0;
+}
+
+.kingdom-studio-page__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.kingdom-studio-page__title-group {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.kingdom-studio-page__emoji {
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.kingdom-studio-page__badge-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.kingdom-studio-page__title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin: 0;
+  color: #ffffff;
+}
+
+.kingdom-studio-page__subtitle {
+  font-size: 0.88rem;
+  color: #94a3b8;
+  margin: 0.15rem 0 0;
+}
+
+.kingdom-studio-page__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* RTL sub-tabs */
+.kingdom-studio-page__tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  margin-top: 0.5rem;
+  border-top: 1px solid #1f2937;
+  padding-top: 0.75rem;
+}
+
+.kingdom-studio-tab {
+  background: #1f2937;
+  border: 1px solid #374151;
+  color: #cbd5e1;
+  border-radius: 8px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.kingdom-studio-tab:hover {
+  background: #374151;
+  color: #ffffff;
+}
+
+.kingdom-studio-tab--active {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+}
+
+/* Content Area */
+.kingdom-studio-page__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.kingdom-studio-fullscreen-mount {
+  flex: 1;
+  min-height: calc(100vh - 120px);
+}
+
+.kingdom-studio-iframe-wrap {
+  flex: 1;
+  width: 100%;
+  min-height: calc(100vh - 130px);
+  background: #050811;
+}
+
+.kingdom-studio-iframe {
+  width: 100%;
+  height: calc(100vh - 130px);
+  border: none;
+  display: block;
+  background: #050811;
+}
+
+.kingdom-studio-page--fullscreen .kingdom-studio-iframe {
+  height: calc(100vh - 110px);
+}
+
+/* Locked card */
+.kingdom-studio-locked-card {
+  max-width: 550px;
+  margin: 0 auto;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  padding: 3rem 2rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.kingdom-studio-locked-card h2 {
+  font-size: 1.6rem;
+  margin: 1rem 0 0.5rem;
+  color: #f8fafc;
+}
+
+.kingdom-studio-locked-card p {
+  color: #94a3b8;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+
+/* STA Stage Banner */
+.kingdom-studio-sta-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.kingdom-studio-sta-banner {
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+  padding: 0.65rem 0;
+}
+
+.kingdom-studio-sta-banner-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kingdom-studio-sta-guide {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.92rem;
+}
+
+/* Sign-off Workbench */
+.kingdom-studio-signoff-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.kingdom-studio-signoff-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #334155;
+  margin-bottom: 1.5rem;
+}
+
+.kingdom-studio-signoff-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .kingdom-studio-signoff-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kingdom-studio-signoff-panel {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.kingdom-studio-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.kingdom-studio-checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.88rem;
+  color: #cbd5e1;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.kingdom-studio-checklist-item input {
+  margin-top: 0.2rem;
+  accent-color: #10b981;
+}
+
+.kingdom-studio-terminal {
+  background: #050811;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 1rem;
+  font-family: 'Fira Code', 'Courier New', monospace;
+  font-size: 0.82rem;
+  min-height: 220px;
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.kingdom-studio-terminal-line {
+  color: #38bdf8;
+  word-break: break-all;
+}

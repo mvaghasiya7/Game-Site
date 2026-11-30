@@ -4,6 +4,9 @@
 import React from 'react';
 
 // Kingdom 1: RTL Understanding
+import RTLBlockLevelChallenge from './rtl/RTLBlockLevelChallenge.jsx';
+import RTLBasicUniversalGatesChallenge from './rtl/RTLBasicUniversalGatesChallenge.jsx';
+import { validateBasicUniversalGates } from './rtl/validators/validateBasicUniversalGates.js';
 import RTLMuxChallenge from './rtl/RTLMuxChallenge.jsx';
 import { validateMuxChallenge } from './rtl/validators/validateMuxChallenge.js';
 import RTLDFFChallenge from './rtl/RTLDFFChallenge.jsx';
@@ -14,6 +17,10 @@ import RTLAccumulatorChallenge from './rtl/RTLAccumulatorChallenge.jsx';
 import { validateAccumulatorChallenge } from './rtl/validators/validateAccumulatorChallenge.js';
 import RTLFSMChallenge from './rtl/RTLFSMChallenge.jsx';
 import { validateFSMChallenge } from './rtl/validators/validateFSMChallenge.js';
+
+// Kingdom 2: Synthesis (The Silicon Foundry)
+import PDKExplorationChallenge from './synthesis/PDKExplorationChallenge.jsx';
+import { validatePDKChallenge } from './synthesis/validators/validatePDKChallenge.js';
 
 // Kingdom 3: Floorplanning
 import FPExpandedLessonChallenge from './floorplanning/expanded/FPExpandedLessonChallenge.jsx';
@@ -30,41 +37,99 @@ import FPKingdomChallenge from './floorplanning/FPKingdomChallenge.jsx';
 import { validateFPKingdom } from './floorplanning/validators/validateFPKingdom.js';
 
 export const ACTIVITY_REGISTRY = {
-  // RTL Understanding
+  // RTL Understanding — 14-Level Progressive Block Programming Learning Journey
   'rtl-1': {
     levelId: 'rtl-1',
     kingdomId: 'rtl-understanding',
-    title: '2:1 Multiplexer — The Core of RTL Dataflow Steering',
-    component: RTLMuxChallenge,
-    validator: validateMuxChallenge,
+    title: 'Meet the Logic Gates',
+    component: RTLBlockLevelChallenge,
   },
   'rtl-2': {
     levelId: 'rtl-2',
     kingdomId: 'rtl-understanding',
-    title: 'D Flip-Flop & Sequential Storage Primitives',
-    component: RTLDFFChallenge,
-    validator: validateDFFChallenge,
+    title: 'Build Your First Logic Circuit',
+    component: RTLBlockLevelChallenge,
   },
   'rtl-3': {
     levelId: 'rtl-3',
     kingdomId: 'rtl-understanding',
-    title: 'Combinational Logic vs. Sequential Storage',
-    component: RTLCombSeqChallenge,
-    validator: validateCombSeqChallenge,
+    title: 'Boolean Logic to Circuit',
+    component: RTLBlockLevelChallenge,
   },
   'rtl-4': {
     levelId: 'rtl-4',
     kingdomId: 'rtl-understanding',
-    title: 'Pipelined Accumulator & Arithmetic Datapath',
-    component: RTLAccumulatorChallenge,
-    validator: validateAccumulatorChallenge,
+    title: 'The NAND and NOR Factory',
+    component: RTLBlockLevelChallenge,
   },
   'rtl-5': {
     levelId: 'rtl-5',
     kingdomId: 'rtl-understanding',
-    title: 'RTL Kingdom Capstone — 1011 Sequence Detector FSM',
-    component: RTLFSMChallenge,
-    validator: validateFSMChallenge,
+    title: 'Combinational Circuit Builder',
+    component: RTLBlockLevelChallenge,
+  },
+  'rtl-6': {
+    levelId: 'rtl-6',
+    kingdomId: 'rtl-understanding',
+    title: 'The Multiplexer Maze',
+    component: RTLBlockLevelChallenge,
+  },
+  'rtl-7': {
+    levelId: 'rtl-7',
+    kingdomId: 'rtl-understanding',
+    title: 'The Decoder Domain',
+    component: RTLBlockLevelChallenge,
+  },
+  'rtl-8': {
+    levelId: 'rtl-8',
+    kingdomId: 'rtl-understanding',
+    title: 'The Adder Workshop',
+    component: RTLBlockLevelChallenge,
+  },
+  'rtl-9': {
+    levelId: 'rtl-9',
+    kingdomId: 'rtl-understanding',
+    title: 'The Sequential Logic Gateway',
+    component: RTLBlockLevelChallenge,
+  },
+  'rtl-10': {
+    levelId: 'rtl-10',
+    kingdomId: 'rtl-understanding',
+    title: 'The Flip-Flop Lab',
+    component: RTLBlockLevelChallenge,
+  },
+  'rtl-11': {
+    levelId: 'rtl-11',
+    kingdomId: 'rtl-understanding',
+    title: 'Counter Construction',
+    component: RTLBlockLevelChallenge,
+  },
+  'rtl-12': {
+    levelId: 'rtl-12',
+    kingdomId: 'rtl-understanding',
+    title: 'The Finite State Machine Adventure',
+    component: RTLBlockLevelChallenge,
+  },
+  'rtl-13': {
+    levelId: 'rtl-13',
+    kingdomId: 'rtl-understanding',
+    title: 'RTL Thinking Challenge',
+    component: RTLBlockLevelChallenge,
+  },
+  'rtl-14': {
+    levelId: 'rtl-14',
+    kingdomId: 'rtl-understanding',
+    title: 'The RTL Architect',
+    component: RTLBlockLevelChallenge,
+  },
+
+  // Kingdom 2: The Silicon Foundry (Synthesis)
+  'syn-1': {
+    levelId: 'syn-1',
+    kingdomId: 'synthesis',
+    title: 'Enter the Foundry — Process Design Kit (PDK) Architecture',
+    component: PDKExplorationChallenge,
+    validator: validatePDKChallenge,
   },
 
   // Floorplanning Core (FP-1 to FP-5)

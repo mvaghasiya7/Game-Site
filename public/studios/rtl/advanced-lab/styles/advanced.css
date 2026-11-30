@@ -506,3 +506,19 @@ body {
     color: #ffffff;
     border-color: var(--accent-cyan);
 }
+
+/* ==========================================================================
+   Advanced Lab Sandbox Mode
+   ========================================================================== */
+body.sandbox-mode .app-header {
+    display: none !important;
+}
+
+body.sandbox-mode .nav-tabs {
+    display: none !important;
+}
+
+body.sandbox-mode .main-content {
+    padding: 12px !important;
+}
+

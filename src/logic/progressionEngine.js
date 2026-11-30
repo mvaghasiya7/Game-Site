@@ -185,6 +185,23 @@ export function areAllKingdomLevelsCompleted(player, kingdomId) {
 }
 
 /**
+ * Check if a Kingdom Studio is unlocked.
+ * A studio unlocks once all levels in that kingdom are completed (or if testing override is on).
+ */
+export function isStudioUnlocked(player, kingdomId) {
+  if (UNLOCK_ALL_LEVELS_FOR_TESTING) return true;
+  if (!isKingdomUnlocked(player, kingdomId)) return false;
+  return areAllKingdomLevelsCompleted(player, kingdomId);
+}
+
+/**
+ * Global testing override flag:
+ * When set to true, all kingdoms, levels, and sanity checks are unlocked
+ * so all content can be inspected and verified freely.
+ */
+export const UNLOCK_ALL_LEVELS_FOR_TESTING = true;
+
+/**
  * Check if a sanity check is unlocked and ready to be run.
  * Rules:
  * - Parent kingdom must be unlocked.
@@ -193,28 +210,34 @@ export function areAllKingdomLevelsCompleted(player, kingdomId) {
  * - If CERTIFIABLE: Available once the previous certifiable check is certified.
  */
 export function isSanityCheckUnlocked(player, kingdomId, check) {
+  if (UNLOCK_ALL_LEVELS_FOR_TESTING) return true;
   if (!isKingdomUnlocked(player, kingdomId)) return false;
 
   const kingdom = KINGDOMS.find((k) => k.id === kingdomId);
   if (!kingdom) return false;
 
-  // Levels must be completed to begin sign-off sanity checks
-  const levelsDone = areAllKingdomLevelsCompleted(player, kingdomId);
-  if (!levelsDone) return false;
+  // Sanity checks are situated in the middle of each kingdom.
+  // Foundation levels (the first half, minimum 2 levels) must be completed to unlock stage sanity checks.
+  const totalCore = kingdom.levels?.length || 5;
+  const foundationThreshold = Math.min(2, Math.ceil(totalCore / 2));
+  const completedCount = (kingdom.levels || []).filter(
+    (l) => player.levelProgress?.[l.id]?.completed
+  ).length;
+  if (completedCount < foundationThreshold) return false;
 
   const req = SANITY_CHECK_REQUIREMENTS[check.id];
-  // Practice-only drills are open as soon as levels are done
+  // Practice-only drills are open as soon as foundation levels are done
   if (req?.classification === CHECK_CLASSIFICATION.PRACTICE_ONLY) {
     return true;
   }
 
-  // For certifiable checks: find prior certifiable check in this kingdom
-  const certifiableChecks = getKingdomCertifiableSanityChecks(kingdomId);
-  const checkIdx = certifiableChecks.findIndex((c) => c.id === check.id);
-  if (checkIdx <= 0) return true; // First certifiable check is unlocked!
+  // For ordered checks: find prior check in this kingdom's sanity checks list
+  const kingdomChecks = kingdom.sanityChecks || [];
+  const checkIdx = kingdomChecks.findIndex((c) => c.id === check.id);
+  if (checkIdx <= 0) return true; // First check in the sequence is unlocked!
 
-  const prevCertifiable = certifiableChecks[checkIdx - 1];
-  return Boolean(player.sanityCheckProgress?.[prevCertifiable.id]?.certified);
+  const prevCheck = kingdomChecks[checkIdx - 1];
+  return isSanityCheckPassed(player, prevCheck.id);
 }
 
 /**
@@ -242,6 +265,7 @@ export function getSanityCheckStatus(player, kingdomId, check) {
  * 2. Previous kingdom's XP >= its pointsToUnlockNext.
  */
 export function isKingdomUnlocked(player, kingdomId) {
+  if (UNLOCK_ALL_LEVELS_FOR_TESTING) return true;
   const kingdom = KINGDOMS.find((k) => k.id === kingdomId);
   if (!kingdom) return false;
   if (kingdom.order === 1) return true;
@@ -304,12 +328,23 @@ export function isLevelCompleted(player, levelId) {
  * Subsequent levels also require the previous level to be completed.
  */
 export function isLevelUnlocked(player, kingdom, level) {
+  if (UNLOCK_ALL_LEVELS_FOR_TESTING) return true;
   if (!isKingdomUnlocked(player, kingdom.id)) return false;
 
   const kingdomXP = getKingdomXP(player, kingdom.id);
   if (kingdomXP < level.pointsRequired) return false;
 
   if (level.order === 1) return true;
+
+  // Mid-kingdom gate: If kingdom has stage sanity checks, levels after the foundation
+  // threshold require the stage sanity checks to be verified first!
+  const hasSanity = (kingdom.sanityChecks || []).length > 0;
+  const totalCore = kingdom.levels.length;
+  const foundationThreshold = Math.min(2, Math.ceil(totalCore / 2));
+  if (hasSanity && level.order > foundationThreshold) {
+    const allPassed = areAllKingdomSanityChecksPassed(player, kingdom.id);
+    if (!allPassed) return false;
+  }
 
   const prevLevel = kingdom.levels.find((l) => l.order === level.order - 1);
   if (!prevLevel) return true;

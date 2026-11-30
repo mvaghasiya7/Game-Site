@@ -114,8 +114,42 @@ export default function RTLDFFChallenge({ level, kingdom, onVerify, alreadyCompl
           </span>
         </div>
 
-        <div className="dff-schematic-wrapper">
-          <svg viewBox="0 0 540 220" className="dff-svg-canvas">
+        <div className="dff-schematic-wrapper" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
+          {/* Signal Controls adjacent to input pins */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <span style={{ width: '30px', fontSize: '0.8rem', fontWeight: 700, color: '#94a3b8' }}>D</span>
+              <button
+                type="button"
+                className={`dff-btn-toggle ${dInput === 1 ? 'active' : ''}`}
+                onClick={() => setDInput(dInput === 1 ? 0 : 1)}
+              >
+                D: {dInput}
+              </button>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <span style={{ width: '30px', fontSize: '0.8rem', fontWeight: 700, color: '#94a3b8' }}>EN</span>
+              <button
+                type="button"
+                className={`dff-btn-toggle ${enInput === 1 ? 'active' : ''}`}
+                onClick={() => setEnInput(enInput === 1 ? 0 : 1)}
+              >
+                EN: {enInput}
+              </button>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <span style={{ width: '30px', fontSize: '0.8rem', fontWeight: 700, color: '#94a3b8' }}>RST</span>
+              <button
+                type="button"
+                className={`dff-btn-toggle ${rstInput === 1 ? 'active-rst' : ''}`}
+                onClick={() => setRstInput(rstInput === 1 ? 0 : 1)}
+              >
+                RST: {rstInput}
+              </button>
+            </div>
+          </div>
+
+          <svg viewBox="0 0 540 220" className="dff-svg-canvas" style={{ flex: '1 1 360px', maxWidth: '540px' }}>
             {/* DFF Cell Outline */}
             <rect x="180" y="30" width="180" height="160" rx="8" fill="#1e293b" stroke="#64748b" strokeWidth="2" />
             <text x="270" y="55" fill="#f8fafc" fontSize="14" fontWeight="800" textAnchor="middle">
@@ -152,46 +186,11 @@ export default function RTLDFFChallenge({ level, kingdom, onVerify, alreadyCompl
           </svg>
         </div>
 
-        {/* Controls row */}
-        <div className="dff-controls-row">
-          <div className="dff-control-group">
-            <span className="dff-control-label">D Input:</span>
-            <button
-              type="button"
-              className={`dff-btn-toggle ${dInput === 1 ? 'active' : ''}`}
-              onClick={() => setDInput(dInput === 1 ? 0 : 1)}
-            >
-              D = {dInput}
-            </button>
-          </div>
-
-          <div className="dff-control-group">
-            <span className="dff-control-label">Enable:</span>
-            <button
-              type="button"
-              className={`dff-btn-toggle ${enInput === 1 ? 'active' : ''}`}
-              onClick={() => setEnInput(enInput === 1 ? 0 : 1)}
-            >
-              EN = {enInput}
-            </button>
-          </div>
-
-          <div className="dff-control-group">
-            <span className="dff-control-label">Reset:</span>
-            <button
-              type="button"
-              className={`dff-btn-toggle ${rstInput === 1 ? 'active-rst' : ''}`}
-              onClick={() => setRstInput(rstInput === 1 ? 0 : 1)}
-            >
-              RST = {rstInput}
-            </button>
-          </div>
-
-          <div className="dff-control-group">
-            <button type="button" className="btn btn--primary" onClick={handleClockPulse}>
-              ⚡ Pulse Rising Clock Edge (Cycle #{cycleCount})
-            </button>
-          </div>
+        {/* Clock trigger button */}
+        <div style={{ display: 'flex', justifyContent: 'center', margin: '1rem 0' }}>
+          <button type="button" className="btn btn--primary" onClick={handleClockPulse}>
+            ⚡ Pulse Rising Clock Edge (Cycle #{cycleCount})
+          </button>
         </div>
 
         {/* Dynamic Timing Waveform Display */}
@@ -199,7 +198,9 @@ export default function RTLDFFChallenge({ level, kingdom, onVerify, alreadyCompl
           <h4 style={{ fontSize: '0.88rem', fontWeight: 700, color: '#64748b', marginBottom: '0.5rem' }}>
             📈 Multi-Cycle Waveform Simulation
           </h4>
-          <WaveformViewer signals={waveSignals} cycles={6} />
+          <div style={{ borderRadius: '8px', overflow: 'visible' }}>
+            <WaveformViewer signals={waveSignals} cycles={6} />
+          </div>
         </div>
       </div>
 

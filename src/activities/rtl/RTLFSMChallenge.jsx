@@ -66,6 +66,22 @@ export default function RTLFSMChallenge({ level, kingdom, onVerify, alreadyCompl
     <div className="fsm-challenge">
       {/* ─── 1. Engineering Concept ────────────────────────────────────────── */}
       <div className="combseq-concept-box">
+        {/* Beginner-friendly FSM intro */}
+        <div style={{ background: '#eff6ff', borderRadius: '8px', padding: '0.85rem 1rem', marginBottom: '1rem', border: '1px solid #bfdbfe' }}>
+          <strong style={{ color: '#1e40af' }}>🤔 What is an FSM? (For Beginners)</strong>
+          <p style={{ margin: '0.35rem 0 0', fontSize: '0.88rem', color: '#1e3a5f', lineHeight: 1.6 }}>
+            A <strong>Finite State Machine (FSM)</strong> is like a simple decision-making system with a fixed set of "states" (situations) and rules for moving between them. Think of a traffic light: it has states (Red → Green → Yellow) and transitions (after a timer expires, move to the next state).
+          </p>
+          <p style={{ margin: '0.5rem 0 0', fontSize: '0.88rem', color: '#1e3a5f', lineHeight: 1.6 }}>
+            <strong>In this challenge:</strong> Our FSM looks for the pattern <code>1011</code> in a stream of bits.<br/>
+            Step 1: Start in IDLE (S0) — waiting for the pattern to begin.<br/>
+            Step 2: If we see a <code>1</code>, move to S1 ("Saw 1").<br/>
+            Step 3: If we then see a <code>0</code>, move to S2 ("Saw 10").<br/>
+            Step 4: If we then see a <code>1</code>, move to S3 ("Saw 101").<br/>
+            Step 5: If we then see another <code>1</code>, we've found <code>1011</code> — output <code>MATCH=1</code>!
+          </p>
+        </div>
+
         <h3 className="combseq-heading">
           👑 RTL Capstone: 1011 Sequence Detector FSM
         </h3>
@@ -274,7 +290,7 @@ export default function RTLFSMChallenge({ level, kingdom, onVerify, alreadyCompl
 
       <div style={{ marginTop: '1.75rem', textAlign: 'center' }}>
         <button type="button" className="btn btn--primary btn--lg" onClick={handleSubmit}>
-          👑 Certify RTL Kingdom Capstone &amp; Unlock Synthesis
+          ✅ Submit FSM Challenge
         </button>
       </div>
     </div>

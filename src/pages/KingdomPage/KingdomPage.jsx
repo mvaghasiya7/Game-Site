@@ -17,6 +17,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { usePlayer } from '../../context/PlayerContext.jsx';
 import LevelCard from '../../components/LevelCard/LevelCard.jsx';
+import KingdomStudioCard from '../../components/KingdomStudioCard/KingdomStudioCard.jsx';
 import {
   getKingdomStatus,
   getKingdomXP,
@@ -101,9 +102,6 @@ export default function KingdomPage({ isExploreMode = false }) {
   const [demoDefect, setDemoDefect] = useState(false);
   const [studentAuditInfo, setStudentAuditInfo] = useState(null);
 
-  // In-page embedded studio workspace toggle
-  const [showInlineStudio, setShowInlineStudio] = useState(false);
-
   // Find kingdom by ID from central data
   const kingdom = KINGDOMS.find((k) => k.id === kingdomId);
 
@@ -144,6 +142,13 @@ export default function KingdomPage({ isExploreMode = false }) {
   const totalItems = totalDisplayLevels + totalSanity;
   const completedItems = totalDisplayCompleted + passedSanity;
   const progressPercent = Math.round((completedItems / totalItems) * 100);
+
+  // Foundation vs advanced levels calculation for mid-stage sanity checks flow
+  const hasSanity = totalSanity > 0;
+  const foundationThreshold = hasSanity ? Math.min(2, Math.ceil(kingdom.levels.length / 2)) : kingdom.levels.length;
+  const foundationLevels = kingdom.levels.slice(0, foundationThreshold);
+  const advancedLevels = kingdom.levels.slice(foundationThreshold);
+  const foundationDone = foundationLevels.every((l) => player.levelProgress?.[l.id]?.completed);
 
   // Next kingdom info
   const prevKingdom = KINGDOMS.find((k) => k.order === kingdom.order - 1);
@@ -309,6 +314,22 @@ export default function KingdomPage({ isExploreMode = false }) {
               <div className="kingdom-page__subconcept">
                 🎯 Focus: {kingdom.subconcept}
               </div>
+
+              {/* Start Kingdom CTA for Synthesis */}
+              {kingdom.id === 'synthesis' && (unlocked || isExplore) && (
+                <div style={{ marginTop: '1.25rem', display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <Link
+                    to={isExplore ? "/explore/level/syn-1" : "/level/syn-1"}
+                    className="btn btn--primary"
+                    style={{ fontWeight: 700, padding: '0.65rem 1.35rem', fontSize: '0.95rem' }}
+                  >
+                    🚀 Start Kingdom: Level 1 →
+                  </Link>
+                  <span style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
+                    PDK Exploration &amp; Virtual Technology Vault
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Quick stats widget */}
@@ -388,132 +409,6 @@ export default function KingdomPage({ isExploreMode = false }) {
         {/* Unlocked content */}
         {(unlocked || isExplore) && (
           <>
-            {/* Embedded Studio Companion Workspace */}
-            
-            {kingdom.id === 'floorplanning' && (
-              <div className="kingdom-external-lab-card fp-studio-banner" data-testid="fp-studio-banner" style={{ border: '2px solid #0284c7', background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.08), rgba(30, 58, 95, 0.12))' }}>
-                <div className="kingdom-external-lab-info">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
-                    <h3>📐 Floorplanning Studio 3.0 (Professional CAD Workspace)</h3>
-                    <span className="badge badge--available">Full EDA CAD Suite</span>
-                  </div>
-                  <p>
-                    Professional physical design environment: interactive component creation (macros, pins, blockages, straps, vias), automated EDA assistants (macro legalizer, pin legalizer, PDN grid synthesizer), nodal resistive IR drop solver, 2D congestion analyzer, measurement ruler, and Pareto candidate comparison across 36 lessons.
-                  </p>
-                </div>
-                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                  <Link
-                    to={isExplore ? "/explore/studio/floorplanning" : "/studio/floorplanning"}
-                    className="btn btn--primary"
-                    style={{ fontWeight: 800 }}
-                  >
-                    📐 Open Floorplan Studio 3.0 →
-                  </Link>
-                </div>
-              </div>
-            )}
-
-            {kingdom.id === 'rtl-understanding' && (
-              <div className="kingdom-external-lab-card">
-                <div className="kingdom-external-lab-info">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
-                    <h3>⚡ RTL Digital Logic Studio (Integrated Suite)</h3>
-                    <span className="badge badge--available">Native Embedding</span>
-                  </div>
-                  <p>
-                    Open-ended circuit creation, waveform viewer, 8-bit ALU/datapath designer, and Moore/Mealy FSM studio across 24 lessons.
-                  </p>
-                </div>
-                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    className="btn btn--primary"
-                    onClick={() => setShowInlineStudio(!showInlineStudio)}
-                  >
-                    {showInlineStudio ? '▲ Collapse In-Page Studio' : '⚡ Open In-Page Studio'}
-                  </button>
-                  <Link
-                    to={isExplore ? "/studio/rtl?from=explore" : "/studio/rtl"}
-                    className="btn btn--secondary"
-                  >
-                    🖥️ Dedicated Studio Page
-                  </Link>
-                  <a
-                    href="https://ppawar-7.github.io/rtl-playground/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn--ghost"
-                  >
-                    External Tab ↗
-                  </a>
-                </div>
-
-                {/* Collapsible Inline Studio Iframe */}
-                {showInlineStudio && (
-                  <div style={{ width: '100%', marginTop: '1.25rem', borderRadius: '8px', overflow: 'hidden', border: '1px solid #334155' }}>
-                    <iframe
-                      src="/studios/rtl/index.html"
-                      title="RTL Playground In-Page Studio"
-                      style={{ width: '100%', height: '700px', border: 'none', display: 'block', background: '#050811' }}
-                      sandbox="allow-scripts allow-same-origin allow-forms allow-modals"
-                    />
-                  </div>
-                )}
-              </div>
-            )}
-
-            {(kingdom.id === 'synthesis' || kingdom.id === 'placement' || kingdom.id === 'cts' || kingdom.id === 'routing') && (
-              <div className="kingdom-external-lab-card">
-                <div className="kingdom-external-lab-info">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
-                    <h3>⏱️ Static Timing Analysis (STA) Studio (Integrated Suite)</h3>
-                    <span className="badge badge--available">Native Embedding</span>
-                  </div>
-                  <p>
-                    {kingdom.id === 'synthesis' && 'Pre-layout STA: Analyze setup/hold slack against SDC clock definitions and standard-cell delays.'}
-                    {kingdom.id === 'placement' && 'Placement STA: Evaluate estimated wire delays and setup margins following cell legalization.'}
-                    {kingdom.id === 'cts' && 'Post-CTS STA: Observe how real clock skew and insertion latency impact timing slack. (Note: CTS builds the physical clock tree; STA verifies timing).'}
-                    {kingdom.id === 'routing' && 'Post-route sign-off STA: Analyze extracted parasitic RC net delays and crosstalk derating.'}
-                  </p>
-                </div>
-                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    className="btn btn--primary"
-                    onClick={() => setShowInlineStudio(!showInlineStudio)}
-                  >
-                    {showInlineStudio ? '▲ Collapse In-Page Studio' : '⚡ Open In-Page Studio'}
-                  </button>
-                  <Link
-                    to={isExplore ? `/studio/sta?stage=${kingdom.id}&from=explore` : `/studio/sta?stage=${kingdom.id}`}
-                    className="btn btn--secondary"
-                  >
-                    🖥️ Dedicated Studio Page
-                  </Link>
-                  <a
-                    href="https://ppawar-7.github.io/sta-playground/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn--ghost"
-                  >
-                    External Tab ↗
-                  </a>
-                </div>
-
-                {/* Collapsible Inline Studio Iframe */}
-                {showInlineStudio && (
-                  <div style={{ width: '100%', marginTop: '1.25rem', borderRadius: '8px', overflow: 'hidden', border: '1px solid #334155' }}>
-                    <iframe
-                      src="/studios/sta/index.html"
-                      title="STA Playground In-Page Studio"
-                      style={{ width: '100%', height: '700px', border: 'none', display: 'block', background: '#050811' }}
-                      sandbox="allow-scripts allow-same-origin allow-forms allow-modals"
-                    />
-                  </div>
-                )}
-              </div>
-            )}
-
             {/* Progress bar in normal mode */}
             {!isExplore && (
               <div className="kingdom-page__progress-section">
@@ -531,54 +426,34 @@ export default function KingdomPage({ isExploreMode = false }) {
                 </div>
 
                 {/* Stage sign-off gatekeeper info */}
-                {certifiableCount > 0 && (
+                {totalSanity > 0 && (
                   <div className="kingdom-page__gatekeeper-note">
                     <span style={{ fontSize: '1.2rem' }}>🛡️</span>
                     <div>
-                      <strong>Stage Certification:</strong> Complete all {kingdom.levels.length} core levels above,
-                      then verify all {certifiableCount} Certifiable Educational Checks to certify your layout geometry
-                      and earn the +50 XP stage completion bonus! ({practiceCount} additional practice drills are available for fault exploration).
+                      <strong>Mid-Stage Sanity Checks:</strong> Complete the foundation levels, then pass the
+                      stage sanity checks in sequence to unlock advanced levels and certify your design!
                     </div>
                   </div>
                 )}
               </div>
             )}
 
-            {/* ─── MAIN LEVELS SECTION ──────────────────────── */}
-            <div className="kingdom-page__section-wrapper">
-              {kingdom.id === 'floorplanning' ? (
-                <details className="fp-curriculum-module fp-module-accordion" open>
-                  <summary className="fp-curriculum-module__header">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <span style={{ fontWeight: 800, color: '#0284c7' }}>Module 1: Core Fundamentals &amp; Placement Unlock</span>
-                      <span style={{ fontSize: '0.75rem', color: '#64748b' }}>(5 Lessons — Required to unlock Placement)</span>
-                    </div>
-                    <span style={{ fontSize: '0.78rem', color: '#0284c7', fontWeight: 700 }}>Expand / Collapse</span>
-                  </summary>
-                  <div className="kingdom-page__levels-list" style={{ padding: '0.75rem 0' }}>
-                    {kingdom.levels.map((level) => (
-                      <LevelCard
-                        key={level.id}
-                        kingdom={kingdom}
-                        level={level}
-                        isExploreMode={isExplore}
-                      />
-                    ))}
-                  </div>
-                </details>
-              ) : (
-                <>
+            {/* ─── KINGDOM PROGRESSION & CHECKPOINT FLOW ───────── */}
+            {hasSanity ? (
+              <>
+                {/* Part 1: Foundation Levels */}
+                <div className="kingdom-page__section-wrapper">
                   <div className="kingdom-page__section-title-row">
                     <h2 className="kingdom-page__levels-title">
-                      📚 Part 1: Core Concept Levels
+                      📚 Part 1: Foundation Concept Levels
                     </h2>
                     <span className="badge badge--available">
-                      {isExplore ? "5 Lessons Unlocked" : `${completedLevels}/${kingdom.levels.length} Complete`}
+                      {isExplore ? "Foundation Unlocked" : `${foundationLevels.filter(l => player.levelProgress?.[l.id]?.completed).length}/${foundationLevels.length} Complete`}
                     </span>
                   </div>
 
                   <div className="kingdom-page__levels-list">
-                    {kingdom.levels.map((level) => (
+                    {foundationLevels.map((level) => (
                       <LevelCard
                         key={level.id}
                         kingdom={kingdom}
@@ -587,9 +462,195 @@ export default function KingdomPage({ isExploreMode = false }) {
                       />
                     ))}
                   </div>
-                </>
-              )}
-            </div>
+                </div>
+
+                {/* Part 2: Stage Sanity Checks Side Quests (Submodule in the Middle) */}
+                <div className="kingdom-page__sanity-section" style={{
+                  margin: '2.5rem 0',
+                  padding: '1.75rem',
+                  background: '#f8fafc',
+                  border: '2px solid #e2e8f0',
+                  borderRadius: '16px',
+                  boxShadow: '0 4px 16px rgba(0,0,0,0.03)'
+                }}>
+                  <div className="kingdom-page__section-title-row">
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
+                        <span className="badge badge--available" style={{ background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe' }}>
+                          🛡️ Stage Submodule
+                        </span>
+                        <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#64748b' }}>
+                          Physical Design Sign-Off Sequence
+                        </span>
+                      </div>
+                      <h2 className="kingdom-page__sanity-title" style={{ margin: '0.25rem 0 0.35rem' }}>
+                        Submodule: Stage Sanity Checks &amp; Sign-Off Verification (Side Quests)
+                      </h2>
+                      <p className="kingdom-page__sanity-subtitle" style={{ margin: 0 }}>
+                        Execute physical design verification checks in sequence to validate design constraints before unlocking advanced levels!
+                      </p>
+                    </div>
+                    <span className={`badge ${allSanityPassed ? 'badge--completed' : 'badge--available'}`}>
+                      {isExplore
+                        ? `${certifiableCount} Certifiable · ${practiceCount} Drills`
+                        : allSanityPassed
+                        ? '✓ All Certified'
+                        : `${passedSanity}/${totalSanity} Passed`}
+                    </span>
+                  </div>
+
+                  {!isExplore && !foundationDone && (
+                    <div className="kingdom-page__sanity-locked-alert">
+                      <span>🔒</span>
+                      <div>
+                        <strong>Sanity Checks on standby:</strong> Complete the foundation levels above
+                        to generate the stage database and activate these mid-stage sign-off audits!
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="kingdom-page__sanity-grid">
+                    {sanityChecks.map((check) => {
+                      const req = SANITY_CHECK_REQUIREMENTS[check.id];
+                      const isCertifiable = req?.classification === CHECK_CLASSIFICATION.CERTIFIABLE_EDUCATIONAL_CHECK;
+                      const isPractice = req?.classification === CHECK_CLASSIFICATION.PRACTICE_ONLY;
+
+                      const checkStatus = isExplore ? 'available' : getSanityCheckStatus(player, kingdom.id, check);
+                      const isStale = !isExplore && checkStatus === 'stale';
+                      const isCertified = !isExplore && checkStatus === 'certified';
+                      const isDrilled = !isExplore && checkStatus === 'passed';
+                      const isUnlocked = isExplore || checkStatus === 'available' || isCertified || isDrilled || isStale;
+
+                      return (
+                        <div
+                          key={check.id}
+                          className={`sanity-card ${isCertified ? 'sanity-card--passed' : ''} ${isStale ? 'sanity-card--stale' : ''} ${!isUnlocked ? 'sanity-card--locked' : ''}`}
+                          onClick={() => handleOpenCheck(check)}
+                          style={{ cursor: 'pointer' }}
+                        >
+                          <div className="sanity-card__header">
+                            <span className="sanity-card__icon">{check.icon}</span>
+                            <span className="sanity-card__category">{check.category}</span>
+
+                            {/* Honest Badges */}
+                            {isExplore ? (
+                              isCertifiable ? (
+                                <span className="sanity-card__badge-available">🧭 EXPLORE AUDIT</span>
+                              ) : (
+                                <span className="sanity-card__badge-practice">🔬 PRACTICE DRILL</span>
+                              )
+                            ) : isStale ? (
+                              <span className="sanity-card__badge-stale">⚠️ REVISION NEEDED (STALE)</span>
+                            ) : isCertified ? (
+                              <span className="sanity-card__badge-pass">✓ CERTIFIED</span>
+                            ) : isDrilled ? (
+                              <span className="sanity-card__badge-practice">✓ DRILLED</span>
+                            ) : isPractice ? (
+                              <span className="sanity-card__badge-practice">🔬 PRACTICE DRILL</span>
+                            ) : isUnlocked ? (
+                              <span className="sanity-card__badge-available">▶ READY FOR AUDIT</span>
+                            ) : (
+                              <span className="sanity-card__badge-lock">🔒 LOCKED</span>
+                            )}
+                          </div>
+
+                          <h3 className="sanity-card__title">{check.name}</h3>
+                          <p className="sanity-card__full-name">{check.fullName}</p>
+                          <p className="sanity-card__description">{check.description}</p>
+
+                          <details className="sanity-card__command-details" onClick={(e) => e.stopPropagation()}>
+                            <summary><code>$ {check.command.split(' ')[0]} ...</code></summary>
+                            <div className="sanity-card__command-full">
+                              <code>$ {check.command}</code>
+                            </div>
+                          </details>
+
+                          <div className="sanity-card__footer">
+                            {isPractice ? (
+                              <span className="sanity-card__reward">Practice Only (0 XP)</span>
+                            ) : isExplore ? (
+                              <span className="sanity-card__reward">Explore Sandbox (0 XP)</span>
+                            ) : isStale ? (
+                              <span className="sanity-card__reward" style={{ color: '#d97706' }}>⚠️ Needs Revalidation</span>
+                            ) : isCertified ? (
+                              <span className="sanity-card__reward">⭐ +{check.xpReward} XP (Earned)</span>
+                            ) : (
+                              <span className="sanity-card__reward">⭐ +{check.xpReward} XP</span>
+                            )}
+
+                            {isExplore ? (
+                              <button
+                                className="btn btn--secondary btn--sm"
+                                onClick={(e) => { e.stopPropagation(); handleOpenCheck(check); }}
+                              >
+                                Audit
+                              </button>
+                            ) : isUnlocked ? (
+                              <button
+                                className={`btn btn--sm ${isCertified ? 'btn--secondary' : 'btn--primary'}`}
+                                onClick={(e) => { e.stopPropagation(); handleOpenCheck(check); }}
+                              >
+                                {isStale ? 'Re-audit' : isCertified ? 'Inspect' : 'Run Audit'}
+                              </button>
+                            ) : (
+                              <span className="badge badge--locked">Locked</span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Part 3: Advanced Optimization & Capstone Levels */}
+                <div className="kingdom-page__section-wrapper">
+                  <div className="kingdom-page__section-title-row">
+                    <h2 className="kingdom-page__levels-title">
+                      ⚔️ Part 3: Advanced Optimization &amp; Sign-Off Levels
+                    </h2>
+                    <span className="badge badge--available">
+                      {isExplore ? "Advanced Unlocked" : `${advancedLevels.filter(l => player.levelProgress?.[l.id]?.completed).length}/${advancedLevels.length} Complete`}
+                    </span>
+                  </div>
+
+                  <div className="kingdom-page__levels-list">
+                    {advancedLevels.map((level) => (
+                      <LevelCard
+                        key={level.id}
+                        kingdom={kingdom}
+                        level={level}
+                        isExploreMode={isExplore}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </>
+            ) : (
+              /* Kingdom without stage sanity checks (RTL Understanding & Synthesis) */
+              <div className="kingdom-page__section-wrapper">
+                <div className="kingdom-page__section-title-row">
+                  <h2 className="kingdom-page__levels-title">
+                    {kingdom.id === 'rtl-understanding'
+                      ? '📚 RTL Logic Curriculum (25 Guided Lessons)'
+                      : `📚 ${kingdom.name} Levels`}
+                  </h2>
+                  <span className="badge badge--available">
+                    {completedLevels}/{kingdom.levels.length} Complete
+                  </span>
+                </div>
+
+                <div className="kingdom-page__levels-list">
+                  {kingdom.levels.map((level) => (
+                    <LevelCard
+                      key={level.id}
+                      kingdom={kingdom}
+                      level={level}
+                      isExploreMode={isExplore}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
 
             
             {/* ─── FLOORPLANNING 3.0 COMPLETE CURRICULUM MODULES (Modules 2 – 8) ─── */}
@@ -676,159 +737,8 @@ export default function KingdomPage({ isExploreMode = false }) {
               </div>
             )}
 
-            {/* ─── SANITY CHECK SIDE QUESTS SECTION ─────────── */}
-            {totalSanity > 0 && (
-              <div className="kingdom-page__sanity-section">
-                <div className="kingdom-page__section-title-row">
-                  <div>
-                    <h2 className="kingdom-page__sanity-title">
-                      🛡️ Part 2: Stage Sanity Checks (Rule Verification)
-                    </h2>
-                    <p className="kingdom-page__sanity-subtitle">
-                      Educational physical design rule checks evaluate your layout geometry against analytical EDA models.
-                    </p>
-                  </div>
-                  <span className={`badge ${allSanityPassed ? 'badge--completed' : 'badge--available'}`}>
-                    {isExplore
-                      ? `${certifiableCount} Certifiable · ${practiceCount} Drills`
-                      : allSanityPassed
-                      ? '✓ All Certified'
-                      : `${passedSanity}/${totalSanity} Passed`}
-                  </span>
-                </div>
-
-                {!isExplore && !levelsDone && (
-                  <div className="kingdom-page__sanity-locked-alert">
-                    <span>🔒</span>
-                    <div>
-                      <strong>Sanity Checks on standby:</strong> Finish all {kingdom.levels.length} core levels
-                      above to generate the design database and activate these sign-off audits!
-                    </div>
-                  </div>
-                )}
-
-                <div className="kingdom-page__sanity-grid">
-                  {sanityChecks.map((check) => {
-                    const req = SANITY_CHECK_REQUIREMENTS[check.id];
-                    const isCertifiable = req?.classification === CHECK_CLASSIFICATION.CERTIFIABLE_EDUCATIONAL_CHECK;
-                    const isPractice = req?.classification === CHECK_CLASSIFICATION.PRACTICE_ONLY;
-
-                    const checkStatus = isExplore ? 'available' : getSanityCheckStatus(player, kingdom.id, check);
-                    const isStale = !isExplore && checkStatus === 'stale';
-                    const isCertified = !isExplore && checkStatus === 'certified';
-                    const isDrilled = !isExplore && checkStatus === 'passed';
-                    const isUnlocked = isExplore || checkStatus === 'available' || isCertified || isDrilled || isStale;
-
-                    return (
-                      <div
-                        key={check.id}
-                        className={`sanity-card ${isCertified ? 'sanity-card--passed' : ''} ${isStale ? 'sanity-card--stale' : ''} ${!isUnlocked ? 'sanity-card--locked' : ''}`}
-                        onClick={() => handleOpenCheck(check)}
-                        style={{ cursor: 'pointer' }}
-                      >
-                        <div className="sanity-card__header">
-                          <span className="sanity-card__icon">{check.icon}</span>
-                          <span className="sanity-card__category">{check.category}</span>
-
-                          {/* Honest Badges */}
-                          {isExplore ? (
-                            isCertifiable ? (
-                              <span className="sanity-card__badge-available">🧭 EXPLORE AUDIT</span>
-                            ) : (
-                              <span className="sanity-card__badge-practice">🔬 PRACTICE DRILL</span>
-                            )
-                          ) : isStale ? (
-                            <span className="sanity-card__badge-stale">⚠️ REVISION NEEDED (STALE)</span>
-                          ) : isCertified ? (
-                            <span className="sanity-card__badge-pass">✓ CERTIFIED</span>
-                          ) : isDrilled ? (
-                            <span className="sanity-card__badge-practice">✓ DRILLED</span>
-                          ) : isPractice ? (
-                            <span className="sanity-card__badge-practice">🔬 PRACTICE DRILL</span>
-                          ) : isUnlocked ? (
-                            <span className="sanity-card__badge-available">▶ READY FOR AUDIT</span>
-                          ) : (
-                            <span className="sanity-card__badge-lock">🔒 LOCKED</span>
-                          )}
-                        </div>
-
-                        <h3 className="sanity-card__title">{check.name}</h3>
-                        <p className="sanity-card__full-name">{check.fullName}</p>
-                        <p className="sanity-card__description">{check.description}</p>
-
-                        <details className="sanity-card__command-details" onClick={(e) => e.stopPropagation()}>
-                          <summary><code>$ {check.command.split(' ')[0]} ...</code></summary>
-                          <div className="sanity-card__command-full">
-                            <code>$ {check.command}</code>
-                          </div>
-                        </details>
-
-                        <div className="sanity-card__footer">
-                          {/* Honest Reward Label */}
-                          {isPractice ? (
-                            <span className="sanity-card__reward">Practice Only (0 XP)</span>
-                          ) : isExplore ? (
-                            <span className="sanity-card__reward">Explore Sandbox (0 XP)</span>
-                          ) : isStale ? (
-                            <span className="sanity-card__reward" style={{ color: '#d97706' }}>⚠️ Needs Revalidation</span>
-                          ) : isCertified ? (
-                            <span className="sanity-card__reward">⭐ +{check.xpReward} XP (Earned)</span>
-                          ) : (
-                            <span className="sanity-card__reward">⭐ +{check.xpReward} XP</span>
-                          )}
-
-                          {/* Action Button */}
-                          {isExplore ? (
-                            <button
-                              className="btn btn--secondary btn--sm"
-                              onClick={(e) => { e.stopPropagation(); handleOpenCheck(check); }}
-                            >
-                              ▶ Run Verification
-                            </button>
-                          ) : isStale ? (
-                            <button
-                              className="btn btn--secondary btn--sm"
-                              style={{ borderColor: '#f59e0b', color: '#b45309' }}
-                              onClick={(e) => { e.stopPropagation(); handleOpenCheck(check); }}
-                            >
-                              ⚠️ Revalidate Check
-                            </button>
-                          ) : isCertified ? (
-                            <button
-                              className="btn btn--secondary btn--sm"
-                              onClick={(e) => { e.stopPropagation(); handleOpenCheck(check); }}
-                            >
-                              ✓ View Sign-Off
-                            </button>
-                          ) : isDrilled ? (
-                            <button
-                              className="btn btn--secondary btn--sm"
-                              onClick={(e) => { e.stopPropagation(); handleOpenCheck(check); }}
-                            >
-                              ✓ View Drill
-                            </button>
-                          ) : isUnlocked ? (
-                            <button
-                              className="btn btn--secondary btn--sm"
-                              onClick={(e) => { e.stopPropagation(); handleOpenCheck(check); }}
-                            >
-                              {isPractice ? '🔬 Practice Drill' : '▶ Inspect Audit'}
-                            </button>
-                          ) : (
-                            <button
-                              className="btn btn--secondary btn--sm"
-                              onClick={(e) => { e.stopPropagation(); handleOpenCheck(check); }}
-                            >
-                              🔒 Locked
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+            {/* ─── KINGDOM STUDIO (HANDS-ON PRACTICE AT END OF KINGDOM LEVELS) ─── */}
+            <KingdomStudioCard kingdom={kingdom} />
           </>
         )}
       </div>

@@ -59,6 +59,9 @@ class AdvancedRTLApp {
 
         // 7. Direct Tab Deep-linking via URL query parameter
         const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('mode') === 'sandbox' || urlParams.get('sandbox') === 'true') {
+            document.body.classList.add('sandbox-mode');
+        }
         const reqTab = urlParams.get('tab');
         if (reqTab && document.getElementById(`tab-${reqTab}`)) {
             this.switchTab(reqTab);

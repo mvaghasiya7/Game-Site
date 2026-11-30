@@ -97,70 +97,67 @@ export default function RTLMuxChallenge({ onVerify, alreadyCompleted, level }) {
             <span>⚡ Interactive Gate-Level Schematic</span>
             <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Y = (~SEL · A) + (SEL · B)</span>
           </div>
-
-          <div className="mux-challenge__controls">
-            <div className="mux-challenge__control-group">
-              <label>SEL:</label>
-              <button
-                type="button"
-                className={`mux-btn-toggle ${liveSel === 0 ? 'active-0' : 'active-1'}`}
-                onClick={() => setLiveSel(liveSel === 0 ? 1 : 0)}
-                aria-label={`Toggle Select input, currently ${liveSel}`}
-              >
-                {liveSel}
-              </button>
-            </div>
-            <div className="mux-challenge__control-group">
-              <label>A:</label>
-              <button
-                type="button"
-                className={`mux-btn-toggle ${liveA === 0 ? 'active-0' : 'active-1'}`}
-                onClick={() => setLiveA(liveA === 0 ? 1 : 0)}
-                aria-label={`Toggle Input A, currently ${liveA}`}
-              >
-                {liveA}
-              </button>
-            </div>
-            <div className="mux-challenge__control-group">
-              <label>B:</label>
-              <button
-                type="button"
-                className={`mux-btn-toggle ${liveB === 0 ? 'active-0' : 'active-1'}`}
-                onClick={() => setLiveB(liveB === 0 ? 1 : 0)}
-                aria-label={`Toggle Input B, currently ${liveB}`}
-              >
-                {liveB}
-              </button>
-            </div>
-          </div>
+          <span style={{ fontSize: '0.8rem', color: '#38bdf8', background: '#0c4a6e', padding: '0.25rem 0.6rem', borderRadius: '4px' }}>
+            💡 Click on A, B, or SEL buttons on the schematic to toggle inputs!
+          </span>
         </div>
 
-        {/* SVG Schematic */}
-        <svg className="mux-svg-schematic" viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2:1 Multiplexer gate-level schematic">
-          {/* Input A Line */}
-          <line x1="30" y1="45" x2="210" y2="45" stroke={liveA ? '#10b981' : '#475569'} strokeWidth="3" />
-          <text x="15" y="50" fill="#f8fafc" fontSize="13" fontWeight="bold">A ({liveA})</text>
+        {/* SVG Schematic with integrated input buttons directly on the wire terminals */}
+        <svg className="mux-svg-schematic" viewBox="0 0 620 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2:1 Multiplexer gate-level schematic">
+          {/* Interactive Input A Terminal Button */}
+          <g
+            onClick={() => setLiveA(liveA === 0 ? 1 : 0)}
+            style={{ cursor: 'pointer' }}
+            role="button"
+            aria-label={`Toggle Input A (currently ${liveA})`}
+          >
+            <rect x="10" y="28" width="76" height="34" rx="6" fill={liveA ? '#065f46' : '#1e293b'} stroke={liveA ? '#10b981' : '#64748b'} strokeWidth="2" />
+            <text x="32" y="50" fill="#f8fafc" fontSize="13" fontWeight="bold">A :</text>
+            <circle cx="68" cy="45" r="10" fill={liveA ? '#10b981' : '#334155'} />
+            <text x="68" y="49" fill="#ffffff" fontSize="12" fontWeight="800" textAnchor="middle">{liveA}</text>
+          </g>
+          <line x1="86" y1="45" x2="210" y2="45" stroke={liveA ? '#10b981' : '#475569'} strokeWidth="3" />
 
-          {/* Input B Line */}
-          <line x1="30" y1="155" x2="210" y2="155" stroke={liveB ? '#10b981' : '#475569'} strokeWidth="3" />
-          <text x="15" y="160" fill="#f8fafc" fontSize="13" fontWeight="bold">B ({liveB})</text>
-
-          {/* SEL Input Line */}
-          <line x1="30" y1="100" x2="90" y2="100" stroke={liveSel ? '#10b981' : '#475569'} strokeWidth="3" />
-          <text x="5" y="105" fill="#f8fafc" fontSize="13" fontWeight="bold">SEL ({liveSel})</text>
+          {/* Interactive Input SEL Terminal Button */}
+          <g
+            onClick={() => setLiveSel(liveSel === 0 ? 1 : 0)}
+            style={{ cursor: 'pointer' }}
+            role="button"
+            aria-label={`Toggle Select (currently ${liveSel})`}
+          >
+            <rect x="10" y="83" width="86" height="34" rx="6" fill={liveSel ? '#075985' : '#1e293b'} stroke={liveSel ? '#38bdf8' : '#64748b'} strokeWidth="2" />
+            <text x="28" y="105" fill="#f8fafc" fontSize="13" fontWeight="bold">SEL :</text>
+            <circle cx="76" cy="100" r="10" fill={liveSel ? '#38bdf8' : '#334155'} />
+            <text x="76" y="104" fill="#ffffff" fontSize="12" fontWeight="800" textAnchor="middle">{liveSel}</text>
+          </g>
+          <line x1="96" y1="100" x2="115" y2="100" stroke={liveSel ? '#10b981' : '#475569'} strokeWidth="3" />
 
           {/* Inverter for SEL */}
-          <polygon points="90,85 130,100 90,115" fill="#1e293b" stroke="#38bdf8" strokeWidth="2" />
-          <circle cx="135" cy="100" r="5" fill="#1e293b" stroke="#38bdf8" strokeWidth="2" />
+          <polygon points="115,85 150,100 115,115" fill="#1e293b" stroke="#38bdf8" strokeWidth="2" />
+          <circle cx="155" cy="100" r="5" fill="#1e293b" stroke="#38bdf8" strokeWidth="2" />
           {/* Inverted SEL to AND1 */}
-          <line x1="140" y1="100" x2="170" y2="100" stroke={liveNotSel ? '#10b981' : '#475569'} strokeWidth="2" />
-          <line x1="170" y1="100" x2="170" y2="65" stroke={liveNotSel ? '#10b981' : '#475569'} strokeWidth="2" />
-          <line x1="170" y1="65" x2="210" y2="65" stroke={liveNotSel ? '#10b981' : '#475569'} strokeWidth="2" />
+          <line x1="160" y1="100" x2="180" y2="100" stroke={liveNotSel ? '#10b981' : '#475569'} strokeWidth="2" />
+          <line x1="180" y1="100" x2="180" y2="65" stroke={liveNotSel ? '#10b981' : '#475569'} strokeWidth="2" />
+          <line x1="180" y1="65" x2="210" y2="65" stroke={liveNotSel ? '#10b981' : '#475569'} strokeWidth="2" />
 
           {/* Non-inverted SEL tap down to AND2 */}
-          <circle cx="70" cy="100" r="4" fill={liveSel ? '#10b981' : '#475569'} />
-          <line x1="70" y1="100" x2="70" y2="135" stroke={liveSel ? '#10b981' : '#475569'} strokeWidth="2" />
-          <line x1="70" y1="135" x2="210" y2="135" stroke={liveSel ? '#10b981' : '#475569'} strokeWidth="2" />
+          <circle cx="106" cy="100" r="4" fill={liveSel ? '#10b981' : '#475569'} />
+          <line x1="106" y1="100" x2="106" y2="135" stroke={liveSel ? '#10b981' : '#475569'} strokeWidth="2" />
+          <line x1="106" y1="135" x2="210" y2="135" stroke={liveSel ? '#10b981' : '#475569'} strokeWidth="2" />
+
+          {/* Interactive Input B Terminal Button */}
+          <g
+            onClick={() => setLiveB(liveB === 0 ? 1 : 0)}
+            style={{ cursor: 'pointer' }}
+            role="button"
+            aria-label={`Toggle Input B (currently ${liveB})`}
+          >
+            <rect x="10" y="138" width="76" height="34" rx="6" fill={liveB ? '#065f46' : '#1e293b'} stroke={liveB ? '#10b981' : '#64748b'} strokeWidth="2" />
+            <text x="32" y="160" fill="#f8fafc" fontSize="13" fontWeight="bold">B :</text>
+            <circle cx="68" cy="155" r="10" fill={liveB ? '#10b981' : '#334155'} />
+            <text x="68" y="159" fill="#ffffff" fontSize="12" fontWeight="800" textAnchor="middle">{liveB}</text>
+          </g>
+          <line x1="86" y1="155" x2="210" y2="155" stroke={liveB ? '#10b981' : '#475569'} strokeWidth="3" />
 
           {/* AND1 Gate (Upper: A & ~SEL) */}
           <path d="M 210,35 L 245,35 A 25,25 0 0,1 245,75 L 210,75 Z" fill="#1e293b" stroke="#38bdf8" strokeWidth="2" />
@@ -364,24 +361,6 @@ export default function RTLMuxChallenge({ onVerify, alreadyCompleted, level }) {
         >
           🔍 Verify Circuit &amp; Submit Challenge
         </button>
-      </div>
-
-      {/* ─── 7. Independent Standalone RTL Playground Suite Link ───────────── */}
-      <div className="mux-external-lab-card">
-        <div>
-          <h4>🚀 Standalone RTL Playground Suite (Optional External Laboratory)</h4>
-          <p>
-            Ready for advanced experimentation? Explore 8-bit ALUs, sequential registers, counters, and Moore/Mealy State Machine studios with Verilog generation in the standalone suite.
-          </p>
-        </div>
-        <a
-          href="https://ppawar-7.github.io/rtl-playground/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn btn--secondary btn--sm"
-        >
-          Open RTL Lab ↗
-        </a>
       </div>
     </div>
   );

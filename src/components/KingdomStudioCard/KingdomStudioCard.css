@@ -1,0 +1,186 @@
+/**
+ * KingdomStudioCard.css
+ * =====================
+ * Distinctive, polished styling for Kingdom Studio cards.
+ */
+
+.kingdom-studio-card {
+  margin-top: 3.5rem;
+  margin-bottom: 2.5rem;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 2.25rem;
+  border: 2px solid var(--studio-accent, #2563eb);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(0, 0, 0, 0.02);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kingdom-studio-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: var(--studio-accent, #2563eb);
+}
+
+.kingdom-studio-card--locked {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  opacity: 0.92;
+}
+
+.kingdom-studio-card--locked::before {
+  background: #94a3b8;
+}
+
+.kingdom-studio-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.kingdom-studio-card__identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.1rem;
+}
+
+.kingdom-studio-card__emoji {
+  font-size: 3rem;
+  line-height: 1;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kingdom-studio-card__badges {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.kingdom-studio-badge {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.kingdom-studio-card__title {
+  font-size: 1.55rem;
+  font-weight: 800;
+  margin: 0 0 0.2rem;
+  color: #0f172a;
+}
+
+.kingdom-studio-card__subtitle {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.kingdom-studio-card__cta-top {
+  display: flex;
+  align-items: center;
+}
+
+.kingdom-studio-card__btn {
+  font-weight: 800;
+  padding: 0.75rem 1.4rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.kingdom-studio-card__btn--disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+  box-shadow: none;
+}
+
+.kingdom-studio-card__desc {
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: #334155;
+  margin: 0 0 1.5rem;
+}
+
+.kingdom-studio-card__body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 1.25rem;
+}
+
+@media (max-width: 820px) {
+  .kingdom-studio-card__body {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+.kingdom-studio-card__section-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 0.65rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.kingdom-studio-card__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.kingdom-studio-card__list-item {
+  font-size: 0.88rem;
+  color: #475569;
+  line-height: 1.45;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.kingdom-studio-card__bullet {
+  font-weight: 900;
+  color: #10b981;
+  flex-shrink: 0;
+}
+
+.kingdom-studio-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.kingdom-studio-card__info-note {
+  font-size: 0.84rem;
+  color: #64748b;
+  line-height: 1.5;
+  max-width: 650px;
+}

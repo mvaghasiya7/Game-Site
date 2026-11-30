@@ -96,7 +96,9 @@ export default function RTLCombSeqChallenge({ level, kingdom, onVerify, alreadyC
             Notice how Y_seq is delayed by 1 clock cycle relative to Y_comb
           </span>
         </div>
-        <WaveformViewer signals={waveSignals} cycles={4} />
+        <div style={{ borderRadius: '8px', overflow: 'visible' }}>
+          <WaveformViewer signals={waveSignals} cycles={4} />
+        </div>
       </div>
 
       {/* ─── 3. Cycle Comparison Predictions ───────────────────────────────── */}
