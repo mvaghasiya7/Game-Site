@@ -270,8 +270,8 @@ export function isKingdomUnlocked(player, kingdomId) {
   if (!kingdom) return false;
   if (kingdom.order === 1) return true;
 
-  // Active Three-Studio Scope: Floorplanning is directly accessible without prerequisites
-  if (kingdomId === 'floorplanning') return true; // Direct access in Three-Studio Focus
+  // Active Three-Studio Scope: Floorplanning, CTS & Routing are directly accessible without prerequisites
+  if (kingdomId === 'floorplanning' || kingdomId === 'cts' || kingdomId === 'routing') return true;
   if (false && kingdomId === 'floorplanning') {
     const rtlKingdom = KINGDOMS.find((k) => k.id === 'rtl-understanding');
     const rtlDone = areAllKingdomLevelsCompleted(player, 'rtl-understanding');
@@ -328,6 +328,36 @@ export function isLevelCompleted(player, levelId) {
  * Subsequent levels also require the previous level to be completed.
  */
 export function isLevelUnlocked(player, kingdom, level) {
+  if (!kingdom) return false;
+
+  // Genuine sequential progression for CTS Kingdom (all 12 curriculum lessons)
+  if (kingdom.id === 'cts') {
+    const ctsSequence = [
+      'cts-1', 'cts-2', 'cts-3', 'cts-4', 'cts-5',
+      'cts-6', 'cts-7', 'cts-8', 'cts-9', 'cts-10', 'cts-11', 'cts-12',
+    ];
+    const idx = ctsSequence.indexOf(level.id);
+    if (idx === 0) return true;
+    if (idx > 0) {
+      const prevId = ctsSequence[idx - 1];
+      return Boolean(player?.levelProgress?.[prevId]?.completed);
+    }
+  }
+
+  // Genuine sequential progression for Routing Kingdom (all 9 curriculum lessons)
+  if (kingdom.id === 'routing') {
+    const rtSequence = [
+      'rt-1', 'rt-2', 'rt-3', 'rt-4', 'rt-5',
+      'rt-6', 'rt-7', 'rt-8', 'rt-9',
+    ];
+    const idx = rtSequence.indexOf(level.id);
+    if (idx === 0) return true;
+    if (idx > 0) {
+      const prevId = rtSequence[idx - 1];
+      return Boolean(player?.levelProgress?.[prevId]?.completed);
+    }
+  }
+
   if (UNLOCK_ALL_LEVELS_FOR_TESTING) return true;
   if (!isKingdomUnlocked(player, kingdom.id)) return false;
 
