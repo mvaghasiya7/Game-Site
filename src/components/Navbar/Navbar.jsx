@@ -6,18 +6,30 @@
  */
 
 import React, { useState } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { usePlayer } from '../../context/PlayerContext.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 import './Navbar.css';
 
 export default function Navbar() {
+  const navigate = useNavigate();
   const { player } = usePlayer();
+  const { currentUser, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const navLinks = [
     { to: '/dashboard', label: 'Dashboard', emoji: '📊' },
     { to: '/world-map', label: 'World Map', emoji: '🗺️' },
   ];
+
+  if (currentUser) {
+    navLinks.push({ to: '/profile', label: 'Profile', emoji: '👤' });
+  }
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
 
   return (
     <nav className="navbar">
@@ -45,11 +57,38 @@ export default function Navbar() {
           ))}
         </div>
 
-        {/* XP display + hamburger */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        {/* Right Section: XP display + User Auth Badge + hamburger */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
           <div className="navbar__xp" title="Player Total XP">
             ⭐ {player.totalXP} XP
           </div>
+
+          {currentUser ? (
+            <div className="navbar__user-pill">
+              <Link to="/profile" className="navbar__user-link" title="View Account Profile">
+                <span className="navbar__user-emoji">{currentUser.avatarEmoji || player.avatarEmoji || '🚀'}</span>
+                <span className="navbar__user-name">{currentUser.username}</span>
+              </Link>
+              <button
+                type="button"
+                className="navbar__logout-btn"
+                onClick={handleLogout}
+                title="Log out of account"
+              >
+                🚪
+              </button>
+            </div>
+          ) : (
+            <div className="navbar__auth-links">
+              <Link to="/login" className="btn btn--secondary btn--sm">
+                Log In
+              </Link>
+              <Link to="/signup" className="btn btn--primary btn--sm">
+                Sign Up
+              </Link>
+            </div>
+          )}
+
           <button
             className="navbar__hamburger"
             onClick={() => setMenuOpen(!menuOpen)}

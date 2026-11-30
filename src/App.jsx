@@ -17,6 +17,9 @@ import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar/Navbar.jsx';
 import LandingPage from './pages/LandingPage/LandingPage.jsx';
+import SignUpPage from './pages/AuthPages/SignUpPage.jsx';
+import LoginPage from './pages/AuthPages/LoginPage.jsx';
+import ProfilePage from './pages/AuthPages/ProfilePage.jsx';
 import DashboardPage from './pages/DashboardPage/DashboardPage.jsx';
 import WorldMapPage from './pages/WorldMapPage/WorldMapPage.jsx';
 import KingdomPage from './pages/KingdomPage/KingdomPage.jsx';
@@ -40,6 +43,11 @@ export default function App() {
               <Navbar />
               <main className="page-content">
                 <Routes>
+                  {/* Authentication & Profile Routes */}
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/signup" element={<SignUpPage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
+
                   {/* Core Gamified Progression Routes */}
                   <Route path="/dashboard" element={<DashboardPage />} />
                   <Route path="/world-map" element={<WorldMapPage />} />

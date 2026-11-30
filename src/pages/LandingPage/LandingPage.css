@@ -43,6 +43,35 @@
   100% { opacity: 0.6; transform: scale(1.2); }
 }
 
+.landing__top-header {
+  position: relative;
+  z-index: 10;
+  padding: 1rem 0;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(8px);
+}
+
+.landing__top-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.landing__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.15rem;
+  color: #1e293b;
+}
+
+.landing__auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 /* Hero section */
 .landing__hero {
   flex: 1;

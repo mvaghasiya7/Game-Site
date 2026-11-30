@@ -1,0 +1,454 @@
+/**
+ * SynthesisLevelChallenge.css
+ * ============================
+ * Styles for Synthesis Kingdom interactive challenges (syn-1 to syn-14).
+ * Silicon Foundry amber / sky blue aesthetic.
+ */
+
+.syn-challenge {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+/* Tab Navigation Header */
+.syn-challenge__tabs {
+  display: flex;
+  gap: 0.5rem;
+  background: #0f172a;
+  padding: 0.4rem;
+  border-radius: 10px;
+  border: 1px solid #1e293b;
+  flex-wrap: wrap;
+}
+
+.syn-tab-btn {
+  flex: 1;
+  min-width: 180px;
+  padding: 0.6rem 1rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.syn-tab-btn:hover {
+  background: #1e293b;
+  color: #f8fafc;
+}
+
+.syn-tab-btn--active {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+}
+
+/* Diagrams & Schematics */
+.syn-diagram-card {
+  background: #090d16;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.syn-diagram-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #f59e0b;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.syn-svg {
+  width: 100%;
+  height: auto;
+  max-height: 160px;
+  display: block;
+}
+
+/* Card Container */
+.syn-card {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.syn-card__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid #1e293b;
+  padding-bottom: 0.85rem;
+}
+
+.syn-card__icon {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.syn-card__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.syn-card__sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.86rem;
+  color: #94a3b8;
+  line-height: 1.45;
+}
+
+/* Pipeline Stepper (Level 1) */
+.syn-pipeline-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.syn-pipeline-stepper {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.5rem;
+}
+
+.syn-pipeline-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 0.65rem 0.5rem;
+  cursor: pointer;
+  color: #cbd5e1;
+  transition: all 0.15s ease;
+}
+
+.syn-pipeline-step:hover {
+  background: #334155;
+}
+
+.syn-pipeline-step--active {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+}
+
+.syn-pipeline-step__num {
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: #0f172a;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.syn-pipeline-step__icon {
+  font-size: 1.25rem;
+}
+
+.syn-pipeline-step__name {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.syn-stage-details {
+  background: #111827;
+  border: 1px solid #374151;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+/* Chips & Badges */
+.syn-chip {
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: #1e293b;
+  color: #38bdf8;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+}
+
+/* PDK Vault Grid (Level 2) */
+.syn-vault-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.syn-vault-item {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 8px;
+  padding: 0.85rem;
+  transition: transform 0.15s ease;
+}
+
+.syn-vault-item:hover {
+  transform: translateY(-2px);
+  border-color: #f59e0b;
+}
+
+/* Stat Grid & Stat Box */
+.syn-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.syn-stat-box {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.syn-stat-box__lbl {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.syn-stat-box__val {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+/* Generic Explorer */
+.syn-callout {
+  background: rgba(245, 158, 11, 0.1);
+  border-left: 4px solid #f59e0b;
+  border-radius: 0 8px 8px 0;
+  padding: 0.65rem 1rem;
+  font-size: 0.88rem;
+  color: #fbbf24;
+}
+
+.syn-concept-box {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 8px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.82rem;
+  color: #e2e8f0;
+  line-height: 1.45;
+}
+
+/* Lab Mission */
+.syn-lab-objective {
+  background: rgba(14, 165, 233, 0.1);
+  border-left: 4px solid #0ea5e9;
+  border-radius: 0 8px 8px 0;
+  padding: 0.65rem 1rem;
+  font-size: 0.88rem;
+  color: #38bdf8;
+  margin-bottom: 1.25rem;
+}
+
+.syn-lab-content {
+  background: #090d16;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.syn-check-label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: #e2e8f0;
+  background: #111827;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid #1f2937;
+  transition: all 0.15s ease;
+}
+
+.syn-check-label:hover {
+  background: #1f2937;
+}
+
+.syn-check-label input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: #10b981;
+}
+
+.syn-code-preview {
+  background: #000000;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  padding: 0.75rem;
+  font-family: monospace;
+  font-size: 0.82rem;
+  color: #34d399;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+/* Verification Row */
+.syn-verify-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid #1e293b;
+}
+
+.syn-feedback-banner {
+  margin-top: 1rem;
+  padding: 0.85rem 1.15rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.syn-feedback-banner--pass {
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid #10b981;
+  color: #34d399;
+}
+
+.syn-feedback-banner--fail {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid #ef4444;
+  color: #f87171;
+}
+
+/* Quiz Section */
+.syn-quiz-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.syn-quiz-item {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.syn-quiz-q {
+  display: block;
+  font-size: 0.92rem;
+  color: #f8fafc;
+  margin-bottom: 0.75rem;
+  line-height: 1.45;
+}
+
+.syn-quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.syn-quiz-opt {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 6px;
+  padding: 0.6rem 0.85rem;
+  color: #cbd5e1;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.syn-quiz-opt:hover {
+  background: #374151;
+  color: #ffffff;
+}
+
+.syn-quiz-opt__radio {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #111827;
+  border: 1px solid #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.syn-quiz-opt--correct {
+  background: rgba(16, 185, 129, 0.2) !important;
+  border-color: #10b981 !important;
+  color: #34d399 !important;
+}
+
+.syn-quiz-opt--correct .syn-quiz-opt__radio {
+  background: #10b981;
+  color: #ffffff;
+  border-color: #10b981;
+}
+
+.syn-quiz-opt--wrong {
+  background: rgba(239, 68, 68, 0.2) !important;
+  border-color: #ef4444 !important;
+  color: #f87171 !important;
+}
+
+.syn-quiz-opt--wrong .syn-quiz-opt__radio {
+  background: #ef4444;
+  color: #ffffff;
+  border-color: #ef4444;
+}
+
+.syn-quiz-explanation {
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.syn-quiz-explanation--pass {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #34d399;
+}
+
+.syn-quiz-explanation--fail {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+}

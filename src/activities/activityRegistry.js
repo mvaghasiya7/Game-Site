@@ -19,6 +19,7 @@ import RTLFSMChallenge from './rtl/RTLFSMChallenge.jsx';
 import { validateFSMChallenge } from './rtl/validators/validateFSMChallenge.js';
 
 // Kingdom 2: Synthesis (The Silicon Foundry)
+import SynthesisLevelChallenge from './synthesis/SynthesisLevelChallenge.jsx';
 import PDKExplorationChallenge from './synthesis/PDKExplorationChallenge.jsx';
 import { validatePDKChallenge } from './synthesis/validators/validatePDKChallenge.js';
 
@@ -123,13 +124,90 @@ export const ACTIVITY_REGISTRY = {
     component: RTLBlockLevelChallenge,
   },
 
-  // Kingdom 2: The Silicon Foundry (Synthesis)
+  // Kingdom 2: The Silicon Foundry (Synthesis — 14-Level Comprehensive Curriculum)
   'syn-1': {
     levelId: 'syn-1',
     kingdomId: 'synthesis',
-    title: 'Enter the Foundry — Process Design Kit (PDK) Architecture',
-    component: PDKExplorationChallenge,
-    validator: validatePDKChallenge,
+    title: 'Enter the Silicon Foundry — ASIC Synthesis Flow & Tool Architecture',
+    component: SynthesisLevelChallenge,
+  },
+  'syn-2': {
+    levelId: 'syn-2',
+    kingdomId: 'synthesis',
+    title: 'The PDK Vault — Process Design Kits & Foundry Geometry Nodes',
+    component: SynthesisLevelChallenge,
+  },
+  'syn-3': {
+    levelId: 'syn-3',
+    kingdomId: 'synthesis',
+    title: 'Standard-Cell Architecture — Silicon Gates & Drive Strength Scaling',
+    component: SynthesisLevelChallenge,
+  },
+  'syn-4': {
+    levelId: 'syn-4',
+    kingdomId: 'synthesis',
+    title: 'Liberty Characterization (.lib) — NLDM Timing Tables, Slew & Capacitance',
+    component: SynthesisLevelChallenge,
+  },
+  'syn-5': {
+    levelId: 'syn-5',
+    kingdomId: 'synthesis',
+    title: 'Physical Library Models (LEF) — Cell Abstracts, Pins & Obstructions',
+    component: SynthesisLevelChallenge,
+  },
+  'syn-6': {
+    levelId: 'syn-6',
+    kingdomId: 'synthesis',
+    title: 'Synopsys Design Constraints (SDC) — Clocks, Uncertainty & Jitter',
+    component: SynthesisLevelChallenge,
+  },
+  'syn-7': {
+    levelId: 'syn-7',
+    kingdomId: 'synthesis',
+    title: 'I/O & Environmental Constraints — Input/Output Delays & Driving Cells',
+    component: SynthesisLevelChallenge,
+  },
+  'syn-8': {
+    levelId: 'syn-8',
+    kingdomId: 'synthesis',
+    title: 'RTL Translation & Elaboration — AST Parsing & Generic GTECH Netlists',
+    component: SynthesisLevelChallenge,
+  },
+  'syn-9': {
+    levelId: 'syn-9',
+    kingdomId: 'synthesis',
+    title: 'Boolean Logic Optimization — Minimization, Factoring & Constant Folding',
+    component: SynthesisLevelChallenge,
+  },
+  'syn-10': {
+    levelId: 'syn-10',
+    kingdomId: 'synthesis',
+    title: 'Sequential Synthesis & The Latch Hazard — Clock Edges & Latch Prevention',
+    component: SynthesisLevelChallenge,
+  },
+  'syn-11': {
+    levelId: 'syn-11',
+    kingdomId: 'synthesis',
+    title: 'Technology Mapping & AOI/OAI Cells — Pattern Matching & Tree Covering',
+    component: SynthesisLevelChallenge,
+  },
+  'syn-12': {
+    levelId: 'syn-12',
+    kingdomId: 'synthesis',
+    title: 'The PPA Balancing Act — Gate Sizing, Power Budgets & Multi-Vt Cells',
+    component: SynthesisLevelChallenge,
+  },
+  'syn-13': {
+    levelId: 'syn-13',
+    kingdomId: 'synthesis',
+    title: 'Static Timing Analysis (STA) in Synthesis — Setup Slack & Critical Paths',
+    component: SynthesisLevelChallenge,
+  },
+  'syn-14': {
+    levelId: 'syn-14',
+    kingdomId: 'synthesis',
+    title: 'The Silicon Architect Capstone — Scan Chains, QoR Reports & Netlist Handoff',
+    component: SynthesisLevelChallenge,
   },
 
   // Floorplanning Core (FP-1 to FP-5)

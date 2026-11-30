@@ -10,6 +10,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { usePlayer } from '../../context/PlayerContext.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 import './LandingPage.css';
 
 // Decorative star positions (static so they don't re-randomize)
@@ -63,6 +64,7 @@ const FEATURES = [
 export default function LandingPage() {
   const navigate = useNavigate();
   const { player, setPlayerName } = usePlayer();
+  const { currentUser } = useAuth();
   const [showModal, setShowModal] = useState(false);
   const [nameInput, setNameInput] = useState('');
 
@@ -114,6 +116,31 @@ export default function LandingPage() {
           />
         ))}
       </div>
+
+      {/* Top Header with Auth navigation */}
+      <header className="landing__top-header">
+        <div className="container landing__top-header-inner">
+          <div className="landing__brand">
+            <span>🎮</span> <strong>PD Playground</strong>
+          </div>
+          <div className="landing__auth-actions">
+            {currentUser ? (
+              <Link to="/profile" className="btn btn--secondary btn--sm">
+                <span>{currentUser.avatarEmoji || '🚀'}</span> {currentUser.username}
+              </Link>
+            ) : (
+              <>
+                <Link to="/login" className="btn btn--secondary btn--sm">
+                  Log In
+                </Link>
+                <Link to="/signup" className="btn btn--primary btn--sm">
+                  Create Account
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
 
       {/* Hero */}
       <section className="landing__hero">

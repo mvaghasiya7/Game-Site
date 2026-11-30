@@ -9,6 +9,8 @@
  * the next kingdom.
  */
 
+import { SYNTHESIS_LEVELS } from '../activities/synthesis/synthesisLevelsData.js';
+
 export const KINGDOMS = [
   {
     id: 'rtl-understanding',
@@ -212,65 +214,9 @@ export const KINGDOMS = [
       'The player has arrived at a semiconductor foundry. To create a working digital chip, they must understand the technology behind the manufacturing process, explore the standard-cell library, and transform RTL descriptions into a gate-level implementation.',
     subconcept: 'PDKs, Cell Libraries & Logic Synthesis',
     subconcept_description:
-      'Explore foundry Process Design Kits (PDKs), standard-cell library characterization (.lib, LEF), Boolean logic optimization, and technology mapping from Verilog RTL to silicon gates.',
-    pointsToUnlockNext: 140,
-    levels: [
-      {
-        id: 'syn-1',
-        order: 1,
-        title: 'Enter the Foundry',
-        topic: 'Understanding PDKs',
-        description: 'Explore the virtual PDK vault and categorize core technology files bridging semiconductor physics with digital synthesis EDA tools.',
-        xpReward: 30,
-        starThresholds: [10, 20, 30],
-        pointsRequired: 0,
-        duration: '~8 min',
-      },
-      {
-        id: 'syn-2',
-        order: 2,
-        title: 'The Library Vault',
-        topic: 'Standard-cell libraries',
-        description: 'Inspect characterized standard cells across drive strengths and analyze their logic functions, timing, area, and power.',
-        xpReward: 35,
-        starThresholds: [12, 24, 35],
-        pointsRequired: 20,
-        duration: '~10 min',
-      },
-      {
-        id: 'syn-3',
-        order: 3,
-        title: 'The Cell Selection Challenge',
-        topic: 'Cell characteristics and trade-offs',
-        description: 'Select optimal standard cells to satisfy strict area, delay, and power (PPA) budget trade-offs.',
-        xpReward: 40,
-        starThresholds: [15, 28, 40],
-        pointsRequired: 44,
-        duration: '~12 min',
-      },
-      {
-        id: 'syn-4',
-        order: 4,
-        title: 'RTL Transformation Lab',
-        topic: 'RTL understanding, logic optimization, and technology mapping',
-        description: 'Analyze synthesizable Verilog RTL, build gate logic in a visual workspace, and execute technology mapping to gate-level netlists with live truth tables.',
-        xpReward: 45,
-        starThresholds: [18, 32, 45],
-        pointsRequired: 72,
-        duration: '~15 min',
-      },
-      {
-        id: 'syn-5',
-        order: 5,
-        title: 'The Silicon Architect',
-        topic: 'Final synthesis challenge',
-        description: 'Complete the end-to-end synthesis mission: analyze design constraints, select target libraries, and map RTL into tapeout-ready silicon.',
-        xpReward: 50,
-        starThresholds: [20, 38, 50],
-        pointsRequired: 104,
-        duration: '~18 min',
-      },
-    ],
+      'Explore foundry Process Design Kits (PDKs), standard-cell library characterization (.lib, LEF), Boolean logic optimization, SDC constraints, and technology mapping from Verilog RTL to silicon gates.',
+    pointsToUnlockNext: 180,
+    levels: SYNTHESIS_LEVELS,
     sanityChecks: [], // Synthesis stage - netlist handoff
   },
   {

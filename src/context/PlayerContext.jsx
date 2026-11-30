@@ -6,7 +6,7 @@
  * All game state mutations go through this context.
  */
 
-import React, { createContext, useContext, useReducer, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useReducer, useEffect, useState, useCallback, useRef } from 'react';
 import { DEFAULT_PLAYER } from '../data/playerDefaults.js';
 import {
   applyLevelCompletion,
@@ -16,6 +16,8 @@ import {
   loadAndMigrateStorage,
   STORAGE_KEY_V2,
 } from '../logic/storageMigration.js';
+import { useAuth } from './AuthContext.jsx';
+import { loadUserProgress, saveUserProgress } from '../services/authService.js';
 
 // ─── Context ────────────────────────────────────────────────────────────────
 const PlayerContext = createContext(null);
@@ -62,33 +64,59 @@ function playerReducer(state, action) {
 
 // ─── Provider ───────────────────────────────────────────────────────────────
 export function PlayerProvider({ children }) {
+  const { currentUser, authLoading } = useAuth();
   const [player, dispatch] = useReducer(playerReducer, {
     ...DEFAULT_PLAYER,
     createdAt: new Date().toISOString(),
   });
   const [isHydrated, setIsHydrated] = useState(false);
+  const activeUserRef = useRef(currentUser?.id || null);
 
-  // Load and migrate from localStorage on mount
+  // Synchronize player progress when active user changes (login / logout / switch)
   useEffect(() => {
+    if (authLoading) return;
+
+    setIsHydrated(false);
+    activeUserRef.current = currentUser?.id || null;
+
     try {
-      const initial = loadAndMigrateStorage();
-      dispatch({ type: 'LOAD_PLAYER', payload: initial });
+      if (currentUser?.id) {
+        // Load user-isolated progress from account database
+        const userProgress = loadUserProgress(currentUser.id);
+        dispatch({
+          type: 'LOAD_PLAYER',
+          payload: {
+            ...DEFAULT_PLAYER,
+            ...userProgress,
+            name: currentUser.username,
+            avatarEmoji: currentUser.avatarEmoji || userProgress?.avatarEmoji || '🚀',
+          },
+        });
+      } else {
+        // Guest mode fallback
+        const guestInitial = loadAndMigrateStorage();
+        dispatch({ type: 'LOAD_PLAYER', payload: guestInitial });
+      }
     } catch (e) {
-      console.warn('Failed to load player progress:', e);
+      console.warn('Failed to load user-specific player progress:', e);
     } finally {
       setIsHydrated(true);
     }
-  }, []);
+  }, [currentUser?.id, currentUser?.username, currentUser?.avatarEmoji, authLoading]);
 
-  // Save to localStorage ONLY AFTER initial hydration completes (prevents overwriting saved data)
+  // Save progress explicitly to current user storage (or guest storage)
   useEffect(() => {
-    if (!isHydrated) return;
+    if (!isHydrated || authLoading) return;
     try {
-      localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(player));
+      if (currentUser?.id && activeUserRef.current === currentUser.id) {
+        saveUserProgress(currentUser.id, player);
+      } else if (!currentUser) {
+        localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(player));
+      }
     } catch (e) {
-      console.warn('Failed to save player progress:', e);
+      console.warn('Failed to persist player progress:', e);
     }
-  }, [player, isHydrated]);
+  }, [player, isHydrated, currentUser?.id, authLoading]);
 
   const completeLevel = useCallback((kingdomId, level, score, artifacts = {}) => {
     dispatch({ type: 'COMPLETE_LEVEL', payload: { kingdomId, level, score, artifacts } });

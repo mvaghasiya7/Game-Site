@@ -44,6 +44,7 @@ export default function LevelPage({ isExploreMode = false }) {
   const kingdom = KINGDOMS.find((k) => k.id === kingdomId);
   let level = kingdom?.levels.find((l) => l.id === levelId);
   const rtlLevelData = kingdomId === 'rtl-understanding' && level ? getRTLBlockLevelData(level.id) : null;
+  const conceptExp = rtlLevelData?.conceptExplanation || level?.conceptExplanation;
 
   // Fallback for Floorplanning 2.0 expanded lessons (fp-6 to fp-24)
   const expandedIds = Object.keys(EXPANDED_LESSONS);
@@ -319,16 +320,42 @@ export default function LevelPage({ isExploreMode = false }) {
         <div className="card level-page__concept-card" style={{ marginBottom: '1.5rem' }}>
           <div className="level-page__explanation-body">
             <p className="level-page__explanation-summary">
-              {rtlLevelData?.conceptExplanation?.summary || level.description}
+              {conceptExp?.summary || level.description}
             </p>
 
-            {rtlLevelData?.conceptExplanation?.keyConcepts && rtlLevelData.conceptExplanation.keyConcepts.length > 0 && (
+            {conceptExp?.beginnerAnalogy && (
+              <div
+                className="level-page__analogy-box"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(217, 119, 6, 0.05))',
+                  borderLeft: '4px solid #f59e0b',
+                  padding: '0.75rem 1rem',
+                  borderRadius: '0 8px 8px 0',
+                  margin: '0.85rem 0',
+                  fontSize: '0.88rem',
+                  lineHeight: 1.5,
+                  color: '#92400e',
+                }}
+              >
+                <strong style={{ color: '#b45309', display: 'flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.25rem' }}>
+                  <span>💡</span> Everyday Beginner Analogy:
+                </strong>
+                <div>{conceptExp.beginnerAnalogy}</div>
+                {conceptExp.beginnerTip && (
+                  <div style={{ marginTop: '0.45rem', fontSize: '0.84rem', color: '#78350f', fontWeight: 600 }}>
+                    ✨ Beginner Tip: {conceptExp.beginnerTip}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {conceptExp?.keyConcepts && conceptExp.keyConcepts.length > 0 && (
               <div className="level-page__concepts-list-wrap">
                 <strong style={{ color: '#0f172a', fontSize: '0.9rem', display: 'block', marginBottom: '0.45rem' }}>
                   🔑 Key Concepts to Understand:
                 </strong>
                 <ul className="level-page__concepts-list">
-                  {rtlLevelData.conceptExplanation.keyConcepts.map((concept, i) => (
+                  {conceptExp.keyConcepts.map((concept, i) => (
                     <li key={i}>{concept}</li>
                   ))}
                 </ul>
@@ -337,7 +364,7 @@ export default function LevelPage({ isExploreMode = false }) {
 
             <div className="level-page__why-it-matters">
               <strong>🔍 Why This Matters in Digital Design:</strong>{' '}
-              {rtlLevelData?.conceptExplanation?.whyItMatters ||
+              {conceptExp?.whyItMatters ||
                 (kingdom.id === 'rtl-understanding'
                   ? `RTL is the foundation of every chip. Mastering "${level.title}" gives you the fundamental mental models that every digital ASIC engineer uses daily — from writing synthesizable Verilog to achieving timing closure.`
                   : kingdom.id === 'synthesis'
