@@ -54,6 +54,10 @@ export default function KingdomStudioPage() {
     rule4: true,
   });
 
+  if (kingdomId === 'synthesis') {
+    return <Navigate to={isExplore ? '/explore/kingdom/synthesis' : '/kingdom/synthesis'} replace />;
+  }
+
   if (!kingdom || !studio) {
     return <Navigate to="/world-map" replace />;
   }

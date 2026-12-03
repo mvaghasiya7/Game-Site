@@ -70,8 +70,8 @@ export default function LevelCard({ kingdom, level, isExploreMode = false }) {
             {isExplore ? `⭐ ${level.xpReward} XP` : `⭐ +${level.xpReward} XP`}
           </span>
         )}
-        {!isExplore && status === 'locked' && level.pointsRequired > 0 && (
-          <span className="level-card__lock-hint">Needs {level.pointsRequired} XP</span>
+        {!isExplore && status === 'locked' && level.order > 1 && (
+          <span className="level-card__lock-hint">Complete Level {level.order - 1} first</span>
         )}
         <span className="level-card__duration">⏱ {level.duration}</span>
       </div>

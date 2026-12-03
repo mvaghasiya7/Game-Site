@@ -70,8 +70,8 @@ export default function App() {
                   <Route path="/rtl-studio" element={<Navigate to="/kingdom/rtl-understanding/studio" replace />} />
                   <Route path="/studio/floorplanning" element={<Navigate to="/kingdom/floorplanning/studio" replace />} />
                   <Route path="/floorplan-studio" element={<Navigate to="/kingdom/floorplanning/studio" replace />} />
-                  <Route path="/studio/sta" element={<Navigate to="/kingdom/synthesis/studio" replace />} />
-                  <Route path="/sta-studio" element={<Navigate to="/kingdom/synthesis/studio" replace />} />
+                  <Route path="/studio/sta" element={<Navigate to="/kingdom/placement/studio" replace />} />
+                  <Route path="/sta-studio" element={<Navigate to="/kingdom/placement/studio" replace />} />
 
                   {/* Stage Sanity Checks Sign-Off Quests */}
                   <Route path="/sanity-checks" element={<SanityChecksPage />} />
@@ -84,7 +84,7 @@ export default function App() {
                   <Route path="/explore/studio/cts" element={<CTSStudioPage isExploreMode={true} />} />
                   <Route path="/explore/studio/routing" element={<RoutingStudioPage isExploreMode={true} />} />
                   <Route path="/explore/studio/rtl" element={<Navigate to="/kingdom/rtl-understanding/studio" replace />} />
-                  <Route path="/explore/studio/sta" element={<Navigate to="/kingdom/synthesis/studio" replace />} />
+                  <Route path="/explore/studio/sta" element={<Navigate to="/kingdom/placement/studio" replace />} />
                   <Route path="/explore/studio/floorplanning" element={<Navigate to="/kingdom/floorplanning/studio" replace />} />
 
                   {/* Catch-all fallback */}

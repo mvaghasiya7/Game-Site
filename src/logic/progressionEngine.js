@@ -196,10 +196,10 @@ export function isStudioUnlocked(player, kingdomId) {
 
 /**
  * Global testing override flag:
- * When set to true, all kingdoms, levels, and sanity checks are unlocked
- * so all content can be inspected and verified freely.
+ * When set to false, levels lock sequentially like a game (Level 1 open;
+ * each subsequent level unlocks only after completing the previous one).
  */
-export const UNLOCK_ALL_LEVELS_FOR_TESTING = true;
+export const UNLOCK_ALL_LEVELS_FOR_TESTING = false;
 
 /**
  * Check if a sanity check is unlocked and ready to be run.
@@ -270,17 +270,6 @@ export function isKingdomUnlocked(player, kingdomId) {
   if (!kingdom) return false;
   if (kingdom.order === 1) return true;
 
-  // Active Three-Studio Scope: Floorplanning, CTS & Routing are directly accessible without prerequisites
-  if (kingdomId === 'floorplanning' || kingdomId === 'cts' || kingdomId === 'routing') return true;
-  if (false && kingdomId === 'floorplanning') {
-    const rtlKingdom = KINGDOMS.find((k) => k.id === 'rtl-understanding');
-    const rtlDone = areAllKingdomLevelsCompleted(player, 'rtl-understanding');
-    const rtlXP = getKingdomXP(player, 'rtl-understanding');
-    if (rtlDone || (rtlKingdom && rtlXP >= rtlKingdom.pointsToUnlockNext)) {
-      return true;
-    }
-  }
-
   const prevKingdom = KINGDOMS.find((k) => k.order === kingdom.order - 1);
   if (!prevKingdom) return false;
 
@@ -329,6 +318,9 @@ export function isLevelCompleted(player, levelId) {
  */
 export function isLevelUnlocked(player, kingdom, level) {
   if (!kingdom) return false;
+  if (!UNLOCK_ALL_LEVELS_FOR_TESTING && !isKingdomUnlocked(player, kingdom.id)) {
+    return false;
+  }
 
   // Genuine sequential progression for CTS Kingdom (all 12 curriculum lessons)
   if (kingdom.id === 'cts') {
@@ -361,9 +353,7 @@ export function isLevelUnlocked(player, kingdom, level) {
   if (UNLOCK_ALL_LEVELS_FOR_TESTING) return true;
   if (!isKingdomUnlocked(player, kingdom.id)) return false;
 
-  const kingdomXP = getKingdomXP(player, kingdom.id);
-  if (kingdomXP < level.pointsRequired) return false;
-
+  // Keep the first level open; unlock each subsequent level only after completing the previous one
   if (level.order === 1) return true;
 
   // Mid-kingdom gate: If kingdom has stage sanity checks, levels after the foundation

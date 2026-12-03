@@ -235,7 +235,7 @@ export default function ExplorePage() {
                     </Link>
                   </div>
                 )}
-                {(k.id === 'synthesis' || k.id === 'placement' || k.id === 'cts' || k.id === 'routing') && (
+                {(k.id === 'placement' || k.id === 'cts' || k.id === 'routing') && (
                   <div className="explore-kingdom-card__studio-badge">
                     <Link to={`/studio/sta?stage=${k.id}&from=explore`}>
                       ⏱️ Embedded STA Playground Studio Available ›

@@ -1,8 +1,9 @@
 /**
  * SynthesisDiagrams.jsx
  * =====================
- * High-contrast, clean SVG figures and circuit schematics for Synthesis Kingdom levels.
- * Provides intuitive visual schematics for interactive labs.
+ * High-contrast, clean SVG conceptual schematics for Synthesis Kingdom levels.
+ * Illustrates architecture, signal flow, and physical geometry visually
+ * WITHOUT revealing lab or quiz answers.
  */
 
 import React from 'react';
@@ -10,195 +11,194 @@ import React from 'react';
 export function SynthesisDiagram({ levelId, state = {} }) {
   switch (levelId) {
     case 'syn-1':
-      return <SynthesisPipelineDiagram />;
+      return <SynthesisFileEcosystemDiagram />;
     case 'syn-2':
-      return <PDKVaultDiagram />;
+      return <PDKArchitectureDiagram />;
     case 'syn-3':
-      return <StandardCellAnatomyDiagram selectedDrive={state.selectedDrive || 'INV_X2'} />;
+      return <RTLSynthesizableDiagram />;
     case 'syn-4':
-      return <NLDMGridDiagram slew={state.selectedSlew || 50} cap={state.selectedCap || 15} />;
+      return <SPICEToLibPVTDiagram pvt={state.pvtCorner} />;
     case 'syn-5':
-      return <LEFAbstractDiagram pinOffset={state.pinOffset ?? 0.08} />;
+      return <StandardCellMultiViewDiagram selectedDrive={state.selectedDrive || 'INV_X2'} selectedVt={state.selectedVt || 'LVT'} />;
     case 'syn-6':
-      return <SDCWaveformDiagram period={state.clockPeriod || 2.5} uncertainty={state.clockUncertainty || 0.2} />;
+      return <LibertyNLDMDiagram slew={state.selectedSlew || 50} cap={state.selectedCap || 15} />;
     case 'syn-7':
-      return <IODelayDiagram inputDelay={state.inputDelay || 3.5} outputDelay={state.outputDelay || 3.0} />;
+      return <LEFDualDiagram pinOffset={state.pinOffset ?? 0.08} />;
     case 'syn-8':
-      return <GTECHElaborationDiagram />;
+      return <ParasiticCrossSectionDiagram wireLayer={state.wireLayer || 'M1'} />;
     case 'syn-9':
-      return <BooleanOptimizationDiagram />;
+      return <SDCConstraintDiagram period={state.clockPeriod || 4.0} uncertainty={state.clockUncertainty || 0.25} inputDelay={state.inputDelay || 1.2} />;
     case 'syn-10':
-      return <LatchHazardSchematic latchFixed={state.latchFixed} />;
+      return <UPFPowerDomainDiagram />;
     case 'syn-11':
-      return <AOI21Schematic mapped={state.mappedComplexCell} />;
+      return <BackendFlowDiagram />;
     case 'syn-12':
-      return <MultiVtPipelineDiagram stages={state.stageVt || ['HVT', 'SVT', 'LVT', 'HVT']} />;
+      return <TclCompilationDiagram />;
     case 'syn-13':
-      return <STASlackDiagram bufferSize={state.bufferSize || 'BUF_X1'} />;
+      return <TimingPathDiagram bufferSize={state.bufferSize || 'BUF_X1'} />;
     case 'syn-14':
-      return <DFTScanChainDiagram scanEnabled={state.scanEnabled} />;
+      return <CapstoneArchitectureDiagram />;
     default:
-      return <GenericSynthesisDiagram />;
+      return <SynthesisFileEcosystemDiagram />;
   }
 }
 
-// ─── Level 1: Synthesis Pipeline Flowchart ────────────────────────────────────
-function SynthesisPipelineDiagram() {
+// ─── Level 1: Conceptual Synthesis Flow ───────────────────────────────────────
+function SynthesisFileEcosystemDiagram() {
   return (
     <div className="syn-diagram-card">
-      <div className="syn-diagram-title">📐 Figure 1: The ASIC Logic Synthesis Transformation Flow</div>
+      <div className="syn-diagram-title">📐 Figure 1: Conceptual Flow of Logic Synthesis</div>
       <svg viewBox="0 0 760 140" className="syn-svg">
-        <defs>
-          <linearGradient id="gradRTL" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#7c3aed" />
-            <stop offset="100%" stopColor="#4f46e5" />
-          </linearGradient>
-          <linearGradient id="gradGTECH" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#0284c7" />
-            <stop offset="100%" stopColor="#0ea5e9" />
-          </linearGradient>
-          <linearGradient id="gradOPT" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#d97706" />
-            <stop offset="100%" stopColor="#f59e0b" />
-          </linearGradient>
-          <linearGradient id="gradNET" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#059669" />
-            <stop offset="100%" stopColor="#10b981" />
-          </linearGradient>
-        </defs>
+        <rect x="20" y="25" width="165" height="90" rx="8" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2" />
+        <text x="102" y="55" textAnchor="middle" fill="#e0e7ff" fontSize="12" fontWeight="800">Project Files</text>
+        <text x="102" y="75" textAnchor="middle" fill="#a5b4fc" fontSize="10">Behavior, Timing &amp;</text>
+        <text x="102" y="92" textAnchor="middle" fill="#a5b4fc" fontSize="10">Target Cell Rules</text>
 
-        {/* Stage 1: RTL */}
-        <rect x="20" y="35" width="130" height="70" rx="8" fill="url(#gradRTL)" stroke="#a78bfa" strokeWidth="2" />
-        <text x="85" y="65" textAnchor="middle" fill="#ffffff" fontWeight="800" fontSize="13">RTL Source</text>
-        <text x="85" y="85" textAnchor="middle" fill="#e0e7ff" fontSize="11">Verilog (.v)</text>
+        <path d="M 190 70 L 250 70" stroke="#94a3b8" strokeWidth="2.5" />
 
-        <path d="M 155 70 L 195 70" stroke="#94a3b8" strokeWidth="2.5" markerEnd="url(#arrow)" />
+        <rect x="255" y="20" width="230" height="100" rx="10" fill="#0f172a" stroke="#f59e0b" strokeWidth="2.5" />
+        <text x="370" y="48" textAnchor="middle" fill="#fbbf24" fontSize="12.5" fontWeight="800">SYNTHESIS ENGINE</text>
+        <text x="370" y="72" textAnchor="middle" fill="#cbd5e1" fontSize="10.5">1. Translate → Generic Logic</text>
+        <text x="370" y="90" textAnchor="middle" fill="#cbd5e1" fontSize="10.5">2. Optimize → 3. Map to Cells</text>
 
-        {/* Stage 2: Translation/GTECH */}
-        <rect x="200" y="35" width="140" height="70" rx="8" fill="url(#gradGTECH)" stroke="#38bdf8" strokeWidth="2" />
-        <text x="270" y="65" textAnchor="middle" fill="#ffffff" fontWeight="800" fontSize="13">1. Translation</text>
-        <text x="270" y="85" textAnchor="middle" fill="#e0f2fe" fontSize="11">Generic (GTECH)</text>
+        <path d="M 490 70 L 550 70" stroke="#10b981" strokeWidth="2.5" />
 
-        <path d="M 345 70 L 385 70" stroke="#94a3b8" strokeWidth="2.5" />
-
-        {/* Stage 3: Optimization */}
-        <rect x="390" y="35" width="140" height="70" rx="8" fill="url(#gradOPT)" stroke="#fcd34d" strokeWidth="2" />
-        <text x="460" y="65" textAnchor="middle" fill="#ffffff" fontWeight="800" fontSize="13">2. Boolean Opt</text>
-        <text x="460" y="85" textAnchor="middle" fill="#fef3c7" fontSize="11">Constant &amp; Factors</text>
-
-        <path d="M 535 70 L 575 70" stroke="#94a3b8" strokeWidth="2.5" />
-
-        {/* Stage 4: Gate Netlist */}
-        <rect x="580" y="35" width="155" height="70" rx="8" fill="url(#gradNET)" stroke="#6ee7b7" strokeWidth="2" />
-        <text x="657" y="65" textAnchor="middle" fill="#ffffff" fontWeight="800" fontSize="13">3. Tech Mapping</text>
-        <text x="657" y="85" textAnchor="middle" fill="#ecfdf5" fontSize="11">Silicon Gates (.v)</text>
-
-        {/* Inputs coming from top */}
-        <path d="M 270 5 L 270 30" stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="3 3" />
-        <text x="270" y="2" textAnchor="middle" fill="#38bdf8" fontSize="10" fontWeight="700">AST Parser</text>
-
-        <path d="M 657 5 L 657 30" stroke="#10b981" strokeWidth="1.5" strokeDasharray="3 3" />
-        <text x="657" y="2" textAnchor="middle" fill="#10b981" fontSize="10" fontWeight="700">Target .lib + SDC</text>
+        <rect x="555" y="25" width="185" height="90" rx="8" fill="#064e3b" stroke="#34d399" strokeWidth="2" />
+        <text x="647" y="55" textAnchor="middle" fill="#a7f3d0" fontSize="12" fontWeight="800">Foundry Handoff</text>
+        <text x="647" y="75" textAnchor="middle" fill="#ffffff" fontSize="10.5">Mapped Netlist &amp;</text>
+        <text x="647" y="92" textAnchor="middle" fill="#ffffff" fontSize="10.5">Verification Reports</text>
       </svg>
     </div>
   );
 }
 
-// ─── Level 2: PDK Vault Files ────────────────────────────────────────────────
-function PDKVaultDiagram() {
+// ─── Level 2: Conceptual PDK Split (No file-to-stage answer key!) ────────────
+function PDKArchitectureDiagram() {
   return (
     <div className="syn-diagram-card">
-      <div className="syn-diagram-title">📐 Figure 2: Frontend vs Backend PDK Artifact Hierarchy</div>
-      <svg viewBox="0 0 740 130" className="syn-svg">
-        {/* Frontend Box */}
-        <rect x="20" y="20" width="330" height="90" rx="8" fill="#1e1b4b" stroke="#6366f1" strokeWidth="2" />
-        <text x="185" y="42" textAnchor="middle" fill="#c7d2fe" fontWeight="800" fontSize="12">
-          FRONTEND PDK (Consumed by Synthesis)
+      <div className="syn-diagram-title">📐 Figure 2: How a Foundry PDK Bridges Silicon Physics &amp; EDA Software</div>
+      <svg viewBox="0 0 740 135" className="syn-svg">
+        <rect x="20" y="20" width="185" height="95" rx="8" fill="#1e293b" stroke="#f59e0b" strokeWidth="2" />
+        <text x="112" y="52" textAnchor="middle" fill="#fbbf24" fontSize="12" fontWeight="800">Foundry Silicon Fab</text>
+        <text x="112" y="74" textAnchor="middle" fill="#cbd5e1" fontSize="10">Transistors, Metal Layers</text>
+        <text x="112" y="92" textAnchor="middle" fill="#cbd5e1" fontSize="10">&amp; Lithography Limits</text>
+
+        <path d="M 210 67 L 260 67" stroke="#f59e0b" strokeWidth="2.5" />
+
+        <rect x="265" y="18" width="190" height="98" rx="8" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
+        <text x="360" y="48" textAnchor="middle" fill="#38bdf8" fontSize="12" fontWeight="800">Process Design Kit</text>
+        <text x="360" y="68" textAnchor="middle" fill="#ffffff" fontSize="10.5">Tech Stack + Rules</text>
+        <text x="360" y="88" textAnchor="middle" fill="#94a3b8" fontSize="10">+ Cell Views</text>
+
+        <path d="M 460 50 L 520 38" stroke="#818cf8" strokeWidth="2" />
+        <path d="M 460 85 L 520 97" stroke="#10b981" strokeWidth="2" />
+
+        <rect x="525" y="16" width="195" height="44" rx="6" fill="#1e1b4b" stroke="#818cf8" />
+        <text x="622" y="36" textAnchor="middle" fill="#c7d2fe" fontSize="11" fontWeight="800">Frontend EDA Tools</text>
+        <text x="622" y="51" textAnchor="middle" fill="#a5b4fc" fontSize="9.5">Logic &amp; Electrical Modeling</text>
+
+        <rect x="525" y="75" width="195" height="44" rx="6" fill="#064e3b" stroke="#10b981" />
+        <text x="622" y="95" textAnchor="middle" fill="#a7f3d0" fontSize="11" fontWeight="800">Backend EDA Tools</text>
+        <text x="622" y="110" textAnchor="middle" fill="#6ee7b7" fontSize="9.5">Physical Geometry &amp; Rules</text>
+      </svg>
+    </div>
+  );
+}
+
+// ─── Level 3: Hardware RTL vs Simulation Conceptual Boundary ──────────────────
+function RTLSynthesizableDiagram() {
+  return (
+    <div className="syn-diagram-card">
+      <div className="syn-diagram-title">📐 Figure 3: Synthesizable Hardware Logic vs. Testbench Simulation Environment</div>
+      <svg viewBox="0 0 720 130" className="syn-svg">
+        <rect x="25" y="22" width="305" height="86" rx="8" fill="#064e3b" stroke="#10b981" strokeWidth="2" />
+        <text x="177" y="48" textAnchor="middle" fill="#6ee7b7" fontSize="11.5" fontWeight="800">Design Under Test (Hardware RTL)</text>
+        <text x="177" y="70" textAnchor="middle" fill="#ffffff" fontSize="10.5">Registers, Combinational Gates &amp; Wires</text>
+        <text x="177" y="88" textAnchor="middle" fill="#a7f3d0" fontSize="10">Translated into physical silicon cells</text>
+
+        <rect x="370" y="22" width="325" height="86" rx="8" fill="#1e293b" stroke="#94a3b8" strokeWidth="2" />
+        <text x="532" y="48" textAnchor="middle" fill="#e2e8f0" fontSize="11.5" fontWeight="800">Verification Harness (Simulator Only)</text>
+        <text x="532" y="70" textAnchor="middle" fill="#cbd5e1" fontSize="10.5">Virtual Clocks, Time Waits &amp; Log Printing</text>
+        <text x="532" y="88" textAnchor="middle" fill="#94a3b8" fontSize="10">Runs on CPU simulator; not fabricated on wafer</text>
+      </svg>
+    </div>
+  );
+}
+
+// ─── Level 4: SPICE to Liberty PVT Flow (Neutral, No Corner Spoilers) ─────────
+function SPICEToLibPVTDiagram({ pvt = { process: 'TT', voltage: '1.08', temp: '25' } }) {
+  return (
+    <div className="syn-diagram-card">
+      <div className="syn-diagram-title">📐 Figure 4: Transistor Physics Characterization Across Process, Voltage &amp; Temperature</div>
+      <svg viewBox="0 0 740 132" className="syn-svg">
+        <rect x="20" y="22" width="190" height="88" rx="8" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2" />
+        <text x="115" y="48" textAnchor="middle" fill="#c7d2fe" fontSize="11.5" fontWeight="800">Transistor Models</text>
+        <text x="115" y="69" textAnchor="middle" fill="#ffffff" fontSize="10">BSIM / FinFET Equations</text>
+        <text x="115" y="88" textAnchor="middle" fill="#a5b4fc" fontSize="9.5">Non-linear I-V &amp; C-V curves</text>
+
+        <path d="M 215 66 L 265 66" stroke="#f59e0b" strokeWidth="2.5" />
+        <text x="240" y="54" textAnchor="middle" fill="#fbbf24" fontSize="9" fontWeight="700">Sim</text>
+
+        <rect x="270" y="22" width="210" height="88" rx="8" fill="#111827" stroke="#f59e0b" strokeWidth="2" />
+        <text x="375" y="46" textAnchor="middle" fill="#fbbf24" fontSize="11" fontWeight="800">Active Operating Point</text>
+        <text x="375" y="70" textAnchor="middle" fill="#ffffff" fontSize="13" fontWeight="800">
+          {pvt.process} · {pvt.voltage}V · {pvt.temp}°C
         </text>
-        <rect x="35" y="55" width="140" height="42" rx="6" fill="#312e81" stroke="#818cf8" />
-        <text x="105" y="80" textAnchor="middle" fill="#ffffff" fontSize="11">Liberty (.lib) Tables</text>
+        <text x="375" y="91" textAnchor="middle" fill="#94a3b8" fontSize="9.5">Process · Supply · Junction Temp</text>
 
-        <rect x="190" y="55" width="145" height="42" rx="6" fill="#312e81" stroke="#818cf8" />
-        <text x="262" y="80" textAnchor="middle" fill="#ffffff" fontSize="11">Verilog Sim Models</text>
+        <path d="M 485 66 L 535 66" stroke="#38bdf8" strokeWidth="2.5" />
 
-        {/* Backend Box */}
-        <rect x="390" y="20" width="330" height="90" rx="8" fill="#064e3b" stroke="#10b981" strokeWidth="2" />
-        <text x="555" y="42" textAnchor="middle" fill="#a7f3d0" fontWeight="800" fontSize="12">
-          BACKEND PDK (Floorplanning &amp; Routing)
+        <rect x="540" y="22" width="180" height="88" rx="8" fill="#082f49" stroke="#38bdf8" strokeWidth="2" />
+        <text x="630" y="48" textAnchor="middle" fill="#bae6fd" fontSize="11.5" fontWeight="800">Corner Timing Table</text>
+        <text x="630" y="70" textAnchor="middle" fill="#ffffff" fontSize="10" fontFamily="monospace">
+          {pvt.process.toLowerCase()}_{pvt.voltage}v_{pvt.temp}c
         </text>
-        <rect x="405" y="55" width="140" height="42" rx="6" fill="#065f46" stroke="#34d399" />
-        <text x="475" y="80" textAnchor="middle" fill="#ffffff" fontSize="11">Cell &amp; Tech LEF</text>
-
-        <rect x="560" y="55" width="145" height="42" rx="6" fill="#065f46" stroke="#34d399" />
-        <text x="632" y="80" textAnchor="middle" fill="#ffffff" fontSize="11">DRC &amp; GDSII Rules</text>
+        <text x="630" y="88" textAnchor="middle" fill="#38bdf8" fontSize="9.5">Pre-computed gate delays</text>
       </svg>
     </div>
   );
 }
 
-// ─── Level 3: Standard Cell Anatomy & Drive Strength ──────────────────────────
-function StandardCellAnatomyDiagram({ selectedDrive = 'INV_X2' }) {
-  const multipliers = { INV_X1: 1, INV_X2: 2, INV_X4: 4, INV_X8: 8 };
-  const mult = multipliers[selectedDrive] || 2;
-  const polyWidth = 8 + mult * 4;
-
+// ─── Level 5: Physical Standard Cell Anatomy (No 5-File Answer List!) ─────────
+function StandardCellMultiViewDiagram({ selectedDrive = 'INV_X2', selectedVt = 'LVT' }) {
+  const mult = { INV_X1: 1, INV_X2: 2, INV_X4: 4, INV_X8: 8 }[selectedDrive] || 2;
   return (
     <div className="syn-diagram-card">
-      <div className="syn-diagram-title">📐 Figure 3: Silicon Standard-Cell Layout &amp; Transistor Width ({selectedDrive})</div>
-      <svg viewBox="0 0 720 150" className="syn-svg">
-        {/* Cell Outline */}
-        <rect x="60" y="20" width={220 + mult * 20} height="110" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" strokeDasharray="4 2" />
-        <text x="70" y="15" fill="#38bdf8" fontSize="10" fontWeight="700">Uniform Cell Height (e.g. 7-Track: 2.8 µm)</text>
+      <div className="syn-diagram-title">📐 Figure 5: Standard-Cell Silicon Row Geometry &amp; Drive Scaling ({selectedDrive}_{selectedVt})</div>
+      <svg viewBox="0 0 740 138" className="syn-svg">
+        <rect x="35" y="20" width={140 + mult * 22} height="98" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
+        <rect x="30" y="20" width={150 + mult * 22} height="13" fill="#dc2626" />
+        <text x="90" y="30" fill="#ffffff" fontSize="9" fontWeight="800">VDD Rail (Abuts Neighbors)</text>
+        <rect x="30" y="105" width={150 + mult * 22} height="13" fill="#2563eb" />
+        <text x="90" y="115" fill="#ffffff" fontSize="9" fontWeight="800">VSS Rail (Abuts Neighbors)</text>
 
-        {/* VDD Rail */}
-        <rect x="50" y="20" width={240 + mult * 20} height="14" fill="#dc2626" />
-        <text x="100" y="31" fill="#ffffff" fontSize="10" fontWeight="800">VDD (Power Rail)</text>
+        <rect x="55" y="42" width={100 + mult * 18} height="24" rx="4" fill="#7f1d1d" opacity="0.65" />
+        <text x={105 + mult * 9} y="58" textAnchor="middle" fill="#fecaca" fontSize="9.5">PMOS Pull-Up Network</text>
 
-        {/* VSS Rail */}
-        <rect x="50" y="116" width={240 + mult * 20} height="14" fill="#2563eb" />
-        <text x="100" y="127" fill="#ffffff" fontSize="10" fontWeight="800">VSS (Ground Rail)</text>
+        <rect x="55" y="72" width={100 + mult * 18} height="24" rx="4" fill="#1e3a8a" opacity="0.65" />
+        <text x={105 + mult * 9} y="88" textAnchor="middle" fill="#bfdbfe" fontSize="9.5">NMOS Pull-Down Network</text>
 
-        {/* PMOS Diffusion */}
-        <rect x="90" y="42" width={160 + mult * 18} height="28" rx="4" fill="#991b1b" opacity="0.6" />
-        <text x="170" y="60" textAnchor="middle" fill="#fecaca" fontSize="10">PMOS Pull-Up (Wp = {mult * 1.2} µm)</text>
-
-        {/* NMOS Diffusion */}
-        <rect x="90" y="80" width={160 + mult * 18} height="28" rx="4" fill="#1e40af" opacity="0.6" />
-        <text x="170" y="98" textAnchor="middle" fill="#bfdbfe" fontSize="10">NMOS Pull-Down (Wn = {mult * 0.6} µm)</text>
-
-        {/* Poly Gate */}
-        <rect x="135" y="36" width={polyWidth} height="78" fill="#d97706" rx="2" />
-        <text x={135 + polyWidth / 2} y="142" textAnchor="middle" fill="#fbbf24" fontSize="10">Gate Poly</text>
-
-        {/* Output Load Diagram */}
-        <line x1={310 + mult * 20} y1="75" x2={460} y2="75" stroke="#10b981" strokeWidth="3" />
-        <circle cx={475} cy={75} r="15" fill="#047857" stroke="#34d399" strokeWidth="2" />
-        <text x={475} y="79" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="800">Cload</text>
-        <text x={475} y="105" textAnchor="middle" fill="#94a3b8" fontSize="10">Wire + Fanout</text>
-
-        {/* Formula */}
-        <text x="560" y="65" fill="#f8fafc" fontSize="11" fontWeight="700">Drive Current (Id):</text>
-        <text x="560" y="85" fill="#38bdf8" fontSize="13" fontWeight="800">~{mult * 1.05} mA</text>
-        <text x="560" y="105" fill="#94a3b8" fontSize="10">Wider Poly = Faster Slew</text>
+        <rect x="420" y="22" width="295" height="94" rx="8" fill="#111827" stroke="#334155" />
+        <text x="567" y="44" textAnchor="middle" fill="#f59e0b" fontSize="11" fontWeight="800">Active Selection Profile</text>
+        <text x="567" y="66" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="800">{selectedDrive} · {selectedVt}</text>
+        <text x="567" y="87" textAnchor="middle" fill="#94a3b8" fontSize="10">Uniform row height · Width scales with drive</text>
+        <text x="567" y="104" textAnchor="middle" fill="#38bdf8" fontSize="9.5">Same footprint shared across Vt flavors</text>
       </svg>
     </div>
   );
 }
 
-// ─── Level 4: NLDM 2D Delay Surface ──────────────────────────────────────────
-function NLDMGridDiagram({ slew = 50, cap = 15 }) {
+// ─── Level 6: 2D NLDM Lookup Curve (No Quiz Axis Keyword Spoilers!) ───────────
+function LibertyNLDMDiagram({ slew = 50, cap = 15 }) {
   return (
     <div className="syn-diagram-card">
-      <div className="syn-diagram-title">📐 Figure 4: Liberty (.lib) 2D NLDM Interpolation Grid</div>
+      <div className="syn-diagram-title">📐 Figure 6: 2D Non-Linear Delay Lookup Interpolation Surface</div>
       <svg viewBox="0 0 700 130" className="syn-svg">
-        {/* Axes */}
         <line x1="80" y1="100" x2="380" y2="100" stroke="#94a3b8" strokeWidth="2" />
         <line x1="80" y1="100" x2="80" y2="20" stroke="#94a3b8" strokeWidth="2" />
+        <text x="230" y="122" textAnchor="middle" fill="#cbd5e1" fontSize="11">Horizontal Table Variable (ps)</text>
+        <text x="36" y="60" textAnchor="middle" fill="#cbd5e1" fontSize="11" transform="rotate(-90 36 60)">Vertical Table Variable (fF)</text>
 
-        <text x="230" y="122" textAnchor="middle" fill="#cbd5e1" fontSize="11">Input Transition Slew (ps)</text>
-        <text x="40" y="60" textAnchor="middle" fill="#cbd5e1" fontSize="11" transform="rotate(-90 40 60)">Cload (fF)</text>
-
-        {/* Grid lines */}
         {[140, 200, 260, 320].map((x, i) => (
           <line key={i} x1={x} y1="25" x2={x} y2="100" stroke="#334155" strokeDasharray="3 3" />
         ))}
@@ -206,369 +206,258 @@ function NLDMGridDiagram({ slew = 50, cap = 15 }) {
           <line key={i} x1="80" y1={y} x2="360" y2={y} stroke="#334155" strokeDasharray="3 3" />
         ))}
 
-        {/* Active Point */}
         <circle cx={80 + (slew / 200) * 260} cy={100 - (cap / 60) * 75} r="6" fill="#38bdf8" stroke="#ffffff" strokeWidth="2" />
         <text x={95 + (slew / 200) * 260} y={95 - (cap / 60) * 75} fill="#38bdf8" fontSize="11" fontWeight="800">
           ({slew} ps, {cap} fF)
         </text>
 
-        {/* Info Box */}
-        <rect x="420" y="25" width="260" height="80" rx="8" fill="#111827" stroke="#1f2937" />
-        <text x="435" y="48" fill="#f59e0b" fontSize="11" fontWeight="700">Bilinear Delay Formula:</text>
-        <text x="435" y="70" fill="#cbd5e1" fontSize="10">t_pd = f(Slew_in, C_out)</text>
-        <text x="435" y="90" fill="#38bdf8" fontSize="11" fontWeight="800">Current Delay: ~{Math.round(25 + (slew / 200) * 45 + (cap / 60) * 65)} ps</text>
+        <rect x="425" y="24" width="250" height="80" rx="8" fill="#111827" stroke="#1f2937" />
+        <text x="550" y="48" textAnchor="middle" fill="#f59e0b" fontSize="11" fontWeight="700">Bilinear Interpolation</text>
+        <text x="550" y="70" textAnchor="middle" fill="#cbd5e1" fontSize="10">Computes cell delay between</text>
+        <text x="550" y="88" textAnchor="middle" fill="#94a3b8" fontSize="10">4 surrounding table entries</text>
       </svg>
     </div>
   );
 }
 
-// ─── Level 5: Physical LEF Abstract ──────────────────────────────────────────
-function LEFAbstractDiagram({ pinOffset = 0.08 }) {
-  const isAligned = Math.abs(pinOffset) < 0.01;
+// ─── Level 7: Physical Cell Abstract & Routing Grid (No Target/Order Spoilers) ─
+function LEFDualDiagram({ pinOffset = 0.08 }) {
   const pinX = 160 + pinOffset * 200;
 
   return (
     <div className="syn-diagram-card">
-      <div className="syn-diagram-title">📐 Figure 5: Physical LEF Macro Geometry &amp; Metal Track Grid</div>
-      <svg viewBox="0 0 700 130" className="syn-svg">
-        {/* Cell PR Boundary */}
-        <rect x="80" y="20" width="340" height="90" fill="#090d16" stroke="#38bdf8" strokeWidth="2" />
-        <text x="90" y="35" fill="#38bdf8" fontSize="10" fontWeight="700">PR Boundary (SIZE 3.4 µm by 2.8 µm)</text>
+      <div className="syn-diagram-title">📐 Figure 7: Standard-Cell Physical Boundary, Pin Polygon &amp; Internal Obstruction</div>
+      <svg viewBox="0 0 720 132" className="syn-svg">
+        <rect x="55" y="20" width="350" height="92" fill="#090d16" stroke="#38bdf8" strokeWidth="2" />
+        <text x="65" y="34" fill="#38bdf8" fontSize="10" fontWeight="700">Cell Bounding Box + Metal Routing Tracks</text>
 
-        {/* Vertical Routing Grid Tracks */}
-        {[120, 160, 200, 240, 280, 320, 360, 400].map((x) => (
-          <line key={x} x1={x} y1="15" x2={x} y2="115" stroke="#1e293b" strokeDasharray="2 2" />
+        {[120, 160, 200, 240, 280, 320, 360].map((x) => (
+          <line key={x} x1={x} y1="15" x2={x} y2="115" stroke="#334155" strokeDasharray="2 2" />
         ))}
 
-        {/* Obstruction */}
-        <rect x="230" y="40" width="120" height="50" fill="#ef4444" opacity="0.3" stroke="#ef4444" strokeDasharray="3 2" />
-        <text x="290" y="68" textAnchor="middle" fill="#fca5a5" fontSize="10" fontWeight="700">OBS (M1 Obstruction)</text>
+        <rect x="230" y="42" width="110" height="50" fill="#ef4444" opacity="0.3" stroke="#ef4444" strokeDasharray="3 2" />
+        <text x="285" y="70" textAnchor="middle" fill="#fca5a5" fontSize="10" fontWeight="700">Internal Keep-Out (OBS)</text>
 
-        {/* Pin A */}
-        <rect x={pinX} y="55" width="24" height="24" fill={isAligned ? '#10b981' : '#f59e0b'} stroke="#ffffff" strokeWidth="1.5" />
+        <rect x={pinX} y="55" width="24" height="24" fill="#38bdf8" stroke="#ffffff" strokeWidth="1.5" />
         <text x={pinX + 12} y="71" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="800">A</text>
 
-        {/* Output Pin Y */}
-        <rect x="385" y="55" width="24" height="24" fill="#10b981" stroke="#ffffff" strokeWidth="1.5" />
-        <text x="397" y="71" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="800">Y</text>
+        <rect x="358" y="55" width="24" height="24" fill="#10b981" stroke="#ffffff" strokeWidth="1.5" />
+        <text x="370" y="71" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="800">Y</text>
 
-        {/* Status Callout */}
-        <rect x="450" y="30" width="230" height="70" rx="6" fill="#111827" stroke={isAligned ? '#10b981' : '#f59e0b'} />
-        <text x="465" y="55" fill={isAligned ? '#10b981' : '#f59e0b'} fontWeight="800" fontSize="11">
-          {isAligned ? '✓ Legal Grid Alignment' : '⚠️ Off-Grid Violation!'}
+        <rect x="435" y="24" width="255" height="84" rx="8" fill="#111827" stroke="#334155" />
+        <text x="562" y="48" textAnchor="middle" fill="#f59e0b" fontWeight="800" fontSize="11">Pin A Position on Track Grid</text>
+        <text x="562" y="72" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="700">
+          Current Offset: {pinOffset.toFixed(2)} µm
         </text>
-        <text x="465" y="75" fill="#cbd5e1" fontSize="10">
-          Pin Pitch: {isAligned ? 'On M1 Grid (160 nm)' : 'Off by ' + pinOffset.toFixed(2) + ' µm'}
-        </text>
+        <text x="562" y="92" textAnchor="middle" fill="#94a3b8" fontSize="9.5">Dotted vertical lines = M1 routing tracks</text>
       </svg>
     </div>
   );
 }
 
-// ─── Level 6: SDC Clock Waveform ─────────────────────────────────────────────
-function SDCWaveformDiagram({ period = 2.5, uncertainty = 0.2 }) {
-  const windowNs = (period - uncertainty - 0.15).toFixed(2);
-
+// ─── Level 8: 3D Metal Stack Cross-Section (No File-to-Stage Spoilers!) ───────
+function ParasiticCrossSectionDiagram({ wireLayer = 'M1' }) {
   return (
     <div className="syn-diagram-card">
-      <div className="syn-diagram-title">📐 Figure 6: SDC Clock Period &amp; Uncertainty Timing Budget</div>
+      <div className="syn-diagram-title">📐 Figure 8: 3D Metal Interconnect Cross-Section (Resistance R &amp; Capacitance C)</div>
+      <svg viewBox="0 0 740 135" className="syn-svg">
+        {/* Oxide substrate */}
+        <rect x="40" y="102" width="420" height="20" fill="#1e293b" stroke="#475569" />
+        <text x="250" y="116" textAnchor="middle" fill="#94a3b8" fontSize="10" fontWeight="700">Silicon Substrate</text>
+
+        {/* M1 */}
+        <rect x="90" y="76" width="90" height="14" fill={wireLayer === 'M1' ? '#f59e0b' : '#475569'} stroke="#ffffff" strokeWidth={wireLayer === 'M1' ? 1.5 : 0.5} />
+        <rect x="260" y="76" width="90" height="14" fill={wireLayer === 'M1' ? '#f59e0b' : '#475569'} />
+        <text x="58" y="87" fill="#cbd5e1" fontSize="10" fontWeight="700">M1 (Thin)</text>
+
+        {/* M2 */}
+        <rect x="130" y="48" width="160" height="16" fill={wireLayer === 'M2' ? '#38bdf8' : '#475569'} stroke="#ffffff" strokeWidth={wireLayer === 'M2' ? 1.5 : 0.5} />
+        <text x="58" y="60" fill="#cbd5e1" fontSize="10" fontWeight="700">M2 (Mid)</text>
+
+        {/* M4 */}
+        <rect x="110" y="16" width="240" height="20" fill={wireLayer === 'M4' ? '#10b981' : '#475569'} stroke="#ffffff" strokeWidth={wireLayer === 'M4' ? 1.5 : 0.5} />
+        <text x="58" y="30" fill="#cbd5e1" fontSize="10" fontWeight="700">M4 (Thick)</text>
+
+        {/* Coupling Cap arrow */}
+        <path d="M 185 83 L 255 83" stroke="#38bdf8" strokeDasharray="3 2" strokeWidth="1.5" />
+        <text x="220" y="79" textAnchor="middle" fill="#38bdf8" fontSize="9">C_couple</text>
+
+        {/* Summary box */}
+        <rect x="485" y="20" width="235" height="96" rx="8" fill="#111827" stroke="#334155" />
+        <text x="602" y="45" textAnchor="middle" fill="#f59e0b" fontSize="11" fontWeight="800">Selected Layer: {wireLayer}</text>
+        <text x="602" y="68" textAnchor="middle" fill="#ffffff" fontSize="10">Wider upper metals have lower R</text>
+        <text x="602" y="88" textAnchor="middle" fill="#94a3b8" fontSize="9.5">Wire RC delay ≈ R_wire × C_wire</text>
+      </svg>
+    </div>
+  );
+}
+
+// ─── Level 9: Clock Waveform & Margins (No Pass/Fail or Command Spoilers!) ─────
+function SDCConstraintDiagram({ period = 4.0, uncertainty = 0.25, inputDelay = 1.2 }) {
+  return (
+    <div className="syn-diagram-card">
+      <div className="syn-diagram-title">📐 Figure 9: Synchronous Clock Cycle &amp; Boundary Timing Margins</div>
       <svg viewBox="0 0 720 130" className="syn-svg">
-        {/* Clock Waveform */}
-        <path d="M 60 85 L 120 85 L 120 35 L 240 35 L 240 85 L 360 85 L 360 35 L 480 35 L 480 85" stroke="#38bdf8" strokeWidth="3" fill="none" />
-        <text x="80" y="25" fill="#38bdf8" fontSize="11" fontWeight="800">Launch Clock Edge</text>
-        <text x="360" y="25" fill="#f59e0b" fontSize="11" fontWeight="800">Capture Clock Edge</text>
+        <path d="M 40 85 L 100 85 L 100 35 L 220 35 L 220 85 L 340 85 L 340 35 L 450 35 L 450 85" stroke="#38bdf8" strokeWidth="3" fill="none" />
+        <text x="100" y="24" fill="#38bdf8" fontSize="10.5" fontWeight="800">Launch Edge (0 ns)</text>
+        <text x="340" y="24" fill="#f59e0b" fontSize="10.5" fontWeight="800">Capture Edge ({period.toFixed(1)} ns)</text>
 
-        {/* Period Dimension */}
-        <line x1="120" y1="105" x2="360" y2="105" stroke="#cbd5e1" strokeWidth="2" />
-        <text x="240" y="122" textAnchor="middle" fill="#ffffff" fontWeight="800" fontSize="12">Clock Period (T = {period} ns)</text>
+        <rect x="310" y="32" width="30" height="56" fill="#f43f5e" opacity="0.35" />
+        <text x="325" y="65" textAnchor="middle" fill="#fca5a5" fontSize="8.5" fontWeight="700">Unc</text>
 
-        {/* Uncertainty Zone */}
-        <rect x="330" y="32" width="30" height="56" fill="#f43f5e" opacity="0.4" />
-        <text x="345" y="65" textAnchor="middle" fill="#fca5a5" fontSize="9" fontWeight="700">Jitter/Skew</text>
+        <rect x="105" y="92" width="110" height="22" rx="4" fill="#1e1b4b" stroke="#818cf8" />
+        <text x="160" y="107" textAnchor="middle" fill="#c7d2fe" fontSize="9.5">External In: {inputDelay.toFixed(1)} ns</text>
 
-        {/* Combinational Window */}
-        <rect x="495" y="30" width="205" height="75" rx="6" fill="#111827" stroke="#10b981" />
-        <text x="510" y="52" fill="#10b981" fontSize="11" fontWeight="800">Combinational Window:</text>
-        <text x="510" y="72" fill="#ffffff" fontSize="13" fontWeight="800">{windowNs} ns</text>
-        <text x="510" y="92" fill="#94a3b8" fontSize="10">T_period - T_unc - T_setup</text>
+        <rect x="480" y="25" width="215" height="82" rx="8" fill="#111827" stroke="#334155" />
+        <text x="587" y="48" textAnchor="middle" fill="#38bdf8" fontSize="11" fontWeight="800">Constraint Parameters</text>
+        <text x="587" y="70" textAnchor="middle" fill="#ffffff" fontSize="10.5">Period: {period.toFixed(1)} ns · Unc: {uncertainty.toFixed(2)} ns</text>
+        <text x="587" y="90" textAnchor="middle" fill="#94a3b8" fontSize="9.5">Setup + Margin deducted from cycle</text>
       </svg>
     </div>
   );
 }
 
-// ─── Level 7: I/O Delay Budget ───────────────────────────────────────────────
-function IODelayDiagram({ inputDelay = 3.5, outputDelay = 3.0 }) {
-  const internalBudget = (10.0 - inputDelay - 0.3).toFixed(2);
-
+// ─── Level 10: Multi-Voltage Domain Crossing (No Checkbox Answer Spoilers!) ────
+function UPFPowerDomainDiagram() {
   return (
     <div className="syn-diagram-card">
-      <div className="syn-diagram-title">📐 Figure 7: Chip Boundary I/O Delay Timing Partitioning</div>
+      <div className="syn-diagram-title">📐 Figure 10: Multi-Voltage &amp; Switchable Power Domain Boundary</div>
       <svg viewBox="0 0 720 130" className="syn-svg">
-        {/* Chip Outline */}
-        <rect x="180" y="15" width="340" height="95" rx="10" fill="#0b1329" stroke="#3b82f6" strokeWidth="2" />
-        <text x="350" y="35" textAnchor="middle" fill="#93c5fd" fontSize="12" fontWeight="800">ASIC SILICON DIE BOUNDARY</text>
+        <rect x="30" y="20" width="220" height="90" rx="8" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2" />
+        <text x="140" y="46" textAnchor="middle" fill="#c7d2fe" fontSize="11.5" fontWeight="800">Domain A: PD_CORE</text>
+        <text x="140" y="68" textAnchor="middle" fill="#ffffff" fontSize="10.5">0.8V · Can Power Off (Sleep)</text>
+        <text x="140" y="88" textAnchor="middle" fill="#a5b4fc" fontSize="9.5">Signal originates here</text>
 
-        {/* Input Delay Pad */}
-        <rect x="80" y="45" width="85" height="40" rx="6" fill="#1e1b4b" stroke="#818cf8" />
-        <text x="122" y="65" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="700">External Chip</text>
-        <text x="122" y="78" textAnchor="middle" fill="#a5b4fc" fontSize="9">{inputDelay} ns delay</text>
+        <path d="M 255 65 L 315 65" stroke="#f59e0b" strokeWidth="2.5" strokeDasharray="4 2" />
 
-        <path d="M 165 65 L 180 65" stroke="#38bdf8" strokeWidth="2.5" />
+        <rect x="315" y="28" width="115" height="74" rx="8" fill="#111827" stroke="#f59e0b" strokeWidth="2" />
+        <text x="372" y="58" textAnchor="middle" fill="#fbbf24" fontSize="11" fontWeight="800">Domain</text>
+        <text x="372" y="76" textAnchor="middle" fill="#fbbf24" fontSize="11" fontWeight="800">Crossing</text>
 
-        {/* Internal Logic */}
-        <rect x="230" y="45" width="130" height="40" rx="6" fill="#064e3b" stroke="#34d399" />
-        <text x="295" y="65" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="700">Internal Combinational</text>
-        <text x="295" y="78" textAnchor="middle" fill="#6ee7b7" fontSize="9">Max: {internalBudget} ns</text>
+        <path d="M 430 65 L 490 65" stroke="#38bdf8" strokeWidth="2.5" strokeDasharray="4 2" />
 
-        {/* Internal DFF */}
-        <rect x="400" y="45" width="70" height="40" rx="6" fill="#1e293b" stroke="#cbd5e1" />
-        <text x="435" y="68" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="800">DFF</text>
-
-        {/* Output Delay Bar */}
-        <rect x="545" y="30" width="160" height="75" rx="6" fill="#111827" stroke="#1e293b" />
-        <text x="560" y="52" fill="#f59e0b" fontSize="11" fontWeight="700">100 MHz Period (10.0 ns):</text>
-        <text x="560" y="72" fill="#cbd5e1" fontSize="10">External In: {inputDelay} ns</text>
-        <text x="560" y="88" fill="#cbd5e1" fontSize="10">Internal Left: {internalBudget} ns</text>
+        <rect x="490" y="20" width="200" height="90" rx="8" fill="#082f49" stroke="#38bdf8" strokeWidth="2" />
+        <text x="590" y="46" textAnchor="middle" fill="#bae6fd" fontSize="11.5" fontWeight="800">Domain B: PD_TOP</text>
+        <text x="590" y="68" textAnchor="middle" fill="#ffffff" fontSize="10.5">1.2V · Always-On Supply</text>
+        <text x="590" y="88" textAnchor="middle" fill="#7dd3fc" fontSize="9.5">Receives cross-domain signal</text>
       </svg>
     </div>
   );
 }
 
-// ─── Level 8: GTECH Elaboration ──────────────────────────────────────────────
-function GTECHElaborationDiagram() {
+// ─── Level 11: Chip-to-Tapeout Stages (No File Extension Spoilers!) ───────────
+function BackendFlowDiagram() {
   return (
     <div className="syn-diagram-card">
-      <div className="syn-diagram-title">📐 Figure 8: Verilog Behavioral Syntax to GTECH Generic Gates</div>
-      <svg viewBox="0 0 700 130" className="syn-svg">
-        <rect x="40" y="25" width="220" height="80" rx="6" fill="#000000" stroke="#334155" />
-        <text x="55" y="50" fill="#34d399" fontSize="11" fontFamily="monospace">assign y = sel ?</text>
-        <text x="75" y="70" fill="#34d399" fontSize="11" fontFamily="monospace">(a + b) :</text>
-        <text x="75" y="90" fill="#34d399" fontSize="11" fontFamily="monospace">(a &amp; b);</text>
+      <div className="syn-diagram-title">📐 Figure 11: From Logic Synthesis to Physical Verification &amp; Wafer Mask</div>
+      <svg viewBox="0 0 740 130" className="syn-svg">
+        <rect x="20" y="25" width="155" height="80" rx="8" fill="#1e1b4b" stroke="#818cf8" />
+        <text x="97" y="56" textAnchor="middle" fill="#c7d2fe" fontSize="11.5" fontWeight="800">1. Logic Synthesis</text>
+        <text x="97" y="76" textAnchor="middle" fill="#ffffff" fontSize="10">Gate-Level Netlist</text>
 
-        <path d="M 270 65 L 320 65" stroke="#94a3b8" strokeWidth="2" strokeDasharray="3 3" />
-        <text x="295" y="55" textAnchor="middle" fill="#94a3b8" fontSize="10">Elaboration</text>
+        <path d="M 180 65 L 205 65" stroke="#94a3b8" strokeWidth="2" />
 
-        {/* Inferred GTECH */}
-        <rect x="330" y="20" width="100" height="35" rx="6" fill="#1e1b4b" stroke="#818cf8" />
-        <text x="380" y="42" textAnchor="middle" fill="#ffffff" fontSize="11">GTECH_ADD</text>
+        <rect x="205" y="25" width="155" height="80" rx="8" fill="#082f49" stroke="#38bdf8" />
+        <text x="282" y="56" textAnchor="middle" fill="#bae6fd" fontSize="11.5" fontWeight="800">2. Place &amp; Route</text>
+        <text x="282" y="76" textAnchor="middle" fill="#ffffff" fontSize="10">Physical Polygons</text>
 
-        <rect x="330" y="75" width="100" height="35" rx="6" fill="#1e1b4b" stroke="#818cf8" />
-        <text x="380" y="97" textAnchor="middle" fill="#ffffff" fontSize="11">GTECH_AND</text>
+        <path d="M 365 65 L 390 65" stroke="#94a3b8" strokeWidth="2" />
 
-        <path d="M 430 37 L 480 55" stroke="#38bdf8" strokeWidth="2" />
-        <path d="M 430 92 L 480 75" stroke="#38bdf8" strokeWidth="2" />
+        <rect x="390" y="25" width="155" height="80" rx="8" fill="#064e3b" stroke="#10b981" />
+        <text x="467" y="56" textAnchor="middle" fill="#a7f3d0" fontSize="11.5" fontWeight="800">3. Signoff Checks</text>
+        <text x="467" y="76" textAnchor="middle" fill="#ffffff" fontSize="10">Rules &amp; Netlist Match</text>
 
-        <rect x="480" y="45" width="110" height="40" rx="6" fill="#065f46" stroke="#34d399" />
-        <text x="535" y="69" textAnchor="middle" fill="#ffffff" fontSize="11">GTECH_MUX2</text>
+        <path d="M 550 65 L 575 65" stroke="#94a3b8" strokeWidth="2" />
 
-        <path d="M 590 65 L 640 65" stroke="#10b981" strokeWidth="2.5" />
-        <text x="660" y="69" fill="#10b981" fontWeight="800" fontSize="12">out_y</text>
+        <rect x="575" y="25" width="145" height="80" rx="8" fill="#451a03" stroke="#f59e0b" />
+        <text x="647" y="56" textAnchor="middle" fill="#fde68a" fontSize="11.5" fontWeight="800">4. Foundry Fab</text>
+        <text x="647" y="76" textAnchor="middle" fill="#ffffff" fontSize="10">Photomask Tapeout</text>
       </svg>
     </div>
   );
 }
 
-// ─── Level 9: Boolean Optimization ───────────────────────────────────────────
-function BooleanOptimizationDiagram() {
+// ─── Level 12: Compilation Pattern Covering (No Transistor Count Spoilers!) ────
+function TclCompilationDiagram() {
   return (
     <div className="syn-diagram-card">
-      <div className="syn-diagram-title">📐 Figure 9: Multi-Level Boolean Logic Factorization</div>
-      <svg viewBox="0 0 700 130" className="syn-svg">
-        <rect x="40" y="25" width="260" height="80" rx="8" fill="#1e293b" stroke="#ef4444" />
-        <text x="170" y="48" textAnchor="middle" fill="#fca5a5" fontWeight="700" fontSize="11">Raw Unoptimized Expression</text>
-        <text x="170" y="70" textAnchor="middle" fill="#ffffff" fontSize="11" fontFamily="monospace">Y = (A &amp; B) | (A &amp; ~B) | 0</text>
-        <text x="170" y="90" textAnchor="middle" fill="#94a3b8" fontSize="10">12 Literals · 3 Gate Stages</text>
-
-        <path d="M 315 65 L 365 65" stroke="#f59e0b" strokeWidth="3" />
-        <text x="340" y="55" textAnchor="middle" fill="#f59e0b" fontSize="10" fontWeight="700">Espresso Opt</text>
-
-        <rect x="380" y="25" width="280" height="80" rx="8" fill="#064e3b" stroke="#10b981" />
-        <text x="520" y="48" textAnchor="middle" fill="#6ee7b7" fontWeight="700" fontSize="11">Optimized Minimal Form</text>
-        <text x="520" y="70" textAnchor="middle" fill="#ffffff" fontSize="13" fontWeight="800" fontFamily="monospace">Y = A</text>
-        <text x="520" y="90" textAnchor="middle" fill="#a7f3d0" fontSize="10">✓ 1 Literal · 0 Delay Stages (Direct Wire)</text>
-      </svg>
-    </div>
-  );
-}
-
-// ─── Level 10: Inferred Latch Hazard Schematic ───────────────────────────────
-function LatchHazardSchematic({ latchFixed = false }) {
-  return (
-    <div className="syn-diagram-card">
-      <div className="syn-diagram-title">📐 Figure 10: The Unintended Transparent Latch Hazard</div>
-      <svg viewBox="0 0 700 130" className="syn-svg">
-        {/* Flawed Latch */}
-        <rect x="40" y="20" width="280" height="90" rx="8" fill={latchFixed ? '#0b1329' : '#450a0a'} stroke={latchFixed ? '#334155' : '#ef4444'} strokeWidth="2" />
-        <text x="180" y="42" textAnchor="middle" fill={latchFixed ? '#64748b' : '#fca5a5'} fontWeight="800" fontSize="11">
-          {latchFixed ? 'Previous State (Defect Resolved)' : '⚠️ Inferred Transparent Latch (Hazard)'}
-        </text>
-        <rect x="60" y="52" width="70" height="42" rx="4" fill="#1e293b" />
-        <text x="95" y="76" textAnchor="middle" fill="#ffffff" fontSize="10">Latch (LD)</text>
-        <text x="180" y="76" fill={latchFixed ? '#64748b' : '#f87171'} fontSize="10">Level-sensitive loop causes race conditions!</text>
-
-        {/* Clean Combinational Gate */}
-        <rect x="360" y="20" width="300" height="90" rx="8" fill={latchFixed ? '#064e3b' : '#0f172a'} stroke={latchFixed ? '#10b981' : '#334155'} strokeWidth="2" />
-        <text x="510" y="42" textAnchor="middle" fill={latchFixed ? '#6ee7b7' : '#94a3b8'} fontWeight="800" fontSize="11">
-          ✓ Clean Combinational Multiplexer
-        </text>
-        <polygon points="390,55 430,65 430,85 390,95" fill="#10b981" />
-        <text x="410" y="78" textAnchor="middle" fill="#ffffff" fontSize="10">MUX</text>
-        <text x="450" y="76" fill="#cbd5e1" fontSize="10">Default assignment ensures pure combinational logic!</text>
-      </svg>
-    </div>
-  );
-}
-
-// ─── Level 11: Complex AOI21 Schematic ───────────────────────────────────────
-function AOI21Schematic({ mapped = false }) {
-  return (
-    <div className="syn-diagram-card">
-      <div className="syn-diagram-title">📐 Figure 11: Discrete Gates vs Integrated AOI21 Standard Cell</div>
-      <svg viewBox="0 0 700 130" className="syn-svg">
-        <rect x="30" y="20" width="300" height="90" rx="8" fill="#1e1b4b" stroke={mapped ? '#4338ca' : '#818cf8'} />
-        <text x="180" y="40" textAnchor="middle" fill="#c7d2fe" fontWeight="700" fontSize="11">Discrete Cascade (AND + NOR)</text>
-        <rect x="50" y="50" width="60" height="35" rx="4" fill="#312e81" />
-        <text x="80" y="72" textAnchor="middle" fill="#ffffff" fontSize="10">AND2</text>
-        <path d="M 110 67 L 150 67" stroke="#38bdf8" strokeWidth="2" />
-        <rect x="150" y="50" width="60" height="35" rx="4" fill="#312e81" />
-        <text x="180" y="72" textAnchor="middle" fill="#ffffff" fontSize="10">NOR2</text>
-        <text x="250" y="72" fill="#fca5a5" fontSize="10">10 Transistors · 95 ps</text>
-
-        {/* Integrated AOI21 */}
-        <rect x="360" y="20" width="310" height="90" rx="8" fill={mapped ? '#064e3b' : '#0f172a'} stroke={mapped ? '#10b981' : '#334155'} strokeWidth="2" />
-        <text x="515" y="40" textAnchor="middle" fill={mapped ? '#6ee7b7' : '#94a3b8'} fontWeight="800" fontSize="11">
-          {mapped ? '✓ Integrated AOI21 Standard Cell' : 'Target: Integrated AOI21'}
-        </text>
-        <rect x="390" y="50" width="90" height="38" rx="6" fill="#047857" stroke="#34d399" />
-        <text x="435" y="73" textAnchor="middle" fill="#ffffff" fontWeight="800" fontSize="11">AOI21_X1</text>
-        <text x="500" y="73" fill="#6ee7b7" fontSize="11" fontWeight="700">6 Transistors · 42 ps Delay (-53 ps!)</text>
-      </svg>
-    </div>
-  );
-}
-
-// ─── Level 12: Multi-Vt Pipeline Diagram ─────────────────────────────────────
-function MultiVtPipelineDiagram({ stages = ['HVT', 'SVT', 'LVT', 'HVT'] }) {
-  const colorMap = { LVT: '#f43f5e', SVT: '#38bdf8', HVT: '#10b981' };
-
-  return (
-    <div className="syn-diagram-card">
-      <div className="syn-diagram-title">📐 Figure 12: Multi-Vt Leakage vs Speed Strategy Across Pipeline</div>
+      <div className="syn-diagram-title">📐 Figure 12: Tcl Compilation — From Generic Trees to Foundry Library Patterns</div>
       <svg viewBox="0 0 720 130" className="syn-svg">
-        {stages.map((vt, idx) => (
-          <g key={idx}>
-            <rect x={40 + idx * 165} y="30" width="135" height="70" rx="8" fill="#111827" stroke={colorMap[vt] || '#38bdf8'} strokeWidth="2" />
-            <text x={107 + idx * 165} y="52" textAnchor="middle" fill="#94a3b8" fontSize="10">Stage {idx + 1}</text>
-            <text x={107 + idx * 165} y="75" textAnchor="middle" fill={colorMap[vt]} fontSize="14" fontWeight="800">{vt}</text>
-            <text x={107 + idx * 165} y="92" textAnchor="middle" fill="#cbd5e1" fontSize="9">
-              {vt === 'LVT' ? 'Fast / High Leak' : vt === 'HVT' ? 'Slow / Near-0 Leak' : 'Balanced'}
-            </text>
-            {idx < 3 && <path d={`M ${180 + idx * 165} 65 L ${200 + idx * 165} 65`} stroke="#94a3b8" strokeWidth="2" />}
-          </g>
-        ))}
+        <rect x="30" y="22" width="215" height="85" rx="8" fill="#1e1b4b" stroke="#818cf8" />
+        <text x="137" y="48" textAnchor="middle" fill="#c7d2fe" fontSize="11.5" fontWeight="800">1. Generic Logic Tree</text>
+        <text x="137" y="70" textAnchor="middle" fill="#ffffff" fontSize="10">Technology-independent</text>
+        <text x="137" y="88" textAnchor="middle" fill="#a5b4fc" fontSize="10">abstract Boolean operators</text>
+
+        <path d="M 250 65 L 305 65" stroke="#f59e0b" strokeWidth="2.5" />
+        <text x="277" y="54" textAnchor="middle" fill="#fbbf24" fontSize="9.5" fontWeight="700">Map</text>
+
+        <rect x="310" y="22" width="375" height="85" rx="8" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
+        <text x="497" y="48" textAnchor="middle" fill="#38bdf8" fontSize="11.5" fontWeight="800">2. Library Tree Covering</text>
+        <text x="497" y="70" textAnchor="middle" fill="#ffffff" fontSize="10.5">Pattern matcher selects optimal foundry cells</text>
+        <text x="497" y="88" textAnchor="middle" fill="#94a3b8" fontSize="10">Balances cell area, stage delay &amp; drive strength</text>
       </svg>
     </div>
   );
 }
 
-// ─── Level 13: STA Timing Path & Slack ───────────────────────────────────────
-function STASlackDiagram({ bufferSize = 'BUF_X1' }) {
-  const isPass = bufferSize === 'BUF_X2' || bufferSize === 'BUF_X4';
-
+// ─── Level 13: Register-to-Register Path (No Slack/Buffer Spoilers!) ──────────
+function TimingPathDiagram({ bufferSize = 'BUF_X1' }) {
   return (
     <div className="syn-diagram-card">
-      <div className="syn-diagram-title">📐 Figure 13: Register-to-Register Setup Timing Path &amp; Slack</div>
+      <div className="syn-diagram-title">📐 Figure 13: Register-to-Register Setup Timing Path Architecture</div>
       <svg viewBox="0 0 720 130" className="syn-svg">
-        {/* Launch DFF */}
-        <rect x="30" y="35" width="80" height="60" rx="6" fill="#1e293b" stroke="#38bdf8" />
-        <text x="70" y="65" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="800">Launch DFF</text>
+        <rect x="25" y="25" width="95" height="75" rx="6" fill="#1e293b" stroke="#38bdf8" />
+        <text x="72" y="60" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="800">Launch FF</text>
+        <text x="72" y="78" textAnchor="middle" fill="#94a3b8" fontSize="9">T_clk→Q</text>
 
-        <path d="M 110 65 L 150 65" stroke="#38bdf8" strokeWidth="2.5" />
+        <path d="M 120 62 L 155 62" stroke="#38bdf8" strokeWidth="2.5" />
+        <rect x="155" y="25" width="145" height="75" rx="6" fill="#1e1b4b" stroke="#818cf8" />
+        <text x="227" y="56" textAnchor="middle" fill="#ffffff" fontSize="10.5" fontWeight="700">Combinational</text>
+        <text x="227" y="75" textAnchor="middle" fill="#a5b4fc" fontSize="9.5">Logic Cloud</text>
 
-        {/* Combinational Path */}
-        <rect x="150" y="35" width="150" height="60" rx="6" fill="#1e1b4b" stroke="#818cf8" />
-        <text x="225" y="60" textAnchor="middle" fill="#ffffff" fontSize="10">Combinational Logic</text>
-        <text x="225" y="78" textAnchor="middle" fill="#a5b4fc" fontSize="9">T_comb = 1.20 ns</text>
+        <path d="M 300 62 L 335 62" stroke="#38bdf8" strokeWidth="2.5" />
+        <polygon points="335,40 390,62 335,84" fill="#0284c7" stroke="#ffffff" />
+        <text x="355" y="66" fill="#ffffff" fontSize="9" fontWeight="800">{bufferSize}</text>
 
-        <path d="M 300 65 L 340 65" stroke="#38bdf8" strokeWidth="2.5" />
+        <path d="M 390 62 L 425 62" stroke="#38bdf8" strokeWidth="2.5" />
+        <rect x="425" y="25" width="95" height="75" rx="6" fill="#1e293b" stroke="#f59e0b" />
+        <text x="472" y="60" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="800">Capture FF</text>
+        <text x="472" y="78" textAnchor="middle" fill="#94a3b8" fontSize="9">T_setup</text>
 
-        {/* Sized Buffer */}
-        <polygon points="340,45 385,65 340,85" fill={isPass ? '#059669' : '#dc2626'} stroke="#ffffff" />
-        <text x="355" y="68" fill="#ffffff" fontSize="9" fontWeight="800">{bufferSize}</text>
-
-        <path d="M 385 65 L 430 65" stroke="#38bdf8" strokeWidth="2.5" />
-
-        {/* Capture DFF */}
-        <rect x="430" y="35" width="80" height="60" rx="6" fill="#1e293b" stroke="#f59e0b" />
-        <text x="470" y="65" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="800">Capture DFF</text>
-
-        {/* Slack Bar */}
-        <rect x="530" y="25" width="170" height="80" rx="8" fill="#111827" stroke={isPass ? '#10b981' : '#ef4444'} />
-        <text x="545" y="48" fill={isPass ? '#10b981' : '#f87171'} fontSize="11" fontWeight="800">
-          {isPass ? '✓ Setup Met (WNS >= 0)' : '⚠️ Setup Violation!'}
-        </text>
-        <text x="545" y="70" fill="#ffffff" fontSize="12" fontWeight="800">
-          Slack: {isPass ? '+0.12 ns' : '-0.05 ns'}
-        </text>
-        <text x="545" y="90" fill="#94a3b8" fontSize="10">Required - Arrival</text>
+        <rect x="540" y="24" width="155" height="78" rx="8" fill="#111827" stroke="#334155" />
+        <text x="617" y="48" textAnchor="middle" fill="#f59e0b" fontSize="10.5" fontWeight="800">Slack Formula</text>
+        <text x="617" y="68" textAnchor="middle" fill="#ffffff" fontSize="10">Required − Arrival</text>
+        <text x="617" y="86" textAnchor="middle" fill="#94a3b8" fontSize="9">Must be ≥ 0.00 ns</text>
       </svg>
     </div>
   );
 }
 
-// ─── Level 14: DFT Scan DFF & Chain ──────────────────────────────────────────
-function DFTScanChainDiagram({ scanEnabled = false }) {
+// ─── Level 14: Capstone Overview (No Answer Spoilers!) ────────────────────────
+function CapstoneArchitectureDiagram() {
   return (
     <div className="syn-diagram-card">
-      <div className="syn-diagram-title">📐 Figure 14: Scan Flip-Flop (SDFF) Internal MUX &amp; Scan Chain</div>
+      <div className="syn-diagram-title">📐 Figure 14: End-to-End Silicon Foundry Synthesis &amp; Testability Architecture</div>
       <svg viewBox="0 0 720 130" className="syn-svg">
-        {/* SDFF Box */}
-        <rect x="40" y="20" width="300" height="90" rx="8" fill="#0f172a" stroke="#d946ef" strokeWidth="2" />
-        <text x="55" y="38" fill="#f0abfc" fontSize="11" fontWeight="800">Scan Flip-Flop (SDFF Architecture)</text>
+        <rect x="25" y="22" width="195" height="86" rx="8" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
+        <text x="122" y="50" textAnchor="middle" fill="#38bdf8" fontSize="11.5" fontWeight="800">1. Design &amp; Foundry</text>
+        <text x="122" y="72" textAnchor="middle" fill="#ffffff" fontSize="10">RTL + Timing Constraints</text>
+        <text x="122" y="90" textAnchor="middle" fill="#94a3b8" fontSize="9.5">+ Cell &amp; Tech Libraries</text>
 
-        {/* Internal MUX */}
-        <polygon points="80,50 115,60 115,85 80,95" fill={scanEnabled ? '#a855f7' : '#475569'} />
-        <text x="95" y="75" textAnchor="middle" fill="#ffffff" fontSize="9">MUX</text>
+        <path d="M 225 65 L 265 65" stroke="#d946ef" strokeWidth="2.5" />
 
-        {/* D and SI inputs */}
-        <text x="60" y="62" fill="#cbd5e1" fontSize="9">D</text>
-        <text x="60" y="88" fill="#f0abfc" fontSize="9" fontWeight="700">SI</text>
-        <text x="95" y="108" textAnchor="middle" fill={scanEnabled ? '#a855f7' : '#94a3b8'} fontSize="9" fontWeight="700">
-          SE = {scanEnabled ? '1 (Shift)' : '0 (Func)'}
-        </text>
+        <rect x="265" y="22" width="205" height="86" rx="8" fill="#0f172a" stroke="#d946ef" strokeWidth="2" />
+        <text x="367" y="50" textAnchor="middle" fill="#f0abfc" fontSize="11.5" fontWeight="800">2. Compile &amp; Testability</text>
+        <text x="367" y="72" textAnchor="middle" fill="#ffffff" fontSize="10">Logic Mapping + Scan DFF</text>
+        <text x="367" y="90" textAnchor="middle" fill="#94a3b8" fontSize="9.5">Timing &amp; Quality Audit</text>
 
-        {/* DFF Core */}
-        <rect x="135" y="52" width="60" height="42" rx="4" fill="#3b0764" stroke="#c084fc" />
-        <text x="165" y="76" textAnchor="middle" fill="#ffffff" fontSize="10">DFF</text>
-        <text x="215" y="76" fill="#c084fc" fontSize="11" fontWeight="800">Q / SO</text>
+        <path d="M 475 65 L 515 65" stroke="#10b981" strokeWidth="2.5" />
 
-        {/* Daisy Chain */}
-        <path d="M 240 73 L 370 73" stroke="#d946ef" strokeWidth="2.5" strokeDasharray="3 2" />
-
-        {/* Scan Chain Block */}
-        <rect x="370" y="20" width="320" height="90" rx="8" fill="#111827" stroke={scanEnabled ? '#10b981' : '#334155'} />
-        <text x="385" y="42" fill={scanEnabled ? '#34d399' : '#94a3b8'} fontWeight="800" fontSize="11">
-          {scanEnabled ? '✓ 100% Scan Chain Continuity' : 'Scan Chain Standby (SE = 0)'}
-        </text>
-        <text x="385" y="65" fill="#cbd5e1" fontSize="10">
-          Serial Path: Scan-In (SI) ➔ SDFF1 ➔ SDFF2 ➔ SDFF3 ➔ Scan-Out (SO)
-        </text>
-        <text x="385" y="85" fill={scanEnabled ? '#a7f3d0' : '#64748b'} fontSize="10">
-          {scanEnabled ? 'ATPG Fault Coverage: 99.4% (Tapeout Ready!)' : 'Enable Scan to activate stuck-at testing mode.'}
-        </text>
+        <rect x="515" y="22" width="180" height="86" rx="8" fill="#064e3b" stroke="#10b981" strokeWidth="2" />
+        <text x="605" y="50" textAnchor="middle" fill="#34d399" fontSize="11.5" fontWeight="800">3. Next Kingdom</text>
+        <text x="605" y="72" textAnchor="middle" fill="#ffffff" fontSize="10">Certified Handoff Bundle</text>
+        <text x="605" y="90" textAnchor="middle" fill="#a7f3d0" fontSize="9.5">Ready for Floorplanning</text>
       </svg>
-    </div>
-  );
-}
-
-// ─── Generic Fallback ────────────────────────────────────────────────────────
-function GenericSynthesisDiagram() {
-  return (
-    <div className="syn-diagram-card">
-      <div className="syn-diagram-title">📐 ASIC Synthesis Technical Model</div>
-      <div style={{ textAlign: 'center', padding: '1rem', color: '#94a3b8', fontSize: '0.85rem' }}>
-        Interactive CAD Model Loaded · Ready for Simulation
-      </div>
     </div>
   );
 }

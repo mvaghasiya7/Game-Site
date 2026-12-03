@@ -2,1063 +2,1201 @@
  * synthesisLevelsData.js
  * =======================
  * Comprehensive 14-Level Curriculum and Interactive Data for Synthesis Kingdom.
+ * Focused on: What is a PDK, every ASIC Synthesis & Foundry file type, and how
+ * Synthesis transforms RTL + PDK + Constraints into verified Gate-Level Netlists.
  *
- * Covers the entire ASIC logic synthesis domain:
- * 1.  syn-1:  Enter the Silicon Foundry — ASIC Synthesis Overview & Tool Flow
- * 2.  syn-2:  The PDK Vault — Process Design Kits & Foundry Geometry Nodes
- * 3.  syn-3:  Standard-Cell Architecture — Silicon Gates & Drive Strength Scaling
- * 4.  syn-4:  Liberty Characterization (.lib) — NLDM Timing Tables, Slew & Capacitance
- * 5.  syn-5:  Physical Library Models (LEF) — Cell Abstracts, Pins & Obstructions
- * 6.  syn-6:  Synopsys Design Constraints (SDC) — Clocks, Uncertainty & Timing Budgets
- * 7.  syn-7:  I/O & Environmental Constraints — Input/Output Delays & Driving Cells
- * 8.  syn-8:  RTL Translation & Elaboration — AST Parsing & Generic GTECH Netlists
- * 9.  syn-9:  Boolean Logic Optimization — Minimization, Factoring & Constant Folding
- * 10. syn-10: Sequential Synthesis & The Latch Hazard — Clock Edges & Latch Prevention
- * 11. syn-11: Technology Mapping — Pattern Matching, Tree Covering & AOI/OAI Cells
- * 12. syn-12: The PPA Trade-Off Bench — Gate Sizing, Power Budgets & Multi-Vt Cells
- * 13. syn-13: Static Timing Analysis (STA) in Synthesis — Setup Slack & Critical Paths
- * 14. syn-14: Design for Testability (DFT) & Silicon Capstone — Scan Chains & Netlist Handoff
+ * Curriculum Map:
+ * 1.  syn-1:  Enter the Silicon Foundry — Synthesis & Its File Ecosystem
+ * 2.  syn-2:  What is a PDK? — Process Design Kits, Nodes & Folder Anatomy
+ * 3.  syn-3:  Design Input Files — Synthesizable RTL (.v / .sv) vs. Testbenches
+ * 4.  syn-4:  Foundry Device Physics — SPICE Models (.sp / .mod) & PVT Corners
+ * 5.  syn-5:  Standard-Cell Libraries — Cell Naming, Drive Strengths & Multi-View Files
+ * 6.  syn-6:  Liberty Timing & Power Files (.lib / .db) — NLDM Lookup Tables
+ * 7.  syn-7:  Physical Library Files (.lef) — Tech LEF vs. Cell LEF Abstracts
+ * 8.  syn-8:  Interconnect & Parasitic Files — WLM, .itf, .tlup, .captable & .spef
+ * 9.  syn-9:  Design Constraint Files (.sdc) — Clocks, I/O Delays & DRC Limits
+ * 10. syn-10: Power Intent Files (.upf / .cpf) — Domains, Isolation & Level Shifters
+ * 11. syn-11: Backend PDK & Signoff Files — .gds, .oas, .cdl, DRC/LVS & Layer Maps
+ * 12. syn-12: Synthesis Execution — Tcl Run Scripts (.tcl), GTECH & Cell Mapping
+ * 13. syn-13: Synthesis Output Files & Reports — Gate .v, .sdf, .ddc & QoR Reports
+ * 14. syn-14: Silicon Foundry Capstone — Complete File-to-Netlist Handoff
  */
 
 export const SYNTHESIS_LEVELS = [
-  // ─── LEVEL 1: ASIC SYNTHESIS OVERVIEW & TOOL FLOW ──────────────────────────
+  // ─── LEVEL 1: SYNTHESIS & ITS FILE ECOSYSTEM ───────────────────────────────
   {
     id: 'syn-1',
     order: 1,
     title: 'Enter the Silicon Foundry',
-    topic: 'ASIC Synthesis Flow & Tool Architecture',
+    topic: 'ASIC Synthesis Flow & The Complete File Ecosystem',
     description:
-      'Discover how synthesis transforms human-readable Verilog RTL into physical silicon logic gates. Explore the 3-stage synthesis pipeline: Translation, Optimization, and Technology Mapping.',
+      'Discover what logic synthesis does and meet the 3 pillars of files it connects: your RTL design files, the foundry PDK/cell libraries, and your timing constraints.',
     xpReward: 35,
     starThresholds: [12, 24, 35],
     pointsRequired: 0,
     duration: '~8 min',
     conceptExplanation: {
       summary:
-        'Logic synthesis is the algorithmic bridge between digital design concepts and physical microchip manufacturing. In an ASIC design flow, synthesis takes three primary inputs: synthesizable Register-Transfer Level (RTL) code, target standard-cell library timing and power models (.lib), and design constraints (SDC). The synthesis engine processes these inputs through three sequential phases: Translation (generating generic GTECH gates), Logic Optimization (technology-independent Boolean simplification), and Technology Mapping (binding Boolean equations into real foundry standard cells). The final deliverable is an optimized gate-level Verilog netlist ready for physical floorplanning.',
+        'Logic synthesis is the automated translation step that turns your human-readable Verilog RTL code into a physical gate-level netlist made of real silicon standard cells. A silicon factory (foundry) cannot manufacture abstract code like `assign y = a + b;`—it needs specific logic gates (`NAND2`, `XOR2`, `DFF`) from a foundry library. To bridge software and silicon, a synthesis tool combines three file groups: (1) Designer RTL inputs (`.v`/`.sv`), (2) Foundry Library & Technology files (`.lib`/`.db`, `.lef`), and (3) Timing/Power Constraints (`.sdc`, `.upf`). It outputs a gate-level Verilog netlist, timing delays (`.sdf`), and Quality of Results (`.rpt`) reports for Floorplanning.',
       keyConcepts: [
-        'The 3 Synthesis Inputs: RTL Source Code (.v), Target Standard-Cell Library (.lib), and Design Constraints (.sdc).',
-        'Phase 1 — Translation & Elaboration: Parsing HDL syntax into an Abstract Syntax Tree (AST) and building generic Boolean networks (GTECH).',
-        'Phase 2 — Logic Optimization: Restructuring logic equations without library dependencies (constant propagation, redundancy elimination, multi-level factoring).',
-        'Phase 3 — Technology Mapping: Selecting physical foundry cells (NAND, NOR, AOI, DFF) to satisfy timing, area, and power budgets.',
-        'Primary Synthesis Outputs: Gate-level Verilog netlist (.v), static timing reports, cell area reports, and power dissipation estimates.',
+        'What Synthesis Does: Translates behavioral RTL into structural, library-specific logic gates while meeting speed, area, and power targets.',
+        'The 3 Mandatory Inputs: Design RTL (`.v`/`.sv`), Target Standard-Cell Library (`.lib`/`.db`), and Design Constraints (`.sdc`).',
+        '3 Internal Compilation Stages: Translation (RTL -> generic GTECH), Boolean Optimization, and Technology Mapping (GTECH -> Foundry Cells).',
+        'Key Synthesis Outputs: Gate-level netlist (`_synth.v`), mapped constraints (`_mapped.sdc`), delay file (`.sdf`), and reports (`.rpt`).',
       ],
       whyItMatters:
-        'Without logic synthesis, engineers would have to manually draw millions of microscopic transistors by hand. Synthesis automates gate selection while guaranteeing functional correctness and meeting GHz clock frequencies.',
+        'Every downstream physical design stage—Floorplanning, Placement, CTS, and Routing—depends on the gate-level netlist and files produced during synthesis.',
       beginnerAnalogy:
-        'Think of synthesis like an automated master architect and LEGO builder. You write a story in human-readable English (Verilog RTL); the synthesis tool reads your story, converts it into physical LEGO bricks (foundry standard cells), and ensures your castle fits within a strict room size and cost budget!',
+        'Think of synthesis like turning a chef’s recipe into a factory meal kit. Your Verilog RTL is the recipe ("make a sandwich"), the foundry PDK/.lib is the catalog of available ingredients & prep times, the SDC constraint is the delivery deadline ("ready in 10 minutes"), and the gate netlist is the exact step-by-step packing list sent to the assembly line!',
       beginnerTip:
-        'Remember the Golden Rule: RTL tells the tool *what* to do, the .lib library tells it *what bricks exist*, and SDC tells it *how fast* to run.',
+        'Always remember the Golden Triangle of Synthesis Inputs: RTL (.v) = What it does; Liberty (.lib) = What bricks exist; SDC (.sdc) = How fast it must run.',
     },
     explorerData: {
-      type: 'flow_pipeline',
-      title: 'The ASIC Logic Synthesis Tool Pipeline',
+      type: 'file_ecosystem_pipeline',
+      title: 'The Synthesis File Ecosystem: Inputs → Engine → Outputs',
       stages: [
         {
-          id: 'inputs',
-          name: 'Stage 0: Synthesis Inputs',
-          icon: '📥',
-          badge: 'Inputs',
-          items: ['RTL Verilog (.v)', 'Target Tech Library (.lib)', 'Design Constraints (.sdc)'],
-          description: 'The three required inputs that specify what the hardware does, what gates are available, and how fast it must run.',
+          id: 'design_inputs',
+          name: '1. Designer Inputs',
+          icon: '📝',
+          badge: 'What You Write',
+          items: ['RTL Code (.v / .sv)', 'RTL Filelist (filelist.f)', 'Constraints (.sdc)', 'Power Intent (.upf)'],
+          description: 'Files authored by the RTL and ASIC design team describing hardware behavior, clock speeds, and power domains.',
         },
         {
-          id: 'translation',
-          name: 'Stage 1: Translation & Elaboration',
+          id: 'foundry_pdk',
+          name: '2. Foundry PDK & Libraries',
+          icon: '🏭',
+          badge: 'From the Fab',
+          items: ['Liberty Timing (.lib / .db)', 'Tech & Cell LEF (.lef)', 'Parasitic Tech (.tlup / .captable)'],
+          description: 'Files delivered by the semiconductor foundry or library vendor describing real gate delays, areas, and metal layers.',
+        },
+        {
+          id: 'synth_engine',
+          name: '3. Synthesis Compiler',
           icon: '⚙️',
-          badge: 'GTECH Netlist',
-          items: ['HDL Syntax Parsing', 'Hierarchy Flattening', 'Generic Gates (GTECH)'],
-          description: 'Parses the Verilog AST, resolves parameters, and converts high-level behavioral expressions into unmapped generic logic.',
+          badge: 'Tcl-Driven',
+          items: ['run_synth.tcl', 'Elaboration (GTECH)', 'Logic Optimization', 'Technology Mapping'],
+          description: 'Tools like Design Compiler, Genus, or Yosys read inputs via Tcl scripts and map RTL to optimal standard cells.',
         },
         {
-          id: 'optimization',
-          name: 'Stage 2: Boolean Optimization',
-          icon: '⚡',
-          badge: 'Optimized Logic',
-          items: ['Constant Folding', 'Redundancy Removal', 'Multi-Level Factoring'],
-          description: 'Minimizes Boolean equations mathematically to reduce total logic depth and gate count before binding to silicon.',
-        },
-        {
-          id: 'tech_mapping',
-          name: 'Stage 3: Technology Mapping',
-          icon: '🧱',
-          badge: 'Mapped Netlist',
-          items: ['Library Pattern Matching', 'Complex Cell Binding (AOI/OAI)', 'Drive Sizing'],
-          description: 'Replaces generic logic trees with characterized physical standard cells from the foundry library.',
-        },
-        {
-          id: 'outputs',
-          name: 'Stage 4: Synthesis Deliverables',
+          id: 'synth_outputs',
+          name: '4. Synthesis Outputs',
           icon: '📦',
-          badge: 'Deliverables',
-          items: ['Gate Netlist (design_synth.v)', 'Timing Report (WNS/TNS)', 'Area & Power Reports'],
-          description: 'The clean gate-level netlist and Quality of Results (QoR) reports handed off to the Floorplanning Kingdom.',
+          badge: 'Handoff Package',
+          items: ['Gate Netlist (_synth.v)', 'Mapped SDC (_mapped.sdc)', 'Timing Delays (.sdf)', 'QoR Reports (.rpt)'],
+          description: 'Verified deliverables handed off to Verification (Gate-Level Sim) and Physical Design (Floorplanning).',
         },
       ],
     },
     labData: {
-      type: 'pipeline_config',
-      instructions: 'Configure the synthesis execution script to produce a valid mapped gate netlist. Ensure all 3 required inputs and the correct phase sequence are selected.',
-      targetGoal: 'Activate the synthesis compiler and produce a verified gate netlist with zero unmapped cells.',
+      type: 'synthesis_input_bundle',
+      instructions: 'Select ONLY the 3 mandatory input files required by a basic logic synthesis run (leave out simulation testbenches and final mask GDSII files).',
+      targetGoal: 'Select RTL (.v), Liberty (.lib), and Constraints (.sdc) without adding wrong-stage files.',
     },
     quizData: [
       {
-        question: 'Which three primary files must be provided as inputs to an ASIC logic synthesis tool?',
+        question: 'Which three primary files are mandatory inputs to run basic ASIC logic synthesis?',
         options: [
-          'Synthesizable RTL (.v), Target Standard-Cell Library (.lib), and Design Constraints (.sdc)',
-          'GDSII layout, SPICE netlist, and PCB schematic',
-          'RTL testbench, floorplan DEF file, and bond wire diagram',
-          'LEF abstracts, DRC runset, and wafer lithography masks',
+          'Verilog Testbench (_tb.v), DRC ruledeck (.drc), and DEF floorplan (.def)',
+          'Synthesizable RTL (.v), Standard-Cell Liberty Library (.lib/.db), and Design Constraints (.sdc)',
+          'OASIS mask file (.oas), LVS netlist (.cdl), and VCD waveform (.vcd)',
+          'GDSII layout (.gds), SPICE transistor netlist (.sp), and PCB schematic',
         ],
-        correctIndex: 0,
-        explanation: 'Logic synthesis requires synthesizable RTL (.v) for behavior, Liberty (.lib) for available foundry gate timing/area models, and SDC (.sdc) for clock frequency and I/O timing budgets.',
+        correctIndex: 1,
+        explanation: 'Synthesis needs RTL (.v) for logic behavior, Liberty (.lib/.db) for available standard-cell timing/area/power models, and SDC (.sdc) for clock and timing targets.',
       },
       {
-        question: 'What is the primary output generated by logic synthesis that is passed downstream to Floorplanning?',
+        question: 'What is the primary hardware file generated by synthesis and passed forward to Floorplanning?',
         options: [
-          'A gate-level Verilog netlist containing instantiated foundry standard cells',
-          'A photo-mask file ready for chemical silicon etching',
-          'A simulated testbench waveform file in VCD format',
-          'A behavioral C++ simulation model',
+          'A raw SPICE differential-equation file',
+          'A photolithography GDSII mask file ready for wafer fabrication',
+          'A structural gate-level Verilog netlist containing instantiated foundry standard cells',
+          'A behavioral Verilog testbench containing $display statements',
         ],
-        correctIndex: 0,
-        explanation: 'Synthesis outputs a gate-level Verilog netlist (e.g. `design_synth.v`) consisting of physical library primitives (NAND2_X1, DFF_X2, etc.) interconnected by internal wires.',
+        correctIndex: 2,
+        explanation: 'Synthesis outputs a structural gate-level netlist (e.g., `chip_synth.v`) made of physical library gates (`NAND2_X1`, `DFF_X1`, etc.) wired together.',
       },
     ],
   },
 
-  // ─── LEVEL 2: PROCESS DESIGN KITS & FOUNDRY NODES ──────────────────────────
+  // ─── LEVEL 2: WHAT IS A PDK? ───────────────────────────────────────────────
   {
     id: 'syn-2',
     order: 2,
-    title: 'The PDK Vault',
-    topic: 'Process Design Kits & Semiconductor Process Nodes',
+    title: 'What is a PDK?',
+    topic: 'Process Design Kits (PDKs), Foundry Nodes & Folder Anatomy',
     description:
-      'Step into the foundry vault! Inspect the critical technology files that bridge semiconductor physics with digital synthesis EDA tools: DRC rules, SPICE models, Tech LEF, and .lib files.',
+      'Step inside a real semiconductor Process Design Kit (PDK). Learn what a PDK actually is, how process nodes work, and how PDK files split into Frontend vs. Backend views.',
     xpReward: 35,
     starThresholds: [12, 24, 35],
     pointsRequired: 30,
     duration: '~9 min',
     conceptExplanation: {
       summary:
-        'A Process Design Kit (PDK) is the comprehensive collection of files delivered by a semiconductor fabrication plant (foundry) to enable engineers to design chips for a specific manufacturing process (e.g., SkyWater 130nm, TSMC 28nm, Intel 18A). The PDK provides both frontend electrical models (transistor SPICE models, Liberty timing libraries) and backend physical models (Tech LEF, DRC ruledecks, LVS runsets, GDS layer maps). Understanding which PDK files are consumed during logic synthesis versus physical design prevents costly design respins and tool configuration errors.',
+        'A Process Design Kit (PDK) is the official package of files provided by a semiconductor foundry (like TSMC, SkyWater, Samsung, or GlobalFoundries) that models a specific manufacturing technology node—such as 130nm planar CMOS, 28nm CMOS, or 5nm FinFET. Think of the PDK as the bridge between silicon physics and EDA software: it tells your tools what transistors exist, how fast they switch, how thick metal wires are, and what minimum spacings the factory laser can print. Inside any PDK directory (like `sky130A/`), files divide cleanly into Base Process/Tech files (`models/` SPICE, `tech/` LEF & DRC/LVS rules) and Pre-built IP/Cell Libraries (`libs.ref/` containing `.lib`, `.lef`, `.v`, `.cdl`, `.gds`).',
       keyConcepts: [
-        'Process Node Nomenclature: Named historically after minimum transistor gate length (e.g., 130nm planar CMOS vs. 7nm FinFET vs. 2nm Gate-All-Around / GAAFET).',
-        'Frontend vs. Backend PDK Files: Frontend files describe electrical/timing behavior (.lib, SPICE); backend files describe physical geometries (LEF, DRC, GDS layer map).',
-        'Liberty (.lib): Characterized electrical lookup tables consumed directly by synthesis to model gate propagation delays and power dissipation.',
-        'Tech LEF (.lef): Defines metal routing layer stacks, pitches, thicknesses, resistances, and routing direction rules.',
-        'DRC Ruledecks: Manufacturing geometrical limits (minimum spacing and width) checked during physical signoff, not during logic synthesis.',
+        'What is a PDK?: A foundry-delivered collection of device models, design rules, interconnect stack files, and layer maps for one process node.',
+        'Process Nodes: Historical gate-length labels (180nm, 130nm, 28nm planar; 16nm/7nm FinFET; 3nm/2nm GAAFET). Each node requires its own PDK.',
+        'Frontend PDK Files: Used by Synthesis & Simulation — Liberty timing (`.lib`), Verilog cell models (`.v`), and SPICE characterization models (`.sp`/`.mod`).',
+        'Backend PDK Files: Used by Place & Route & Signoff — Tech LEF (`tech.lef`), Cell LEF (`.lef`), DRC/LVS ruledecks, and GDSII layer maps (`.map`).',
+        'PDK vs. Customer RTL: The foundry gives you the PDK; your engineering team writes the RTL and uses synthesis to map RTL onto that PDK.',
       ],
       whyItMatters:
-        'Digital logic synthesis relies on the PDK to guarantee that the logic gates selected in software can actually be manufactured reliably in physical silicon without violating foundry physical limits.',
+        'Without a PDK, an EDA tool has zero knowledge of silicon physics. Mixing files from two different PDKs (e.g., 130nm LEF with 28nm .lib) causes catastrophic tapeout failure.',
       beginnerAnalogy:
-        'Think of a PDK like a master recipe and baking kit from a commercial bakery. It tells you the exact oven temperatures (SPICE models), the standardized cookie cutter dimensions (Standard cells), and the safety rules (DRC rules) so your cake doesn\'t collapse!',
+        'Imagine building a house in two different cities: an earthquake zone with strict steel rules vs. a desert town with wood rules. A PDK is the city’s complete Builder’s Rulebook + Material Catalog—it specifies exact brick sizes, wire thickness codes, and safety inspections for that specific factory!',
       beginnerTip:
-        'Don\'t confuse DRC with .lib: synthesis only needs .lib to pick gates; DRC is checked much later when drawing the physical wires on the silicon wafer.',
+        'A PDK is NOT a single file—it is an entire folder hierarchy (`libs.tech/` for bare wafer rules + `libs.ref/` for standard-cell libraries).',
     },
     explorerData: {
-      type: 'pdk_vault',
-      title: 'Foundry Technology Vault File Categorizer',
-      items: [
-        { id: 'lib', name: 'Liberty Timing (.lib)', type: 'Frontend / Synthesis', desc: 'Delay, power, and pin capacitance characterization tables across PVT corners.' },
-        { id: 'tech_lef', name: 'Tech LEF (.lef)', type: 'Physical Routing', desc: 'Metal layer stack, routing pitches, sheet resistances, and design rules.' },
-        { id: 'spice', name: 'SPICE Models (.mod)', type: 'Transistor Physics', desc: 'BSIM / FinFET differential equations used to characterize standard cells.' },
-        { id: 'drc', name: 'DRC Ruledecks', type: 'Signoff Verification', desc: 'Lithography minimum width and enclosure rules enforced after routing.' },
-        { id: 'gds_map', name: 'GDS Layer Map', type: 'Tapeout Export', desc: 'Numerical layer and data-type mapping for physical mask generation.' },
+      type: 'pdk_folder_explorer',
+      title: 'Interactive Foundry PDK Directory Explorer (foundry_130nm_pdk/)',
+      folders: [
+        {
+          id: 'spice_dir',
+          path: 'libs.tech/ngspice/models/',
+          file: 'sky130_tt.spice / .mod',
+          stage: 'Library Characterization',
+          usedBySynthesis: 'No (Indirect via .lib)',
+          desc: 'Transistor I-V and C-V physics equations (BSIM4/FinFET). Used to simulate individual gates and generate .lib tables.',
+        },
+        {
+          id: 'lib_dir',
+          path: 'libs.ref/sc_hd/lib/',
+          file: 'sc_hd__tt_025C_1v80.lib',
+          stage: 'Logic Synthesis & STA',
+          usedBySynthesis: 'YES — Primary Timing & Power Input',
+          desc: 'Pre-characterized gate delay, input capacitance, setup/hold, and power lookup tables for every standard cell.',
+        },
+        {
+          id: 'lef_dir',
+          path: 'libs.ref/sc_hd/lef/',
+          file: 'tech.lef + sc_hd.lef',
+          stage: 'Physical Synthesis & P&R',
+          usedBySynthesis: 'YES (Physical-Aware Mode)',
+          desc: 'Tech LEF defines metal layers & pitches; Cell LEF defines gate bounding boxes, pin shapes, and routing blockages (OBS).',
+        },
+        {
+          id: 'rc_dir',
+          path: 'libs.tech/parasitics/',
+          file: 'node_130nm.tlup / .captable',
+          stage: 'Physical Synthesis & P&R',
+          usedBySynthesis: 'YES (Wire RC Estimation)',
+          desc: 'Interconnect resistance and capacitance tables derived from metal thickness and oxide insulation spacing.',
+        },
+        {
+          id: 'signoff_dir',
+          path: 'libs.tech/calibre/',
+          file: 'drc_rules.svrf / lvs_rules.svrf / .map',
+          stage: 'Tapeout Physical Signoff',
+          usedBySynthesis: 'No (Post-Routing Signoff Only)',
+          desc: 'Manufacturing geometry checks (DRC), schematic comparison rules (LVS), and GDSII layer numbers checked before fab tapeout.',
+        },
       ],
     },
     labData: {
-      type: 'pdk_matching',
-      instructions: 'Categorize each PDK artifact into its correct architectural role: identify which files are directly consumed by Logic Synthesis versus Physical Signoff.',
-      targetGoal: 'Match all 5 foundry artifacts to their correct EDA consumption stage.',
+      type: 'pdk_role_sorter',
+      instructions: 'Inspect each PDK artifact and assign it to the exact ASIC stage that consumes it directly.',
+      targetGoal: 'Correctly classify all 5 PDK artifacts (Liberty .lib, Tech LEF, SPICE .mod, DRC Runset, GDS Layer Map).',
     },
     quizData: [
       {
-        question: 'Why does a digital logic synthesis tool NOT consume raw SPICE transistor models directly?',
+        question: 'What is a Process Design Kit (PDK) in ASIC semiconductor design?',
         options: [
-          'SPICE differential equations are computationally prohibitive for circuits with millions of gates; synthesis uses pre-characterized .lib tables instead',
-          'SPICE models can only simulate analog resistors and inductors',
-          'Foundries keep SPICE models confidential and never release them in PDKs',
-          'SPICE models do not support digital 0 and 1 voltage states',
+          'A software compiler that converts Python scripts into Verilog RTL',
+          'A printed circuit board (PCB) soldering guide for packaged chips',
+          'An automated testbench generator for functional verification',
+          'A foundry-supplied collection of transistor models, technology rules, layer definitions, and cell views for a specific manufacturing node',
         ],
-        correctIndex: 0,
-        explanation: 'Simulating millions of gates with SPICE non-linear differential equations would take weeks for a single clock cycle. Standard-cell library characterization tools pre-compute delays with SPICE into Liberty (.lib) lookup tables for instant evaluation.',
+        correctIndex: 3,
+        explanation: 'A PDK bridges semiconductor fabrication physics with EDA tools by supplying process-specific device models, metal stack info, DRC/LVS rules, and standard-cell libraries.',
       },
       {
-        question: 'Which PDK file defines the metal layer stack, routing pitches, and sheet resistances used during physical synthesis?',
+        question: 'Why are PDK files split into Frontend views and Backend views?',
         options: [
-          'Technology LEF (Tech LEF)',
-          'Verilog testbench (.v)',
-          'Liberty timing file (.lib)',
-          'Synopsys Design Constraints (.sdc)',
+          'Frontend files only describe PMOS transistors and Backend files only describe NMOS transistors',
+          'Frontend tools (Synthesis/STA) need logical/timing abstractions (.lib, .v), while Backend tools (P&R/Signoff) need physical geometry and fab rules (.lef, .drc, .gds)',
+          'Foundries split them solely to compress files into smaller ZIP archives',
+          'Frontend files are free while Backend files can only run on Windows',
         ],
-        correctIndex: 0,
-        explanation: 'Tech LEF contains the geometric and electrical specifications of the interconnect layer stack (M1 through Top Metal), allowing physical synthesis to estimate wire capacitance and resistances.',
+        correctIndex: 1,
+        explanation: 'Logic synthesis works with Boolean functions, pin capacitances, and timing tables (.lib/.v), whereas physical layout tools work with micron coordinates, metal tracks, and mask polygons (.lef/.drc/.gds).',
       },
     ],
   },
 
-  // ─── LEVEL 3: STANDARD-CELL ARCHITECTURE & DRIVE STRENGTH ──────────────────
+  // ─── LEVEL 3: DESIGN INPUT — SYNTHESIZABLE RTL (.V / .SV) ──────────────────
   {
     id: 'syn-3',
     order: 3,
-    title: 'Standard-Cell Architecture',
-    topic: 'Silicon Gate Anatomy & Drive Strength Scaling',
+    title: 'Design Input Files: RTL (.v / .sv)',
+    topic: 'Synthesizable Verilog/SystemVerilog vs. Simulation Testbenches',
     description:
-      'Examine the microscopic anatomy of standard cells in silicon: fixed row heights, power rails (VDD/VSS), and drive strength scaling (X1, X2, X4, X8) to drive high-fanout capacitive nets.',
+      'Examine the designer’s primary input file: RTL (.v / .sv) and file manifests (filelist.f). Learn why testbench code (`initial`, `#delay`, `$display`) fails synthesis.',
     xpReward: 35,
     starThresholds: [12, 24, 35],
     pointsRequired: 65,
-    duration: '~10 min',
+    duration: '~9 min',
     conceptExplanation: {
       summary:
-        'Standard cells are pre-designed, layout-optimized building blocks provided in the foundry library. To enable automated placement, all cells in a library share a fixed uniform height (measured in tracks, e.g., 7-track or 9-track cells) with standardized VDD and VSS power rails along the top and bottom edges. The width of a cell varies depending on logic complexity and transistor size. Furthermore, each logic gate is offered in multiple drive strengths (such as INV_X1, INV_X2, INV_X4, INV_X8). A higher drive strength cell has wider transistors that deliver more current to charge and discharge load capacitances faster, but occupies greater silicon area and presents higher input capacitance to driving gates.',
+        'Your chip design enters synthesis as Register-Transfer Level (RTL) source files—most commonly Verilog (`.v`), SystemVerilog (`.sv`), or VHDL (`.vhd`), often listed in a manifest file called `filelist.f`. However, not all valid Verilog is hardware! Verification engineers write **Testbench files (`*_tb.v`)** using software-like commands (`initial begin`, `#10` delays, `$display`, `$finish`, `force`, `real`) to simulate waveforms. A silicon foundry cannot build a `#10ns` time delay out of thin air—real delays come from physical gates! Therefore, synthesis tools strictly accept **Synthesizable RTL** (`module`, `input`/`output`, `assign`, `always_ff`/`always @(posedge clk)`, `always_comb`/`always @(*)`) and reject or ignore non-synthesizable simulation constructs.',
       keyConcepts: [
-        'Standard Cell Row Height: Fixed height across the library (e.g. 7-track for low power, 9-track/12-track for high performance).',
-        'Power Rails: Continuous horizontal VDD (top) and VSS (bottom) rails abutting adjacent cells to create unified power rows.',
-        'Drive Strength Suffix (_X1, _X2, _X4, _X8): Indicates transistor channel width multiplier relative to the minimum-size unit cell.',
-        'Fanout & Capacitive Load: High-fanout nets (e.g., clocks, enables) require higher drive strength cells to prevent slow signal transitions (slew degradation).',
-        'Trade-Off: Higher drive strength = faster switching delay under load, but larger silicon area and higher input gate capacitance.',
+        'Synthesizable RTL (`.v` / `.sv`): Describes registers, muxes, adders, and Boolean logic that map directly to flip-flops and gates.',
+        'Simulation Testbench (`_tb.v`): Generates clock/stimulus waveforms and prints logs (`$display`, `$monitor`). NEVER fed into synthesis!',
+        'Filelist Manifest (`filelist.f`): A plain text list of all RTL module paths (`+incdir+`, `-f`, `.v`/`.sv` files) passed to the synthesis script.',
+        'Non-Synthesizable Constructs: `#delay` timing controls, `initial` blocks (in ASICs), `$display`/`$finish`, file I/O (`$fopen`), and `while` loops with unknown bounds.',
+        'Top Module Selection: Synthesis must be told which module in the hierarchy is the `TOP` chip/block to elaborate.',
       ],
       whyItMatters:
-        'Mastering drive strength scaling is central to timing closure. Sizing a gate too small causes timing violations; sizing every gate to X8 causes routing congestion and excessive power consumption.',
+        'Accidentally feeding a testbench file or non-synthesizable `#delay` into synthesis immediately halts compilation or produces broken hardware that behaves differently in silicon than in simulation.',
       beginnerAnalogy:
-        'Think of standard cells like train cars on tracks. Every train car has the exact same track height so they couple together seamlessly in rows, but some cars have small engines (X1) for light loads, while freight engines (X8) have massive motors to pull heavy cargo cars (high capacitance wires)!',
+        'Think of Synthesizable RTL as the architectural blueprints for an airplane, while a Testbench (`_tb.v`) is the wind tunnel test simulator! You don’t weld the wind tunnel fan onto the airplane’s wing before takeoff—you only send the airplane blueprints to the factory.',
       beginnerTip:
-        'Bigger isn\'t always better: choosing INV_X8 makes that gate faster, but makes it heavier (higher input capacitance) for whichever gate is trying to drive it!',
+        'When reading a Verilog file: if you see `#10`, `initial`, or `$display`, you are looking at a simulation testbench or non-synthesizable code, NOT real ASIC hardware!',
     },
     explorerData: {
-      type: 'drive_strength_comparator',
-      title: 'Inverter Drive Strength Scaling Workbench',
-      variants: [
-        { name: 'INV_X1', width: '1.2 µm', area: '1.8 µm²', driveCurrent: '1.0 mA', inputCap: '1.2 fF', maxFanout: 4, delayUnder10fF: '65 ps' },
-        { name: 'INV_X2', width: '1.8 µm', area: '2.7 µm²', driveCurrent: '2.1 mA', inputCap: '2.3 fF', maxFanout: 8, delayUnder10fF: '42 ps' },
-        { name: 'INV_X4', width: '3.0 µm', area: '4.5 µm²', driveCurrent: '4.2 mA', inputCap: '4.5 fF', maxFanout: 16, delayUnder10fF: '26 ps' },
-        { name: 'INV_X8', width: '5.4 µm', area: '8.1 µm²', driveCurrent: '8.4 mA', inputCap: '8.9 fF', maxFanout: 32, delayUnder10fF: '17 ps' },
+      type: 'rtl_file_inspector',
+      title: 'RTL Source (.v) vs. Testbench (_tb.v) vs. filelist.f Inspector',
+      files: [
+        {
+          id: 'rtl',
+          name: 'counter_top.v',
+          badge: 'Synthesizable RTL',
+          accepted: true,
+          code: `module counter_top (\n  input  wire       clk,\n  input  wire       rst_n,\n  output reg  [3:0] count\n);\n  always @(posedge clk or negedge rst_n) begin\n    if (!rst_n) count <= 4'b0000;\n    else        count <= count + 4'd1;\n  end\nendmodule`,
+          note: 'Maps cleanly to 4 D Flip-Flops + 4-bit Adder logic in synthesis.',
+        },
+        {
+          id: 'tb',
+          name: 'counter_tb.v',
+          badge: 'Testbench (DO NOT SYNTHESIZE)',
+          accepted: false,
+          code: `module counter_tb;\n  reg clk = 0;\n  always #5 clk = ~clk; // #5 delay NOT hardware!\n  initial begin\n    $monitor("t=%0t count=%d", $time, count);\n    #100 $finish;\n  end\nendmodule`,
+          note: 'Contains #5 time delays, initial blocks, and $monitor/$finish—used only in simulator!',
+        },
+        {
+          id: 'flist',
+          name: 'filelist.f',
+          badge: 'RTL Manifest File',
+          accepted: true,
+          code: `+incdir+./rtl/include\n./rtl/alu_core.sv\n./rtl/reg_bank.sv\n./rtl/counter_top.v`,
+          note: 'Lists include directories and RTL files in dependency order so synthesis reads the whole design.',
+        },
       ],
     },
     labData: {
-      type: 'drive_strength_selection',
-      instructions: 'Select the optimal drive strength inverter for a critical clock buffer driving an aggregate capacitive load of 35 fF while keeping area below 6 µm².',
-      targetGoal: 'Achieve transition delay <= 30 ps without exceeding the maximum allowable cell area.',
+      type: 'rtl_sanitizer',
+      instructions: 'A junior engineer mixed simulation lines into `design_input.v`. Click to remove/comment out ALL 3 non-synthesizable lines so the synthesis parser compiles cleanly.',
+      targetGoal: 'Flag all 3 simulation-only constructs (`initial`, `#10`, `$display`) while keeping real hardware lines enabled.',
     },
     quizData: [
       {
-        question: 'What is the main engineering penalty incurred when replacing an INV_X1 with an INV_X8 gate?',
+        question: 'Why must a Verilog testbench (`*_tb.v`) NEVER be included in the synthesis `read_verilog` input list?',
         options: [
-          'Greater silicon area and higher input pin capacitance presented to preceding gates',
-          'Reduced output drive current and slower rise times',
-          'Inability to abut neighboring standard cells in the same placement row',
-          'Inversion of the Boolean truth table from NOT to buffer',
+          'Testbenches contain proprietary foundry DRC rules',
+          'Testbenches are written in C++ instead of Verilog',
+          'Testbenches contain non-synthesizable simulation constructs like `#delay`, `initial`, and `$finish` that cannot be built from physical silicon gates',
+          'Synthesis tools erase all signals inside a testbench automatically',
         ],
-        correctIndex: 0,
-        explanation: 'INV_X8 uses much wider PMOS/NMOS transistors. While it drives output loads rapidly, its larger gate area increases silicon footprint and presents significantly higher input capacitance to the gate driving it.',
+        correctIndex: 2,
+        explanation: 'Constructs like `#5`, `initial`, and `$monitor` are simulator commands for creating stimuli and printing logs—no physical logic gate can implement `#5ns` delay reliably.',
       },
       {
-        question: 'Why do all standard cells in a digital ASIC library share the exact same height?',
+        question: 'What is the purpose of a `filelist.f` file in an ASIC synthesis project?',
         options: [
-          'To allow automated place-and-route tools to align cells cleanly into continuous horizontal placement rows with shared power rails',
-          'Because the foundry lithography laser can only cut rectangular chips at one specific vertical pitch',
-          'To ensure all logic gates have identical propagation delays',
-          'Because Verilog syntax requires all modules to be dimensionally identical',
+          'It provides an organized list of RTL file paths and `+incdir+` include folders for the synthesis tool to read',
+          'It stores the final routed metal polygons of the chip',
+          'It replaces the foundry Liberty (.lib) timing library',
+          'It measures static leakage power on the fabricated wafer',
         ],
         correctIndex: 0,
-        explanation: 'Uniform cell height enables automated placement tools to tile cells into regular horizontal rows where VDD and VSS rails automatically connect by abutment.',
+        explanation: 'Large chips contain hundreds of `.v`/`.sv` files. A `filelist.f` manifest lists include paths and RTL files cleanly for both simulation and synthesis scripts.',
       },
     ],
   },
 
-  // ─── LEVEL 4: LIBERTY CHARACTERIZATION (.LIB) & NLDM ───────────────────────
+  // ─── LEVEL 4: FOUNDRY DEVICE PHYSICS — SPICE MODELS & PVT CORNERS ──────────
   {
     id: 'syn-4',
     order: 4,
-    title: 'Liberty Characterization (.lib)',
-    topic: 'Non-Linear Delay Models (NLDM), Slew & Capacitance Lookup Tables',
+    title: 'SPICE Models & PVT Corners',
+    topic: 'Transistor Models (.sp / .mod / .scs) & Process-Voltage-Temperature Corners',
     description:
-      'Master Liberty (.lib) files! Explore 2D Non-Linear Delay Model (NLDM) lookup tables and calculate gate propagation delay as a function of input transition time (slew) and output load capacitance.',
+      'Explore the lowest-level physics files inside a PDK: SPICE compact models (.sp/.mod/.scs). Learn how PVT corners work and why SPICE creates .lib files instead of running in synthesis.',
     xpReward: 40,
     starThresholds: [15, 28, 40],
     pointsRequired: 100,
-    duration: '~11 min',
+    duration: '~10 min',
     conceptExplanation: {
       summary:
-        'The Liberty file format (.lib) is the industry-standard ASCII modeling language describing the electrical, timing, and power characteristics of a standard-cell library. Instead of using a single constant delay, modern EDA tools model gate delays using Non-Linear Delay Models (NLDM) or Composite Current Source (CCS) models. In NLDM, gate propagation delay and output transition time are tabulated in 2D lookup tables indexed by two independent variables: Input Transition Time (slew rate, measured in ps or ns) and Output Load Capacitance ($C_{\\text{load}}$, measured in fF or pF). The synthesis engine uses bilinear interpolation across table entries to accurately evaluate timing paths in nanoseconds.',
+        'At the heart of every PDK sit **SPICE Device Model files** (`.sp`, `.mod`, `.scs` for Cadence Spectre, or `.pm`). These contain complex BSIM4 or BSIM-CMG physics equations describing how electrons flow through a single NMOS or PMOS transistor across changing **PVT Corners**: **Process** (`SS` Slow-Slow, `TT` Typical, `FF` Fast-Fast wafer variation), **Voltage** (supply droop or overshoot), and **Temperature** (`-40°C` freezing cold to `+125°C` hot chip). Solving SPICE differential equations is extraordinarily accurate but way too slow for a chip with 10 million gates. So foundry characterization teams run SPICE on each standard cell one time across each PVT corner to generate fast **Liberty (`.lib`)** tables for synthesis!',
       keyConcepts: [
-        'Input Transition Time (Slew): The time required for an input voltage signal to swing from 10% to 90% (or 20% to 80%) of VDD.',
-        'Output Load Capacitance ($C_{\\text{load}}$): The sum of all driven gate input capacitances plus the interconnect wire parasitics.',
-        'Propagation Delay ($t_{\\text{pd}}$): Measured from the 50% voltage point of the input transition to the 50% voltage point of the resulting output transition.',
-        '2D Table Interpolation: Synthesis tools compute exact delay between discrete table coordinate points using bilinear interpolation.',
-        'Cell Leakage vs. Dynamic Power: .lib defines static leakage power (occurring even when inputs are idle) and internal dynamic switching energy per transition.',
+        'SPICE Models (`.sp` / `.mod` / `.scs`): Analog transistor equations (BSIM4/FinFET) inside the PDK modeling exact current, capacitance, and threshold voltage.',
+        'Why Synthesis Ignores `.sp`: Running SPICE on millions of gates would take months per run. Synthesis reads pre-characterized `.lib` tables instead.',
+        'PVT Corners (Process, Voltage, Temperature): Chips must work across wafer manufacturing spread (`SS`/`TT`/`FF`), voltage drop, and heat.',
+        'Worst-Case Setup Corner (`SS` + Low Voltage + High Temp): Transistors switch slowest here—used to verify maximum clock speed!',
+        'Worst-Case Hold Corner (`FF` + High Voltage + Low Temp): Transistors switch fastest here—used to verify signals don’t race too fast!',
       ],
       whyItMatters:
-        'Understanding .lib tables explains why gate delays are dynamic rather than fixed. Slower input slews or heavy capacitive loading degrade speed exponentially, leading directly to timing violations.',
+        'Choosing the wrong PVT corner `.lib` during synthesis can ship a chip that passes tests in your cool lab at `TT 25°C` but crashes inside a customer’s hot phone at `SS 125°C`.',
       beginnerAnalogy:
-        'Think of a .lib file like a shipping courier\'s pricing and delivery time chart. The heavier your package (output load capacitance) and the slower the courier drives to your house (input slew), the longer your delivery takes (propagation delay)!',
+        'Think of SPICE models like crash-test physics simulations for a single car tire in a laboratory. Once the tire lab finishes testing in snow, rain, and desert heat (PVT corners), they publish a simple 1-page Speed & Braking Rating Chart (`.lib`) so car designers don’t have to re-run physics fluid equations for every single vehicle!',
       beginnerTip:
-        'If a gate is too slow in your timing report, check whether it\'s driving a long wire (high load cap) or receiving a sluggish, smeared signal (slow input slew).',
+        'Remember Setup = Slowest (`SS`, low V, hot T); Hold = Fastest (`FF`, high V, cold T, where FinFET/modern nodes also check cold temperature inversion!).',
     },
     explorerData: {
-      type: 'nldm_table_calculator',
-      title: 'Interactive 2D NLDM Delay Lookup Table (NAND2_X1)',
-      slewAxis: [20, 50, 100, 200], // ps
-      capAxis: [5, 15, 30, 60],     // fF
-      tableValues: [
-        // Slew = 20ps
-        [28, 41, 62, 104],
-        // Slew = 50ps
-        [35, 49, 71, 115],
-        // Slew = 100ps
-        [48, 64, 88, 134],
-        // Slew = 200ps
-        [72, 91, 118, 172],
-      ],
+      type: 'pvt_spice_explorer',
+      title: 'SPICE-to-Liberty PVT Corner Characterization Simulator',
+      spiceSnippet: `.model nmos_svt nmos level=54 version=4.8\n+ vth0=0.42  u0=380  tox=2.1e-9\n+ cj=9.5e-4  cgso=1.8e-10`,
     },
     labData: {
-      type: 'delay_interpolation',
-      instructions: 'Given an input transition of 75 ps and an output load of 22.5 fF on a NAND2_X1 gate, use bilinear interpolation across the 2D table to determine the exact propagation delay.',
-      targetGoal: 'Calculate propagation delay within 1 ps of the true interpolated NLDM value.',
+      type: 'pvt_corner_challenge',
+      instructions: 'Configure the worst-case Setup Timing Corner (slowest possible transistor switching) so synthesis guarantees your chip meets frequency in worst-case silicon.',
+      targetGoal: 'Set Process = SS (Slow-Slow), Voltage = 0.90V (Low), and Temperature = 125°C (Hot).',
     },
     quizData: [
       {
-        question: 'In a standard-cell Non-Linear Delay Model (NLDM) lookup table, what are the two independent index variables used to calculate gate delay?',
+        question: 'How are PDK SPICE model files (`.sp` / `.mod`) related to Liberty (`.lib`) files in ASIC synthesis?',
         options: [
-          'Input transition time (slew) and total output load capacitance (Cload)',
-          'Transistor gate threshold voltage (Vt) and supply current (Idd)',
-          'Clock frequency (MHz) and silicon die area (mm²)',
-          'Operating junction temperature (°C) and Verilog line count',
+          'SPICE files are converted from .lib files after routing finishes',
+          'Library characterization tools simulate standard cells using SPICE models across PVT corners to generate the .lib lookup tables read by synthesis',
+          'SPICE models define only metal wire colors for GUI layout viewers',
+          'Synthesis reads .sp files directly during RTL elaboration and deletes .lib files',
         ],
-        correctIndex: 0,
-        explanation: 'NLDM delay tables are 2-dimensional matrices indexed by input slew (transition time) along one axis and output load capacitance along the other.',
+        correctIndex: 1,
+        explanation: 'SPICE is too slow for full-chip logic synthesis. Instead, foundry characterization tools run SPICE once per cell across PVT corners to build fast `.lib` lookup tables.',
       },
       {
-        question: 'What happens to the propagation delay of a logic gate if the wire interconnect capacitance connected to its output pin increases by 300%?',
+        question: 'Which PVT corner combination produces the SLOWEST gate delays for worst-case Setup timing verification in standard planar CMOS?',
         options: [
-          'The propagation delay increases because the output transistors take longer to charge and discharge the heavier capacitive load',
-          'The propagation delay decreases because higher capacitance boosts current flow',
-          'The delay remains unchanged because digital gates operate as ideal binary switches',
-          'The gate permanently switches from combinational to sequential behavior',
+          'Fast-Slow process (FS), Zero voltage (0V), Room temperature',
+          'Fast-Fast process (FF), Maximum supply voltage (high V), Minimum temperature (cold T)',
+          'Typical-Typical process (TT), Nominal voltage, Room temperature (25°C)',
+          'Slow-Slow process (SS), Minimum supply voltage (low V), Maximum junction temperature (hot T)',
         ],
-        correctIndex: 0,
-        explanation: 'A larger output capacitive load requires more electric charge ($Q = C \\cdot V$) to swing the voltage, causing the output voltage ramp to slow down and increasing propagation delay.',
+        correctIndex: 3,
+        explanation: 'Weak transistors (`SS`), reduced supply voltage (lower drive current), and high temperature (increased lattice scattering resistance) make gates switch slowest—the hardest condition for Setup timing.',
       },
     ],
   },
 
-  // ─── LEVEL 5: PHYSICAL LIBRARY MODELS (LEF) ────────────────────────────────
+  // ─── LEVEL 5: STANDARD-CELL LIBRARIES & MULTI-VIEW FILES ───────────────────
   {
     id: 'syn-5',
     order: 5,
-    title: 'Physical Library Models (LEF)',
-    topic: 'Library Exchange Format (LEF), Cell Boundaries, Pins & Obstructions',
+    title: 'Standard-Cell Libraries & Views',
+    topic: 'PDK vs. Standard-Cell Library, Naming Conventions & All Cell File Views',
     description:
-      'Differentiate logical (.lib) from physical (LEF) models. Understand cell bounding boxes, Place-and-Route (PR) boundaries, pin access geometries, and routing obstructions (OBS).',
+      'Separate the PDK from the Standard-Cell Library! Inspect how one single gate (like NAND2_X1) is represented across 5 different file views, drive strengths, and Vt flavors.',
     xpReward: 40,
     starThresholds: [15, 28, 40],
     pointsRequired: 140,
     duration: '~10 min',
     conceptExplanation: {
       summary:
-        'While the Liberty (.lib) format captures electrical behavior, the Library Exchange Format (LEF) captures physical geometry. A full transistor layout in GDSII contains dense microscopic geometries (diffusion, poly-silicon, contacts) that are computationally unnecessary for synthesis and automated place-and-route tools. LEF provides an abstract "black-box" representation containing only the essential physical information: the cell bounding box (SIZE and ORIGIN), the Place-and-Route (PR) boundary, metal pin locations with layer geometry, and routing obstructions (OBS). Obstructions inform routing tools where internal cell metal already exists so routing wires avoid short circuits.',
+        'Beginners often confuse the **PDK** with the **Standard-Cell Library**, so let’s make it crystal clear: the **PDK** defines bare silicon transistors and metal rules, while a **Standard-Cell Library** (e.g., `sky130_fd_sc_hd` or `tsmc28_9t`) is a catalog of pre-designed logic gates (`INV`, `NAND2`, `NOR2`, `AOI21`, `MUX2`, `DFF`) drawn to a uniform row height (e.g., 7-track or 9-track) so they snap into neat rows. Every cell in that library is delivered as a synchronized **5-file bundle**: `.lib` (timing/power for synthesis), `.lef` (box & pins for P&R), `.v` (functional Verilog for Gate-Level Simulation), `.cdl` (transistor schematic for LVS), and `.gds` (full mask layout for tapeout). Cells also come in **Drive Strengths** (`_X1`, `_X2`, `_X4`, `_X8`) and **Threshold Voltages** (`HVT` low leakage, `SVT` balanced, `LVT` fastest).',
       keyConcepts: [
-        'LEF as a Black-Box Abstraction: Conceals internal transistor layouts while providing exact external interfaces for place-and-route engines.',
-        'PR Boundary (Cell Boundary): Defines the rectangular perimeter occupied by the cell in a standard-cell placement row.',
-        'Pin Definitions: Exact metal polygons (e.g., Metal 1) where routing wires can make legal electrical connections to inputs and outputs.',
-        'Routing Obstructions (OBS): Keep-out zones indicating where internal cell interconnects reside, preventing router short circuits.',
-        'Physical-Aware (Topographical) Synthesis: Modern synthesis tools read LEF to estimate realistic wirelengths and routing congestion before detailed placement.',
+        'PDK vs. Cell Library: PDK = raw silicon process & transistors; Cell Library = finished logic bricks (NAND, DFF) built using that PDK.',
+        'The 5 Views of One Cell: `.lib` (timing), `.lef` (outline/pins), `.v` (behavioral model), `.cdl` (transistor netlist), `.gds` (full layout).',
+        'Uniform Row Height (e.g., 7T / 9T): Every cell shares the same height and top/bottom VDD/VSS rails so place-and-route tiles them seamlessly.',
+        'Drive Strength (`_X1`, `_X2`, `_X4`, `_X8`): Scales transistor width—higher X drives heavy capacitive loads faster at the cost of area and input cap.',
+        'Multi-Vt Flavors (`_HVT`, `_SVT`, `_LVT`): Identical footprint (`LEF`), different transistor doping—`LVT` is fast/leaky; `HVT` is slower/ultra-low-power.',
       ],
       whyItMatters:
-        'Using LEF abstracts protects foundry intellectual property and speeds up EDA tool processing by 10,000x compared to parsing raw transistor GDSII layouts.',
+        'Synthesis can only map your RTL to gates that actually exist in the Standard-Cell Library, and knowing all 5 file views prevents missing-file errors across synthesis, simulation, and layout.',
       beginnerAnalogy:
-        'Think of a LEF file like an apartment floorplan brochure. It doesn\'t show you the microscopic plumbing inside the walls (transistor layout); it only shows the outer walls (PR boundary), the door and plug socket locations (pins), and where you cannot place furniture (obstructions)!',
+        'If the PDK is a woodworking factory’s wood types, saws, and safety laws, the Standard-Cell Library is an IKEA catalog of finished cabinets (`NAND2_X1`, `DFF_X2`). Each cabinet comes with 5 documents: Weight/Load Specs (`.lib`), Outer Dimensions (`.lef`), User Manual (`.v`), Screw Blueprint (`.cdl`), and Factory Mold (`.gds`)!',
       beginnerTip:
-        'LEF protects foundry trade secrets: designers can place and wire gates without ever seeing the proprietary atomic transistor blueprints.',
+        'Notice that `NAND2_X1_HVT` and `NAND2_X1_LVT` have the exact same `.lef` dimensions, so synthesis/P&R can swap them in-place to save leakage power without moving anything!',
     },
     explorerData: {
-      type: 'lef_viewer',
-      title: 'Standard Cell LEF vs GDSII Layer Visualizer',
-      layers: [
-        { name: 'PR Boundary (SIZE)', role: 'Bounding box for legal row abutment', color: '#38bdf8' },
-        { name: 'Pin Metal Polygons', role: 'Access points for A, B, and Y signal routes', color: '#10b981' },
-        { name: 'Obstructions (OBS)', role: 'Metal 1 keep-out zones inside the cell', color: '#f59e0b' },
-        { name: 'Power Rails (VDD/VSS)', role: 'Standardized abutment power delivery', color: '#ef4444' },
+      type: 'cell_five_views',
+      title: 'One Standard Cell (NAND2_X1), Five Synchronized Library Files',
+      views: [
+        {
+          id: 'lib',
+          ext: '.lib (Liberty)',
+          consumer: 'Synthesis & STA',
+          snippet: `cell (NAND2_X1) {\n  area : 2.12;\n  pin(A) { capacitance : 0.0018; }\n  pin(Y) { timing() { cell_rise(...) } }\n}`,
+          role: 'Gives synthesis exact cell area, pin capacitance, delay tables, and power numbers.',
+        },
+        {
+          id: 'lef',
+          ext: '.lef (Cell LEF)',
+          consumer: 'Physical Synthesis & P&R',
+          snippet: `MACRO NAND2_X1\n  SIZE 1.38 BY 2.72 ;\n  PIN A { PORT LAYER metal1 ; RECT ... }\n  OBS LAYER metal1 ; RECT ... END\nEND NAND2_X1`,
+          role: 'Gives placement/routing tools the cell outline, pin locations, and metal keep-out zones.',
+        },
+        {
+          id: 'v',
+          ext: '.v (Cell Verilog)',
+          consumer: 'Gate-Level Simulation (GLS)',
+          snippet: `module NAND2_X1 (input A, B, output Y);\n  nand (Y, A, B);\n  specify (A => Y) = (0.04, 0.04); endspecify\nendmodule`,
+          role: 'Lets Verilog simulators run the synthesized gate-level netlist and annotate `.sdf` delays.',
+        },
+        {
+          id: 'cdl',
+          ext: '.cdl (Circuit Netlist)',
+          consumer: 'LVS Signoff Verification',
+          snippet: `.SUBCKT NAND2_X1 A B Y VDD VSS\nMP1 Y A VDD VDD pmos W=0.6u L=0.13u\nMN1 Y A N1  VSS nmos W=0.3u L=0.13u\n.ENDS`,
+          role: 'Transistor-level schematic checked by LVS against the extracted GDSII layout before tapeout.',
+        },
+        {
+          id: 'gds',
+          ext: '.gds (GDSII Layout)',
+          consumer: 'Tapeout / Photomasks',
+          snippet: `[Binary Polygon Stream]\nLayer 64/20: Diffusion | Layer 66/20: Poly\nLayer 68/20: Metal1    | Layer 67/44: Contact`,
+          role: 'The complete microscopic silicon polygon blueprint merged at final chip tapeout.',
+        },
       ],
     },
     labData: {
-      type: 'lef_validation',
-      instructions: 'Inspect a custom standard cell LEF definition. Verify that pin coordinates are placed on legal routing grid pitches and that no routing obstructions overlap the I/O pins.',
-      targetGoal: 'Identify and resolve the illegal pin placement that violates the M1 routing track grid.',
+      type: 'stdlib_cell_selector',
+      instructions: 'Select the optimal standard-cell drive strength & Vt flavor driving a 35 fF load: achieve delay <= 30 ps while keeping cell area <= 5.0 µm² and leakage <= 50 nW.',
+      targetGoal: 'Pick the exact cell variant (`INV_X4` with `SVT` or `HVT`) meeting speed, area, and power limits simultaneously.',
     },
     quizData: [
       {
-        question: 'Why do automated physical design tools use LEF abstracts instead of full GDSII layout files during placement and routing?',
+        question: 'Which standard-cell library file is used by Gate-Level Simulation (GLS) tools to simulate the functionality of synthesized gates?',
         options: [
-          'LEF contains only the boundary, pins, and obstructions, reducing memory usage and protecting proprietary transistor intellectual property',
-          'GDSII files cannot store metal interconnect wires',
-          'LEF files are the only format that can be manufactured by silicon foundries',
-          'GDSII files do not support rectangular standard cells',
+          'The physical Cell LEF file (.lef)',
+          'The binary GDSII polygon layout (.gds)',
+          'The behavioral/structural cell Verilog file (.v)',
+          'The DRC runset script (.drc)',
         ],
-        correctIndex: 0,
-        explanation: 'LEF abstracts strip out internal transistor details, keeping only the bounding box, pin polygons, and routing obstructions. This drastically reduces file size and memory footprint while shielding foundry IP.',
+        correctIndex: 2,
+        explanation: 'The standard-cell library provides `.v` functional models (with `specify` timing blocks) so simulators like VCS, Xcelium, or Icarus Verilog can simulate the post-synthesis netlist.',
       },
       {
-        question: 'What is the role of an OBS (Obstruction) statement inside a standard-cell LEF file?',
+        question: 'What is the key difference between the base PDK and a Standard-Cell Library?',
         options: [
-          'It specifies metal regions inside the cell that external routers must avoid to prevent electrical short circuits with internal cell wiring',
-          'It stops the synthesis compiler from using the gate in combinational logic',
-          'It prevents static timing analysis from calculating delay through the cell',
-          'It acts as an optical barrier during wafer photo-lithography',
+          'Standard-Cell Libraries are only used for analog resistors and capacitors',
+          'The PDK describes the fab’s transistor physics and metal stack rules; the Standard-Cell Library is a catalog of pre-designed logic gates built using that PDK',
+          'There is no difference; both terms refer exclusively to GDSII layout masks',
+          'The PDK is written in Verilog RTL while the Standard-Cell Library is written in Python',
         ],
-        correctIndex: 0,
-        explanation: 'An obstruction (OBS) designates metal layers used internally by the standard cell. The detailed router must not route other net wires through these areas to prevent shorts.',
+        correctIndex: 1,
+        explanation: 'You can even use multiple Standard-Cell Libraries (e.g., High-Density 7-track vs High-Speed 12-track) built on top of the exact same underlying foundry PDK.',
       },
     ],
   },
 
-  // ─── LEVEL 6: SYNOPSYS DESIGN CONSTRAINTS (SDC) & CLOCKS ───────────────────
+  // ─── LEVEL 6: LIBERTY TIMING & POWER FILES (.LIB / .DB) ────────────────────
   {
     id: 'syn-6',
     order: 6,
-    title: 'Design Constraints (SDC)',
-    topic: 'Synopsys Design Constraints (SDC), Clocks, Uncertainty & Jitter',
+    title: 'Liberty Files (.lib & .db)',
+    topic: 'Inside Liberty (.lib), Compiled .db, NLDM 2D Tables & Power',
     description:
-      'Logic synthesis is driven by constraints! Learn the industry-standard SDC format: declare primary clocks (`create_clock`), define clock uncertainty (jitter/skew), and set latency budgets.',
+      'Open up a real `.lib` (Liberty) file! Learn what `.db` is, how pin capacitance works, and how NLDM 2D tables calculate propagation delay from Input Slew and Load Capacitance.',
     xpReward: 40,
     starThresholds: [15, 28, 40],
     pointsRequired: 180,
     duration: '~11 min',
     conceptExplanation: {
       summary:
-        'A synthesis tool has no inherent sense of how fast a circuit needs to run. Without constraints, the tool would synthesize the smallest, slowest possible circuit. Synopsys Design Constraints (SDC) is the universal Tcl-based language used to specify design intent and operating requirements. The most important command is `create_clock`, which establishes the clock name, period, and waveform edges. SDC also models non-ideal physical effects before the clock tree is built, using `set_clock_uncertainty` to reserve timing margin for clock jitter and post-layout clock skew.',
+        'The **Liberty format (`.lib`)** is the single most important library file read by logic synthesis. It is a human-readable ASCII database containing every gate’s logic function (`function : "!(A & B)"`), silicon area, input pin capacitances, setup/hold constraints for flip-flops, and **2D Non-Linear Delay Model (NLDM)** lookup tables. Each NLDM table calculates gate propagation delay and output slew based on two inputs: **Input Transition Time (Slew)** and **Output Load Capacitance (C_load)** using bilinear interpolation. Note: commercial Synopsys tools compile `.lib` into a fast binary format called **`.db`** (using Library Compiler) before loading it into Design Compiler.',
       keyConcepts: [
-        '`create_clock -period <T> -name <clk> [get_ports <port>]`: Declares the master clock frequency and period.',
-        '`set_clock_uncertainty <margin> [get_clocks <clk>]`: Reserves a timing margin for clock jitter (phase noise) and future clock skew.',
-        '`set_clock_latency <delay> [get_clocks <clk>]`: Models insertion delay from the clock source (PLL or crystal oscillator) to the chip pins.',
-        'Effective Clock Period ($T_{\\text{eff}}$): Equals $T_{\\text{period}} - T_{\\text{uncertainty}}$, representing the actual budget available for combinational logic.',
-        'Over-constraining: Deliberately setting a tighter clock period in synthesis (e.g. 5–10% margin) to ensure timing closure after physical routing.',
+        '`.lib` vs. `.db`: `.lib` is human-readable ASCII Liberty syntax (used by OpenROAD/Yosys/Genus); `.db` is Synopsys’s compiled binary version for faster loading.',
+        'Units & Operating Conditions: Header declares time (`1ns`), capacitance (`1pF` or `1fF`), voltage, and PVT corner.',
+        'Pin Capacitance (`capacitance : ...`): Every input pin adds capacitive load to whichever gate drives it.',
+        'NLDM 2D Lookup Table: Indexed by `index_1` (Input Slew) and `index_2` (Output Capacitance) to return `cell_rise`, `cell_fall`, `rise_transition`, and `fall_transition`.',
+        'Power Attributes: `.lib` also stores `cell_leakage_power` (static idle power) and `internal_power` tables (short-circuit switching energy).',
       ],
       whyItMatters:
-        'If SDC constraints are missing or incorrect, synthesis will optimize for the wrong target — producing either an unroutable power-hungry design or a chip that fails at target operating frequency.',
+        'Without `.lib` (or `.db`), synthesis cannot calculate a single nanosecond of delay, know which cells consume less power, or even know what logic gates exist in the foundry.',
       beginnerAnalogy:
-        'Think of SDC constraints like a strict train schedule. If the express train departs station A at 12:00 PM and must arrive at station B by 12:05 PM, your travel time budget is exactly 5 minutes. The clock uncertainty is an extra 30-second buffer in case of bad weather or train track jitter!',
+        'Think of a `.lib` file like a delivery courier’s shipping rate table, and `.db` as the barcode-scanned database version on their tablet. Look up the package weight (`Output Capacitance`) on one axis and traffic slowdown (`Input Slew`) on the other axis to find the exact delivery time!',
       beginnerTip:
-        'Without create_clock, the synthesis tool thinks you have infinite time, so it creates the smallest, slowest circuit possible!',
+        'Watch the units at the top of every `.lib` file! Some foundries write capacitance in picofarads (`0.002 pF`) while others write femtofarads (`2.0 fF`).',
     },
     explorerData: {
-      type: 'sdc_waveform_builder',
-      title: 'SDC Clock Constraint & Timing Budget Waveform',
-      defaultPeriod: 5.0, // ns (200 MHz)
-      defaultUncertainty: 0.3, // ns
-      defaultSetup: 0.2, // ns
+      type: 'nldm_lib_inspector',
+      title: 'Live Liberty (.lib) Syntax & 2D NLDM Interpolator',
+      libSnippet: `library (sky130_tt_1v80_25c) {\n  time_unit : "1ns";\n  capacitive_load_unit (1, pf);\n  cell (NAND2_X1) {\n    area : 2.12;\n    pin (A) { direction : input; capacitance : 0.0018; }\n    pin (Y) {\n      direction : output; function : "!(A & B)";\n      timing () {\n        related_pin : "A";\n        cell_rise (delay_template_4x4) {\n          index_1 ("0.02, 0.05, 0.10, 0.20"); /* Slew (ns) */\n          index_2 ("0.005, 0.015, 0.030, 0.060"); /* Cload (pF) */\n          values ("0.028, 0.041, 0.062, 0.104", ...);\n        }\n      }\n    }\n  }\n}`,
     },
     labData: {
-      type: 'sdc_authoring',
-      instructions: 'Write the exact SDC command sequence to constrain a 500 MHz system clock (`sys_clk`) on port `clk_in` with 150 ps of clock uncertainty.',
-      targetGoal: 'Synthesize the design to meet a 2.0 ns clock period with positive setup slack.',
+      type: 'lib_nldm_lab',
+      instructions: 'Inspect the 2D NLDM model: tune Input Slew to 100 ps and Output Load Capacitance to 30 fF, and confirm the correct compiled file format used by Synopsys Design Compiler.',
+      targetGoal: 'Set Slew = 100 ps, Cload = 30 fF, and select `.db` as the compiled Synopsys Liberty binary.',
     },
     quizData: [
       {
-        question: 'What is the consequence of failing to provide a `create_clock` constraint to a synthesis engine for a sequential digital design?',
+        question: 'In a Liberty (`.lib`) NLDM timing table, what are the two axes (`index_1` and `index_2`) used to look up gate propagation delay?',
         options: [
-          'The tool treats all flip-flops as unconstrained, optimizing purely for minimum area rather than meeting the required clock frequency',
-          'The synthesis compiler immediately crashes with a syntax error',
-          'All flip-flops are automatically replaced with combinational buffers',
-          'The clock frequency defaults automatically to 1 GHz',
+          'Clock frequency and Verilog line count',
+          'Transistor poly length and wafer diameter',
+          'Die aspect ratio and number of metal layers',
+          'Input transition time (slew) and total output load capacitance (Cload)',
         ],
-        correctIndex: 0,
-        explanation: 'Without a clock constraint, the synthesis engine does not know your target frequency. It treats all timing paths as unconstrained and will choose the smallest, slowest gates to minimize area.',
+        correctIndex: 3,
+        explanation: 'NLDM tables tabulate `cell_rise` and `cell_fall` delays across input signal transition slew (`index_1`) and total output capacitive load (`index_2`).',
       },
       {
-        question: 'Why do engineers apply `set_clock_uncertainty` during logic synthesis before clock tree synthesis (CTS)?',
+        question: 'What is the relationship between a `.lib` file and a `.db` file in ASIC synthesis?',
         options: [
-          'To reserve a safety margin in the timing budget for clock jitter and anticipated post-layout clock skew before the physical clock tree exists',
-          'To account for inaccuracies in the Verilog HDL syntax',
-          'To randomize the clock frequency to avoid electromagnetic resonance',
-          'To allow the clock pin to accept arbitrary analog voltages',
+          '`.lib` holds combinational gates and `.db` holds only sequential flip-flops',
+          '`.db` is the final mask layout sent to the silicon foundry',
+          '`.lib` is the human-readable ASCII Liberty file, while `.db` is its compiled binary format used by Synopsys tools for fast loading',
+          '`.lib` stores timing while `.db` stores DRC layout spacing rules',
         ],
-        correctIndex: 0,
-        explanation: 'During synthesis, physical clock buffers do not exist yet. `set_clock_uncertainty` subtracts a safety margin (e.g., 100-300 ps) from the cycle budget to budget for clock jitter and future skew.',
+        correctIndex: 2,
+        explanation: 'Synopsys Library Compiler (`lc_shell`) reads ASCII `.lib` files and compiles them into binary `.db` databases so synthesis (`dc_shell`) loads huge cell libraries instantaneously.',
       },
     ],
   },
 
-  // ─── LEVEL 7: I/O & ENVIRONMENTAL CONSTRAINTS ──────────────────────────────
+  // ─── LEVEL 7: PHYSICAL LIBRARY FILES — TECH LEF & CELL LEF (.LEF) ──────────
   {
     id: 'syn-7',
     order: 7,
-    title: 'I/O & Environmental Constraints',
-    topic: 'Input/Output Delays, Driving Cells & Maximum Capacitance/Fanout',
+    title: 'Physical Library Files: LEF',
+    topic: 'Technology LEF (`tech.lef`) vs. Cell LEF (`cells.lef`) Abstracts',
     description:
-      'ASIC blocks do not exist in isolation! Model chip I/O interfaces: apply `set_input_delay` and `set_output_delay`, assign driving cells (`set_driving_cell`), and enforce Design Rule Constraints (DRCs).',
+      'Learn why LEF splits into two distinct files (`tech.lef` + `cells.lef`). Inspect metal layer stacks, cell bounding boxes, pins, and obstructions (OBS) used in Physical Synthesis.',
     xpReward: 40,
     starThresholds: [15, 28, 40],
     pointsRequired: 220,
-    duration: '~11 min',
+    duration: '~10 min',
     conceptExplanation: {
       summary:
-        'A chip or hierarchical block interfaces with the outside world. To optimize boundary paths (In-to-Reg and Reg-to-Out), synthesis needs to know how much time external components consume outside the chip. The command `set_input_delay` specifies how many nanoseconds after the clock edge an input signal arrives at the chip pad. Similarly, `set_output_delay` specifies how much time external downstream logic requires before the next clock edge. In addition to timing budgets, synthesis enforces foundry electrical Design Rule Constraints (DRCs): `set_max_transition`, `set_max_fanout`, and `set_max_capacitance` to guarantee signal integrity.',
+        'While Liberty (`.lib`) describes electrical timing, **LEF (Library Exchange Format)** describes physical geometry in an ASCII abstract format. Critically, there are **two separate LEF files**: (1) **Technology LEF (`tech.lef`)**, supplied in the PDK, which defines the wafer’s metal stack (`M1` through `M10`), minimum wire `WIDTH`, `PITCH` (track spacing), `DIRECTION` (Horizontal vs. Vertical), `VIA` cuts, and placement `SITE` rows; and (2) **Cell/Macro LEF (`cells.lef`)**, supplied with the Standard-Cell Library, which provides a "black-box" physical outline of each gate: outer `SIZE` (bounding box), `PIN` metal access shapes, and `OBS` (obstructions where internal cell wiring sits). Notice that `tech.lef` MUST always be loaded BEFORE `cells.lef`! Physical-Aware Synthesis reads both LEF files to estimate wirelengths and prevent congestion early.',
       keyConcepts: [
-        '`set_input_delay -clock clk <T> [get_ports in_*]`: Models external board trace delay and off-chip driver propagation time.',
-        '`set_output_delay -clock clk <T> [get_ports out_*]`: Models off-chip board trace delay and external receiver setup time.',
-        'Internal Budget Calculation: Internal In-to-Reg time available = $T_{\\text{clk}} - T_{\\text{input\\_delay}} - T_{\\text{setup}}$.',
-        '`set_driving_cell -lib_cell <cell> [get_ports in_*]`: Models the drive strength and slew of the external chip driving the input pad.',
-        '`set_load <C> [get_ports out_*]`: Specifies the capacitive load of the external board trace and receiving device pins.',
-        'Design Rule Constraints (DRCs): Hard limits on maximum slew, fanout, and net capacitance that take precedence over area optimization.',
+        'Tech LEF (`tech.lef`): Part of the PDK—defines manufacturing metal layers, routing directions, track pitches, via rules, and row SITEs.',
+        'Cell LEF (`cells.lef`): Part of the Cell Library—defines each gate’s `SIZE`, `SYMMETRY`, external `PIN` polygons, and `OBS` keep-out zones.',
+        'Mandatory Load Order: Always load `tech.lef` first so the tool knows what `metal1` means before reading `cells.lef`!',
+        'Why Black-Box Abstracts?: Hides proprietary internal transistor shapes (protecting foundry IP) and reduces file sizes by 1,000x compared to GDSII.',
+        'Obstructions (`OBS`): Marks internal Metal 1 wiring inside a cell so external signal routers never cause short circuits.',
       ],
       whyItMatters:
-        'Neglecting I/O delays is the #1 reason chips fail when soldered onto printed circuit boards (PCBs). Internal logic may meet timing, but I/O setup violations will cause communication failures.',
+        'Without `tech.lef` and `cells.lef`, physical synthesis and Floorplanning/P&R cannot know how wide cells are, where pins sit on the routing grid, or which metal layers go horizontally vs. vertically.',
       beginnerAnalogy:
-        'Think of ordering food for delivery. If it takes the restaurant 35 minutes to prepare and package the food before handing it to you (Input Delay), and you have a 1-hour total lunch break, your internal eating time cannot exceed 25 minutes!',
+        'Think of `tech.lef` as the city highway zoning map (lane widths, vertical/horizontal one-way streets, bridge heights), and `cells.lef` as an architectural footprint diagram of each building showing its outer dimensions, front door (`PIN`), and restricted utility zones (`OBS`)—without exposing the private interior rooms!',
       beginnerTip:
-        'Always budget for external chips: a design that works perfectly inside a simulator can crash on a real PCB if input/output delays aren\'t modeled.',
+        'If an EDA tool yells `"Layer metal1 not defined"` while reading your library, it means you forgot to load `tech.lef` BEFORE `cells.lef`!',
     },
     explorerData: {
-      type: 'io_budget_diagram',
-      title: 'Chip Boundary Timing Budget Partitioning',
-      period: 10.0, // ns
-      inputDelay: 3.5, // ns
-      outputDelay: 4.0, // ns
-      internalInToRegBudget: '6.5 ns (10.0 - 3.5)',
-      internalRegToOutBudget: '6.0 ns (10.0 - 4.0)',
+      type: 'lef_dual_inspector',
+      title: 'Tech LEF (`tech.lef`) vs. Cell LEF (`cells.lef`) File Viewer',
+      techLef: `LAYER metal1\n  TYPE ROUTING ;\n  DIRECTION HORIZONTAL ;\n  PITCH 0.34 ;\n  WIDTH 0.14 ;\n  SPACING 0.14 ;\nEND metal1\n\nSITE unit_row\n  CLASS CORE ;\n  SIZE 0.46 BY 2.72 ;\nEND unit_row`,
+      cellLef: `MACRO NAND2_X1\n  CLASS CORE ;\n  SIZE 1.38 BY 2.72 ;\n  SITE unit_row ;\n  PIN A\n    DIRECTION INPUT ;\n    PORT LAYER metal1 ; RECT 0.24 0.80 0.42 1.20 ; END\n  END A\n  OBS LAYER metal1 ; RECT 0.60 0.50 0.85 2.10 ; END\nEND NAND2_X1`,
     },
     labData: {
-      type: 'io_constraint_solver',
-      instructions: 'A peripheral bus runs on a 100 MHz clock (10 ns). The off-chip sensor takes 4.2 ns to deliver data to the input pin, and internal flip-flops require 0.3 ns setup time. Determine the maximum internal combinational logic delay allowed.',
-      targetGoal: 'Calculate and apply the correct maximum combinational path delay budget (5.5 ns).',
+      type: 'lef_pin_repair',
+      instructions: 'Inspect `NAND2_X1` in `cells.lef`: Pin A has an illegal off-grid offset (`0.08 µm`). Drag the grid slider to snap Pin A onto `0.00 µm` legal Metal 1 routing pitch and confirm the correct LEF load order.',
+      targetGoal: 'Align Pin A to 0.00 µm routing pitch and set load order: Tech LEF first, then Cell LEF.',
     },
     quizData: [
       {
-        question: 'What does the SDC command `set_input_delay -clock clk 3.0 [get_ports data_in]` signify to the synthesis engine?',
+        question: 'What is the difference between a Technology LEF (`tech.lef`) and a Cell LEF (`cells.lef`)?',
         options: [
-          'External circuitry outside the chip takes 3.0 ns after the clock edge before the data signal arrives at the data_in pin',
-          'The synthesis tool must insert 3.0 ns of buffer delay on the data_in net',
-          'The clock frequency must be reduced by 3.0 MHz',
-          'The data_in signal changes state every 3.0 nanoseconds',
+          'Tech LEF is only for digital circuits and Cell LEF is only for PCBs',
+          'Tech LEF defines the process metal stack, routing pitches, and via rules; Cell LEF defines individual gate boundaries, pin shapes, and obstructions',
+          'Cell LEF must always be read before Tech LEF during initialization',
+          'Tech LEF stores transistor timing delays while Cell LEF stores clock constraints',
         ],
-        correctIndex: 0,
-        explanation: '`set_input_delay` describes off-chip delay: the signal is launched by an external clock edge and takes 3.0 ns through external chips and board traces before reaching this chip’s input pin.',
+        correctIndex: 1,
+        explanation: 'Tech LEF captures foundry interconnect stack definitions (`LAYER`, `VIA`, `SITE`), while Cell LEF captures `MACRO` dimensions, `PIN` locations, and `OBS` blockages.',
       },
       {
-        question: 'Which type of synthesis constraint has strict priority over area and power optimization during logic synthesis?',
+        question: 'What does an `OBS` (Obstruction) block inside a Cell LEF file communicate to EDA tools?',
         options: [
-          'Design Rule Constraints (DRCs) such as max_transition and max_capacitance',
-          'Verilog code line length constraints',
-          'Hierarchy naming conventions',
-          'Module instance parameter overrides',
+          'Internal metal regions inside the standard cell that external routers must avoid so they do not short-circuit internal cell wires',
+          'Regions where transistors must be deleted during synthesis',
+          'Timing paths that should be ignored during Static Timing Analysis',
+          'The boundary of the entire packaged silicon chip',
         ],
         correctIndex: 0,
-        explanation: 'DRCs (max transition, max capacitance, max fanout) are electrical foundry requirements that must be met to ensure signal integrity and avoid transistor breakdown, taking absolute priority over area reduction.',
+        explanation: 'Obstructions declare metal geometries used internally within the standard cell layout so automated routers route around or over them on higher metal layers without creating shorts.',
       },
     ],
   },
 
-  // ─── LEVEL 8: RTL TRANSLATION & ELABORATION (GTECH) ────────────────────────
+  // ─── LEVEL 8: INTERCONNECT & PARASITIC FILES ───────────────────────────────
   {
     id: 'syn-8',
     order: 8,
-    title: 'RTL Translation & Elaboration',
-    topic: 'AST Parsing, Hierarchy Flattening & Generic GTECH Netlists',
+    title: 'Wire & Parasitic Files',
+    topic: 'Wireload Models (WLM), ITF, TLUPlus (.tlup), CapTables & SPEF (.spef)',
     description:
-      'Peek inside the compiler! See how the synthesis parser parses Verilog code into an Abstract Syntax Tree (AST), unrolls loops, resolves parameters, and constructs a technology-independent GTECH netlist.',
+      'In modern chips, wire delay often exceeds gate delay! Learn every parasitic RC file type—from `.lib` Wireload Models to PDK `.tlup`/`.captable` files and post-route `.spef`.',
     xpReward: 45,
     starThresholds: [18, 32, 45],
     pointsRequired: 260,
-    duration: '~12 min',
+    duration: '~11 min',
     conceptExplanation: {
       summary:
-        'The first active phase of synthesis is Translation and Elaboration. During translation, the compiler reads HDL source files, checks syntax, and constructs an Abstract Syntax Tree (AST). During elaboration, it evaluates Verilog `parameter` values, resolves bit-widths of nets, unrolls `generate for` loops, and detects hierarchy. It replaces high-level behavioral constructs (such as `+`, `*`, `if-else`, and `case`) with generic, technology-independent Boolean logic gates and generic macro blocks. This intermediate format is commonly called a GTECH netlist. No physical foundry gates exist yet at this stage.',
+        'Logic gates connect via microscopic metal wires that carry real **Resistance (R)** and **Capacitance (C)** parasitics. Because actual routed wires do not exist yet during early synthesis, EDA flows progress through three stages of parasitic files: (1) **Wireload Models (WLM)** embedded inside `.lib`, which statistically guess wire R and C solely from fanout count (used in legacy non-physical synthesis); (2) **Interconnect Tech Files (`.itf`)**, compiled into **TLUPlus (`.tlup`)** (Synopsys) or **CapTables / QRC Techfiles** (Cadence) inside the PDK, which model exact 3D metal height, spacing, and oxide dielectric thickness for Physical-Aware Synthesis & Place-and-Route; and (3) **SPEF (`.spef` — Standard Parasitic Exchange Format)**, which captures the true net-by-net extracted R and C values after routing finishes for signoff STA and ECO synthesis.',
       keyConcepts: [
-        'Syntax Analysis & AST: Parsing tokens into hierarchical tree structures representing expressions and always blocks.',
-        'Parameter Evaluation: Resolving compile-time constants (e.g., `parameter DATA_WIDTH = 32;`) before logic generation.',
-        'Generate Loop Unrolling: Expanding parameterized repeated hardware structures into parallel logic trees.',
-        'Generic GTECH Library: A virtual library of ideal, technology-independent gates (GTECH_AND, GTECH_MUX, GTECH_DFF) used as an intermediate representation.',
-        'Operator Inferencing: Mapping the `+` operator to an arithmetic adder and conditional `? :` to a multiplexer.',
+        'Wireload Model (WLM in `.lib`): Early statistical lookup estimating wire length/R/C based only on how many pins a net drives (fanout).',
+        'Interconnect Technology File (`.itf` / `.ict`): PDK master 3D cross-section file listing metal thicknesses, resistivities, and dielectric permittivity (ε_r).',
+        'TLUPlus (`.tlup`) / CapTable (`.captable`): Fast pre-compiled RC lookup tables generated from `.itf`, read by Physical Synthesis and P&R.',
+        'SPEF (`.spef`): Standard Parasitic Exchange Format—actual extracted per-net resistance & coupling capacitance file generated AFTER routing.',
+        'Elmore RC Delay Effect: Long thin Metal 1 wires have high R × C, causing severe slew degradation unless promoted or buffered.',
       ],
       whyItMatters:
-        'Elaboration is where architectural bugs, bus width mismatches, and syntax errors are surfaced before expensive optimization algorithms run.',
+        'At 28nm and below, wire RC delay dominates circuit timing. Relying purely on outdated Wireload Models causes huge timing mismatches between Synthesis and Layout.',
       beginnerAnalogy:
-        'Think of elaboration like turning a word problem in math class (\'John has 3 apples and Mary has 5\') into raw algebraic symbols (\'x + y = z\'). Before deciding whether to compute it on paper, a calculator, or an abacus, you first write down the pure math equation!',
+        'Estimating wire delay is like estimating commute traffic: Wireload Models (`.lib`) guess travel time just from how many passengers are in the car (fanout). TLUPlus/CapTables (`.tlup`) use a 3D map of highway widths and speed limits. SPEF (`.spef`) is the real-time GPS sensor measurement after the road is actually built!',
       beginnerTip:
-        'Watch out for bit-width mismatch warnings during elaboration: adding an 8-bit wire to a 16-bit register will silently drop bits if not sized correctly.',
+        'Keep the parasitic progression straight: WLM (`.lib`, pre-layout guess) → `.itf` compiled to `.tlup`/`.captable` (physical synthesis & P&R) → `.spef` (post-route signoff).',
     },
     explorerData: {
-      type: 'ast_gtech_inspector',
-      title: 'Verilog RTL to Generic GTECH Netlist Translation',
-      codeSnippet: 'assign out_y = (sel) ? (a + b) : (a & b);',
-      inferredElements: [
-        { type: 'Arithmetic Adder', operator: '+', gtech: 'GTECH_ADD_8B' },
-        { type: 'Bitwise AND', operator: '&', gtech: 'GTECH_AND2' },
-        { type: 'Multiplexer', operator: '? :', gtech: 'GTECH_MUX2_8B' },
+      type: 'parasitic_file_explorer',
+      title: 'Parasitic & Wire RC File Progression Explorer',
+      files: [
+        {
+          id: 'wlm',
+          name: 'Wireload Model (inside .lib)',
+          stage: 'Logical Synthesis',
+          snippet: `wire_load ("10x10") {\n  resistance : 0.0008;\n  capacitance : 0.0012;\n  fanout_length (1, 1.5); fanout_length (4, 6.8);\n}`,
+          accuracy: 'Low (Statistical Fanout Guess)',
+        },
+        {
+          id: 'tlup',
+          name: 'ITF → TLUPlus (.tlup) / CapTable',
+          stage: 'Physical Synthesis & P&R',
+          snippet: `/* From PDK .itf -> compiled .tlup */\nCONDUCTOR M1 { THICKNESS=0.18 RHO=0.045 }\nDIELECTRIC OXIDE1 { THICKNESS=0.22 ER=3.9 }`,
+          accuracy: 'High (3D Metal Stack Cross-Section)',
+        },
+        {
+          id: 'spef',
+          name: 'SPEF (.spef)',
+          stage: 'Post-Route STA / ECO',
+          snippet: `*D_NET net_clk_buf 0.042\n*CONN *I U1:Y O *I U2:A I\n*CAP 1 U1:Y 0.018\n*RES 1 U1:Y U2:A 14.2`,
+          accuracy: 'Exact (Extracted Routed Wire RC)',
+        },
       ],
     },
     labData: {
-      type: 'elaboration_debugger',
-      instructions: 'Inspect an RTL module containing an undetected bit-width mismatch between a 16-bit accumulator and an 8-bit input adder. Diagnose the synthesis truncation warning during elaboration.',
-      targetGoal: 'Correct the Verilog signal declaration to prevent data truncation during GTECH generation.',
+      type: 'parasitic_matching_lab',
+      instructions: 'Match the 3 parasitic file types (`WLM`, `.tlup`/`.captable`, `.spef`) to their design stages and adjust the wire fanout/layer estimator so wire RC delay stays <= 60 ps.',
+      targetGoal: 'Correctly assign all 3 parasitic formats and keep estimated wire RC delay <= 60 ps.',
     },
     quizData: [
       {
-        question: 'What is a GTECH netlist in the context of ASIC logic synthesis?',
+        question: 'Which PDK-derived parasitic lookup format is used by Physical-Aware Synthesis and Place-and-Route tools to compute accurate wire R and C from 3D metal geometry?',
         options: [
-          'A technology-independent representation of the circuit using generic logic gates and functional operators before mapping to real silicon cells',
-          'A compressed archive of SPICE analog simulation waveforms',
-          'A physical mask layout file sent to the silicon foundry',
-          'A high-level C++ test harness used for verification',
+          'Testbench VCD waveform files (`.vcd`)',
+          'Standard-Cell Verilog functional models (`.v`)',
+          'TLUPlus (`.tlup`) or CapTable / QRC techfiles (compiled from `.itf` / `.ict`)',
+          'DRC lithography mask files (`.gds`)',
         ],
-        correctIndex: 0,
-        explanation: 'GTECH is a generic technology library. During elaboration, synthesis converts behavioral code into GTECH gates so optimization algorithms can operate on pure Boolean equations without library constraints.',
+        correctIndex: 2,
+        explanation: 'Foundry `.itf`/`.ict` files describe 3D metal thicknesses and dielectrics, which are compiled into `.tlup` (Synopsys) or `.captable`/QRC files for fast, accurate physical RC estimation.',
       },
       {
-        question: 'During synthesis elaboration, what does the compiler do when encountering a Verilog `generate for` block?',
+        question: 'What is a `.spef` (Standard Parasitic Exchange Format) file, and when does it exist?',
         options: [
-          'It unrolls the loop completely at compile time, creating parallel hardware instances for each iteration index',
-          'It executes the loop sequentially on an embedded CPU during chip operation',
-          'It converts the loop into a single time-multiplexed hardware block',
-          'It ignores the loop because synthesis does not support iterative code',
+          'A power-domain intent script specifying isolation cells',
+          'A list of standard cell pin names in LEF format',
+          'A behavioral Verilog file written by the RTL designer before synthesis begins',
+          'An exact per-net resistance and capacitance file extracted AFTER physical routing for signoff STA and ECO synthesis',
         ],
-        correctIndex: 0,
-        explanation: 'Hardware is spatial, not sequential. At compile time, elaboration unrolls the generate loop and instantiates duplicate parallel hardware logic for every iteration.',
+        correctIndex: 3,
+        explanation: 'SPEF stores the real extracted R and C parasitics of every routed wire on the chip. It is produced after Place & Route and fed into Static Timing Analysis (STA).',
       },
     ],
   },
 
-  // ─── LEVEL 9: BOOLEAN LOGIC OPTIMIZATION ───────────────────────────────────
+  // ─── LEVEL 9: DESIGN CONSTRAINT FILES (.SDC) ───────────────────────────────
   {
     id: 'syn-9',
     order: 9,
-    title: 'Boolean Logic Optimization',
-    topic: 'Combinational Minimization, Multi-Level Factoring & Constant Folding',
+    title: 'Design Constraint Files (.sdc)',
+    topic: 'Synopsys Design Constraints (.sdc): Clocks, I/O Delays, Exceptions & DRCs',
     description:
-      'Explore the mathematical brain of synthesis! Apply Boolean algebra rules: constant folding, redundancy removal, dead-code elimination, and Espresso-style multi-level factoring.',
+      'Learn the industry-standard `.sdc` file format! Write and inspect `create_clock`, `set_clock_uncertainty`, `set_input_delay`, `set_output_delay`, and DRC rules.',
     xpReward: 45,
     starThresholds: [18, 32, 45],
     pointsRequired: 300,
-    duration: '~12 min',
+    duration: '~11 min',
     conceptExplanation: {
       summary:
-        'Once GTECH gates are inferred, the synthesis engine performs technology-independent combinational optimization. The goal is to minimize literal count, logic depth, and total gate count. Key algorithms include Constant Propagation (folding static expressions such as $A \\cdot 0 = 0$ or $A + 1 = 1$), Dead Logic Elimination (removing unreferenced nets and registers whose outputs go nowhere), and Multi-Level Boolean Factoring (identifying common subexpressions to share logic across multiple output cones). By simplifying Boolean equations mathematically before mapping, the synthesizer achieves substantial area and power savings.',
-    keyConcepts: [
-      'Constant Folding: Evaluating constant inputs at compile time (e.g. `wire y = a & 1\'b0;` folds immediately to `0`).',
-      'Dead Logic Elimination: Pruning logic cones whose outputs are never sampled by a register or primary output port.',
-      'Common Subexpression Extraction: Factoring identical terms out of multiple equations: $Y1 = A \\cdot B \\cdot C$ and $Y2 = A \\cdot B \\cdot D$ shares $A \\cdot B$.',
-      'Logic Depth vs. Gate Count Trade-Off: Flattening logic reduces path delay (fewer gate stages) but increases total gate count and area.',
-      'De Morgan’s Restructuring: Converting AND-OR two-level forms into NAND-NAND trees which are naturally denser and faster in CMOS technology.',
-    ],
-    whyItMatters:
-      'Good Boolean optimization can reduce circuit gate count by 30% to 50% without changing behavior, drastically cutting silicon manufacturing costs.',
+        'Without constraints, a synthesis compiler has no idea how fast your chip needs to run—it will synthesize the tiniest, slowest possible gates! **SDC (Synopsys Design Constraints, `.sdc`)** is the universal Tcl-based file format that specifies your timing and electrical environment. Every `.sdc` file contains four key sections: (1) **Clock Definitions** (`create_clock`, `set_clock_uncertainty` for jitter/skew, `set_clock_latency`); (2) **Chip I/O Boundary Timing** (`set_input_delay` and `set_output_delay` modeling external PCB/chip delays, plus `set_driving_cell` & `set_load`); (3) **Timing Exceptions** (`set_false_path` for asynchronous crossings, `set_multicycle_path`); and (4) **Electrical DRC Constraints** (`set_max_transition`, `set_max_capacitance`, `set_max_fanout`).',
+      keyConcepts: [
+        '`create_clock -period <T> [get_ports clk]`: Defines the target clock period (e.g. `2.0 ns` = 500 MHz).',
+        '`set_clock_uncertainty <margin>`: Reserves safety budget for clock jitter and anticipated post-layout skew.',
+        '`set_input_delay` & `set_output_delay`: Tell synthesis how much time external chips outside your block consume before/after the clock edge.',
+        'Timing Exceptions (`set_false_path`, `set_multicycle_path`): Prevent the tool from wasting area optimizing static or asynchronous signals.',
+        'Electrical DRC Limits (`set_max_transition`, `set_max_fanout`): Hard foundry signal-integrity limits that override area optimization.',
+      ],
+      whyItMatters:
+        'A missing or buggy `.sdc` file is the #1 cause of synthesis failures: missing `create_clock` produces a slow broken chip; missing I/O delays cause PCB interface crashes.',
       beginnerAnalogy:
-        'Think of Boolean optimization like simplifying a wordy sentence. Instead of saying \'If it is raining and hot, OR if it is raining and not hot\', you simply say \'If it is raining\'! It means the exact same thing, but saves breath, paper, and ink!',
+        'Think of `.sdc` like a strict flight schedule for an airline. `create_clock` sets the total flight time between takeoff and landing; `set_clock_uncertainty` reserves extra buffer minutes for headwinds; and `set_input_delay` accounts for how long passengers spent stuck in airport security before boarding!',
       beginnerTip:
-        'Constant folding is free speed: any logic connected to 0 or 1 gets pruned away by the synthesis compiler before physical gates are ever touched.',
+        'Always verify every clock port in your design is covered by `create_clock` (or `create_generated_clock`) and every I/O port has input/output delays in your `.sdc` file.',
     },
     explorerData: {
-      type: 'boolean_optimizer_sandbox',
-      title: 'Interactive Boolean Logic Optimization Engine',
-      examples: [
-        { raw: 'Y = (A & B) | (A & ~B)', optimized: 'Y = A', rule: 'Complementarity Elimination' },
-        { raw: 'Y = (A & 1\'b0) | (B & 1\'b1)', optimized: 'Y = B', rule: 'Constant Propagation & Identity' },
-        { raw: 'Y1 = A & B & C; Y2 = A & B & D;', optimized: 'Shared Subexpression: (A & B)', rule: 'Common Node Extraction' },
-      ],
+      type: 'sdc_live_builder',
+      title: 'Interactive `.sdc` Constraint File Builder & Timing Budget',
+      defaultPeriod: 4.0,
+      defaultUncertainty: 0.25,
+      defaultInputDelay: 1.2,
+      defaultOutputDelay: 1.0,
     },
     labData: {
-      type: 'logic_minimizer_challenge',
-      instructions: 'Given a complex 4-variable logic equation with 12 literals, apply Boolean factoring and identity reduction to simplify the logic to its minimal 3-literal form.',
-      targetGoal: 'Reduce literal count from 12 to 3 while maintaining 100% truth table equivalence.',
+      type: 'sdc_budget_solver',
+      instructions: 'Author a valid `.sdc` timing budget for a 250 MHz clock (`4.0 ns` period) with `0.25 ns` uncertainty and `1.5 ns` external input delay. Ensure the remaining internal combinational window is at least `2.00 ns`.',
+      targetGoal: 'Set Period <= 4.0 ns, Uncertainty >= 0.20 ns, Input Delay <= 1.5 ns, achieving >= 2.00 ns internal logic budget.',
     },
     quizData: [
       {
-        question: 'What optimization does a synthesis compiler perform when encountering the Verilog assignment: `assign y = a & 1\'b0;`?',
+        question: 'What happens if you run ASIC synthesis on a sequential circuit WITHOUT providing a `create_clock` command in the `.sdc` file?',
         options: [
-          'Constant folding: It ties signal y permanently to VSS (0) and deletes the AND gate entirely',
-          'It infers an inverter and connects it to signal a',
-          'It generates an AND gate with one input pulled low through a 10 kΩ resistor',
-          'It throws a fatal syntax error because 1\'b0 is illegal in assign statements',
+          'The PDK Liberty (.lib) file automatically injects clock speeds',
+          'The synthesis tool treats register paths as unconstrained and optimizes purely for minimum area, yielding a slow circuit',
+          'The tool automatically defaults all clocks to 2 GHz',
+          'All flip-flops are deleted and replaced with wires',
         ],
-        correctIndex: 0,
-        explanation: 'Since $A \\cdot 0 = 0$ for all possible values of $A$, the synthesizer folds the constant, eliminates the gate, and connects the net directly to ground (VSS).',
+        correctIndex: 1,
+        explanation: '`.lib` has no idea what frequency your design runs at—only `.sdc` supplies target timing. Without `create_clock`, paths have no timing pressure and the tool picks minimum-size slowest gates.',
       },
       {
-        question: 'In multi-level logic optimization, what is the primary benefit of Common Subexpression Elimination?',
+        question: 'Which `.sdc` command informs synthesis about external chip propagation delay before a signal arrives at your chip’s input pin?',
         options: [
-          'It shares a single logic gate output across multiple functional cones, reducing total silicon area and gate count',
-          'It increases the clock frequency by duplicating gates',
-          'It guarantees zero dynamic power dissipation',
-          'It converts combinational logic directly into static RAM',
+          '`set_clock_uncertainty`',
+          '`set_max_fanout`',
+          '`set_input_delay`',
+          '`set_false_path`',
         ],
-        correctIndex: 0,
-        explanation: 'By computing a common subexpression once (e.g. $A \\cdot B$) and fanning its output out to multiple receiving circuits, the total number of physical transistors required is minimized.',
+        correctIndex: 2,
+        explanation: '`set_input_delay` subtracts external launch-to-pin delay from the clock period so synthesis knows how much internal time remains before the first capture flip-flop.',
       },
     ],
   },
 
-  // ─── LEVEL 10: SEQUENTIAL SYNTHESIS & THE LATCH HAZARD ─────────────────────
+  // ─── LEVEL 10: POWER INTENT FILES (.UPF / .CPF) ────────────────────────────
   {
     id: 'syn-10',
     order: 10,
-    title: 'Sequential Synthesis & The Latch Hazard',
-    topic: 'Flip-Flop Inference, Sync/Async Resets & Latch Prevention',
+    title: 'Power Intent Files (.upf / .cpf)',
+    topic: 'Unified Power Format (.upf), Multi-Voltage Domains, Isolation & Level Shifters',
     description:
-      'Learn how `always` blocks infer physical flip-flops on clock edges, master synchronous versus asynchronous resets, and avoid the dangerous unintended transparent latch trap.',
+      'Modern SoCs save battery by powering off idle cores and scaling voltages. Learn how `.upf` files tell synthesis to insert Isolation cells, Level Shifters, and Retention flops.',
     xpReward: 45,
     starThresholds: [18, 32, 45],
     pointsRequired: 345,
-    duration: '~13 min',
+    duration: '~11 min',
     conceptExplanation: {
       summary:
-        'Sequential synthesis maps behavioral memory constructs into physical flip-flops and registers. A sequential block triggered by `always @(posedge clk)` tells the compiler to infer edge-triggered D flip-flops (DFF). Engineers must also specify reset schemes: Asynchronous reset (`posedge clk or posedge rst_n`) immediately clears the register regardless of the clock, whereas Synchronous reset samples the reset signal only on the active clock edge. Crucially, in combinational always blocks (`always @(*)`), if an output signal is not assigned a value in every single execution branch (e.g., missing an `else` clause or omitting a `default` case), the synthesis tool is forced to infer a transparent level-sensitive latch to hold the previous value. Unintended latches cause severe timing closure failures, race conditions, and testability hazards in ASIC designs.',
+        'Verilog RTL only describes `0` and `1` logic—it has NO syntax for power supplies (`0.8V` vs `1.2V`) or turning a processor core off during sleep mode! To capture low-power architecture, synthesis reads a **Unified Power Format (`.upf`, IEEE 1801)** or **Common Power Format (`.cpf`)** file alongside RTL. The `.upf` file defines Power Domains, supply nets, and power-state tables. Guided by `.upf`, synthesis automatically pulls special low-power cells from the PDK Standard-Cell Library (`ISO` Isolation cells to clamp floating outputs of sleeping blocks, `LS` Level Shifters to convert `0.8V` signals cleanly to `1.2V`, and Retention Flip-Flops to save state during power-off).',
       keyConcepts: [
-        'Edge-Triggered DFF Inference: Triggered by `always @(posedge clk)`, capturing input D precisely on the low-to-high clock transition.',
-        'Asynchronous vs Synchronous Reset: Async resets clear state instantly; sync resets wait for the next active clock edge.',
-        'The Transparent Latch Hazard: Occurs in combinational `always @(*)` blocks when an output is not assigned in all branches of `if-else` or `case` statements.',
-        'Why Latches are Hazardous in ASICs: Level-sensitive latches allow data to race through while enable is high, making Static Timing Analysis (STA) and DFT testing extremely complex.',
-        'Latch Prevention Rule: In combinational blocks, assign a default value to every output at the very beginning of the block, or cover all branches explicitly.',
+        'UPF (`.upf`) / CPF (`.cpf`): Sideband constraint scripts defining Power Domains, supply voltages, and shutdown rules without cluttering RTL code.',
+        'Isolation Cell (`ISO`): Placed at the boundary of a switchable domain; clamps its output to a safe `0` or `1` when that block powers down (preventing floating `X` states!).',
+        'Level Shifter (`LS`): Placed between two domains running at different voltages (e.g., `0.8V` core talking to `1.2V` always-on I/O) to prevent short-circuit currents.',
+        'Retention Flip-Flop (`RDFF`): Saves critical register state onto an always-on shadow latch while main logic shuts off.',
+        'Special Low-Power `.lib` / `.lef` Cells: The foundry library must contain characterized `ISO`, `LS`, `AON` (Always-On), and Power Switch cells.',
       ],
       whyItMatters:
-        'Unintended latches are one of the most common design defects flagged in synthesis audit reports. Eliminating them is mandatory for tapeout approval.',
+        'Every modern smartphone, laptop, and AI accelerator uses `.upf` power domains. Omitting an isolation cell or level shifter in synthesis causes lethal floating-gate short circuits on real silicon!',
       beginnerAnalogy:
-        'Think of a transparent latch like an automatic sliding door that stays open whenever the sensor detects you. If you don\'t step out of the way, people can push through in a chaotic stampede. A flip-flop, on the other hand, is a revolving turnstile that moves exactly ONE notch only when the clock bell rings!',
+        'Think of `.upf` like your home’s electrical breaker & voltage transformer plan. An **Isolation Cell** is a safety shutoff valve that prevents leaks when one bathroom’s water is shut off for repairs; a **Level Shifter** is a voltage adapter converting 110V appliances safely to a 220V outlet!',
       beginnerTip:
-        'To banish latches forever: assign a default value (out = 0;) at the very top of every combinational always @(*) block before any if statements!',
+        'Remember the rule of thumb for power crossings: Sleeping Block → Always-On Block needs an **Isolation Cell**; Low-Voltage Block ↔ High-Voltage Block needs a **Level Shifter**!',
     },
     explorerData: {
-      type: 'latch_detective_sandbox',
-      title: 'Verilog Always Block Latch Detective',
-      examples: [
-        {
-          code: 'always @(*) begin\n  if (en) out = data;\nend',
-          hasLatch: true,
-          explanation: 'HAZARD: Missing else clause! When en is 0, out must hold its previous value, inferring an unintended transparent latch.',
-        },
-        {
-          code: 'always @(*) begin\n  out = 1\'b0; // Default assignment\n  if (en) out = data;\nend',
-          hasLatch: false,
-          explanation: 'CLEAN: Default assignment covers all branches. Pure combinational multiplexer synthesized without latches.',
-        },
-      ],
+      type: 'upf_power_explorer',
+      title: 'Unified Power Format (.upf) Domain Crossing Inspector',
+      upfSnippet: `create_power_domain PD_TOP -include_scope\ncreate_power_domain PD_CORE -elements {u_dsp_core}\ncreate_supply_net VDD_AON -domain PD_TOP\ncreate_supply_net VDD_0P8 -domain PD_CORE\n\nset_isolation iso_core -domain PD_CORE -clamp_value 0\nset_level_shifter ls_core -domain PD_CORE -rule low_to_high`,
     },
     labData: {
-      type: 'latch_removal_lab',
-      instructions: 'Inspect a Verilog priority encoder containing an incomplete case statement that generates 3 unwanted latches during synthesis. Refactor the code with a default assignment to eliminate all latches.',
-      targetGoal: 'Eliminate 100% of inferred latches and synthesize clean combinational gates.',
+      type: 'upf_crossing_fix',
+      instructions: 'Your switchable 0.8V DSP Core (`PD_CORE`) sends signals to an Always-On 1.2V Controller (`PD_TOP`). Enable BOTH the Isolation Cell and Level Shifter in `.upf` to prevent floating X propagation and voltage mismatch.',
+      targetGoal: 'Activate both Isolation (`set_isolation`) and Level Shifter (`set_level_shifter`) protections.',
     },
     quizData: [
       {
-        question: 'What causes a synthesis tool to infer an unintended transparent latch in a combinational Verilog `always @(*)` block?',
+        question: 'Why does an ASIC synthesis flow need a `.upf` (Unified Power Format) file in addition to Verilog RTL?',
         options: [
-          'An output variable is not assigned a value in every possible branch of an if-else or case statement',
-          'Using non-blocking assignments (<=) instead of blocking assignments (=)',
-          'Connecting a clock signal to a combinational multiplexer',
-          'Declaring too many input wires in the module header',
+          'UPF converts RTL code directly into binary GDSII polygons',
+          'UPF specifies clock period and setup uncertainty constraints',
+          'UPF replaces the Liberty (.lib) delay lookup tables',
+          'Verilog RTL does not describe power domains, supply voltages, or shutdown behavior; `.upf` instructs synthesis where to insert Isolation, Level Shifter, and Retention cells',
         ],
-        correctIndex: 0,
-        explanation: 'If an output is left unassigned in any conditional branch, hardware semantics dictate that the signal must retain its previous value. The synthesizer must infer a level-sensitive latch to store that state.',
+        correctIndex: 3,
+        explanation: 'IEEE 1801 UPF separates logical behavior (RTL) from power architecture (domains, voltage rails, isolation, level shifting), enabling low-power synthesis automation.',
       },
       {
-        question: 'Why are transparent latches generally avoided in modern synchronous digital ASIC design flows?',
+        question: 'What happens if a powered-off block (`0V`) drives an un-isolated input of an Always-On block (`1.2V`)?',
         options: [
-          'They are level-sensitive, making Static Timing Analysis (STA) timing closure and automated DFT scan testing much more difficult and error-prone',
-          'Foundries do not possess standard-cell layouts for latches',
-          'Latches consume 100x more silicon area than edge-triggered flip-flops',
-          'Latches cannot store binary 0 or 1 states',
+          'The synthesis tool replaces the wire with a clock buffer',
+          'The floating signal causes undefined `X` states and massive short-circuit crowbar current in the receiving Always-On gates',
+          'The powered-off block automatically turns back on',
+          'The chip runs twice as fast with zero leakage power',
         ],
-        correctIndex: 0,
-        explanation: 'Transparent latches allow data to flow continuously while the enable signal is high. This creates complex timing borrowing, race conditions, and severe testing hurdles for ATPG scan chains.',
+        correctIndex: 1,
+        explanation: 'A floating/0V wire feeding a 1.2V CMOS gate can leave both PMOS and NMOS partially conducting, burning huge short-circuit current and corrupting downstream logic. An Isolation Cell clamps it safely!',
       },
     ],
   },
 
-  // ─── LEVEL 11: TECHNOLOGY MAPPING & AOI/OAI CELLS ──────────────────────────
+  // ─── LEVEL 11: BACKEND PDK & PHYSICAL SIGNOFF FILES ────────────────────────
   {
     id: 'syn-11',
     order: 11,
-    title: 'Technology Mapping & AOI/OAI Cells',
-    topic: 'Pattern Matching, Tree Covering & Complex AND-OR-Invert Gates',
+    title: 'Backend PDK & Signoff Files',
+    topic: 'GDSII (.gds), OASIS (.oas), CDL (.cdl), DRC/LVS Ruledecks & Layer Maps',
     description:
-      'Map abstract Boolean equations onto real silicon gates! Discover how tree covering algorithms bind logic into complex AOI (AND-OR-Invert) and OAI cells for superior area, delay, and power efficiency.',
-    xpReward: 50,
-    starThresholds: [20, 38, 50],
+      'Complete your mastery of every file inside a PDK! Learn what `.gds`, `.oas`, `.cdl`, DRC/LVS ruledecks, and `.map` files do—and why synthesis leaves them to Backend Signoff.',
+    xpReward: 45,
+    starThresholds: [18, 32, 45],
     pointsRequired: 390,
-    duration: '~13 min',
+    duration: '~11 min',
     conceptExplanation: {
       summary:
-        'Technology mapping is the crucial synthesis phase that transforms generic GTECH logic trees into physical standard cells available in the target library. The compiler utilizes graph algorithms such as Directed Acyclic Graph (DAG) covering and tree matching using dynamic programming. Instead of simply translating every Boolean AND and OR into separate discrete gates, the synthesizer recognizes complex logic patterns and maps them into composite standard cells such as AOI21 (AND-OR-Invert: $Y = \\overline{(A \\cdot B) + C}$) and OAI22 (OR-AND-Invert: $Y = \\overline{(A + B) \\cdot (C + D)}$). Because CMOS inverting gates can be built with a single shared pull-up and pull-down transistor network, complex AOI/OAI cells dramatically reduce transistor count, silicon area, and stage delay compared to cascading discrete gates.',
+        'When you open a foundry PDK directory, you will see several big physical files that **Synthesis never reads directly**, yet every ASIC engineer must recognize them! These are the **Backend & Signoff PDK files**: (1) **GDSII (`.gds`)** and **OASIS (`.oas`)** store complete binary polygon shapes (diffusion, poly, contacts, metals) used to print silicon wafers; (2) **CDL (`.cdl`) / LVS SPICE Netlists** list the transistor-level schematic of every standard cell; (3) **DRC Ruledecks (`.drc` / SVRF)** verify minimum spacing, width, metal density, and antenna rules; (4) **LVS Ruledecks (`.lvs`)** prove the final `.gds` layout matches the synthesized netlist + `.cdl` schematics; and (5) **Layer Map (`.map` / `.layermap`)** translates EDA layer names (`metal1`) into numeric GDSII layer/datatype pairs (`68/20`).',
       keyConcepts: [
-        'Pattern Matching & Tree Covering: Decomposing logic equations into base trees and finding optimal sub-tree matches from the library.',
-        'Why CMOS Inverting Logic is Superior: CMOS naturally builds inverting gates (NAND, NOR, AOI, OAI) with fewer transistors than non-inverting gates (AND, OR).',
-        'AOI21 Architecture: Implements $Y = \\overline{(A \\cdot B) + C}$ in a single stage with only 6 transistors, whereas discrete AND + OR + NOT requires 10 transistors.',
-        'Stage Delay Reduction: Eliminating intermediate nets eliminates capacitive interconnect parasitics between cascaded gates.',
-        'Area-Delay Trade-off: Mapping engines choose complex cells along timing-critical paths to shave picoseconds off propagation delays.',
+        'GDSII (`.gds`) & OASIS (`.oas`): Binary polygon layout streams sent to the semiconductor foundry for photomask fabrication (`OASIS` is newer and ~10x more compact).',
+        'CDL (`.cdl`) Schematic Netlist: Transistor-level connectivity of standard cells & macros, used during LVS (Layout vs. Schematic) comparison.',
+        'DRC Ruledeck (`.drc` / SVRF): Checks physical manufacturing limits (min width, spacing, via enclosure, density) after routing.',
+        'LVS Ruledeck (`.lvs`): Extracts transistors from the final `.gds` layout and compares them 1-to-1 against the gate netlist + `.cdl` schematics.',
+        'Layer Map (`.map` / `.layermap`): Dictionary mapping human-readable LEF layer names (`M1`, `VIA1`) to foundry GDSII stream numbers (`68:20`).',
       ],
       whyItMatters:
-        'Using AOI and OAI cells reduces total transistor count by 20% to 35% compared to discrete gates, directly shrinking the chip die size and manufacturing cost.',
+        'Understanding the complete PDK file map ensures you never feed a `.gds` or DRC ruledeck into Synthesis, while knowing exactly which files Floorplanning and Tapeout teams need downstream.',
       beginnerAnalogy:
-        'Think of an AOI cell like buying a value meal at a fast-food restaurant. Instead of buying a burger, fries, and drink separately (cascading AND, OR, and NOT gates), the value meal packs everything into one single box with less packaging and lower cost!',
+        'Think of Synthesis as creating the architectural wiring blueprint. Once builders finish constructing the actual chip (Placement & Routing), **DRC** is the building inspector checking wire spacing codes, **LVS** compares the finished building against the `.cdl` electrical schematic, and **GDSII/OASIS** is the final 3D blueprint sent to the printing factory!',
       beginnerTip:
-        'In CMOS technology, inverting gates (NAND, NOR, AOI, OAI) are naturally faster and smaller than non-inverting gates (AND, OR) because they don\'t need an extra inverter stage.',
+        'Rule of thumb: Synthesis consumes `.lib`/`.db` (and optionally `.lef`/`.tlup` in physical synthesis). Synthesis NEVER consumes `.gds`, `.oas`, `.cdl`, or `.drc` ruledecks!',
     },
     explorerData: {
-      type: 'aoi_cell_comparator',
-      title: 'Discrete Gate Cascade vs Integrated AOI21 Standard Cell',
-      comparisons: [
+      type: 'backend_pdk_matrix',
+      title: 'Backend PDK & Signoff File Inspector (.gds, .oas, .cdl, .drc, .map)',
+      files: [
         {
-          approach: 'Discrete Cascade (AND + OR + NOT)',
-          gatesCount: 3,
-          transistors: 10,
-          internalNets: 2,
-          delay: '95 ps',
-          area: '4.8 µm²',
+          id: 'gds',
+          ext: '.gds / .oas',
+          format: 'Binary Polygon Stream',
+          consumer: 'P&R Export & Foundry Photomasks',
+          snippet: 'HEADER 600 | BGNLIB | STRNAME "NAND2_X1"\nBOUNDARY LAYER 68 DATATYPE 20 XY (0,0)...\n/* OASIS (.oas) = 10x smaller modern replacement */',
+          synthesisUses: 'NO — Too detailed; LEF is used instead.',
         },
         {
-          approach: 'Integrated AOI21 Standard Cell',
-          gatesCount: 1,
-          transistors: 6,
-          internalNets: 0,
-          delay: '42 ps',
-          area: '2.4 µm²',
+          id: 'cdl',
+          ext: '.cdl (Circuit Description)',
+          format: 'ASCII Transistor Netlist',
+          consumer: 'LVS Signoff (Calibre/Netgen)',
+          snippet: '.SUBCKT INV_X1 A Y VDD VSS\nMP0 Y A VDD VDD pfet W=0.8u L=0.13u\nMN0 Y A VSS VSS nfet W=0.4u L=0.13u\n.ENDS',
+          synthesisUses: 'NO — Synthesis uses gate-level .lib/.v.',
+        },
+        {
+          id: 'drc_lvs',
+          ext: '.drc / .lvs (SVRF Ruledecks)',
+          format: 'Foundry Verification Rules',
+          consumer: 'Physical Verification Signoff',
+          snippet: 'RULE M1_MIN_WIDTH {\n  @ "Metal 1 width must be >= 0.14 um"\n  INT metal1 < 0.14 ABUT < 90\n}',
+          synthesisUses: 'NO — Checked after Place & Route.',
+        },
+        {
+          id: 'map',
+          ext: '.map / .layermap',
+          format: 'ASCII Translation Table',
+          consumer: 'GDSII Stream-Out / Stream-In',
+          snippet: '# EDA_Layer   Purpose    GDS_Layer  Datatype\nmet1          drawing    68         20\nmet1          pin        68         16\nvia1          drawing    68         44',
+          synthesisUses: 'NO — Used when exporting P&R DB to GDSII.',
         },
       ],
     },
     labData: {
-      type: 'tech_mapping_challenge',
-      instructions: 'Given a Boolean expression $Y = \\overline{(A \\cdot B) + (C \\cdot D)}$, replace the discrete two AND gates and one NOR gate with a single OAI22 or AOI22 library cell.',
-      targetGoal: 'Achieve 50% area reduction and 40 ps delay reduction using the optimal complex cell.',
+      type: 'file_stage_audit',
+      instructions: 'Audit this mixed folder of 6 foundry & design files: check ONLY the files belonging to Backend Physical Signoff (`.gds`, `.cdl`, `.drc`, `.map`) and keep Synthesis files unchecked.',
+      targetGoal: 'Separate the 4 Backend/Signoff-only files from `.lib` and `.sdc` with 100% accuracy.',
     },
     quizData: [
       {
-        question: 'Why does an integrated AOI21 standard cell ($Y = \\overline{(A \\cdot B) + C}$) provide better timing and area than cascading a separate AND2 gate into a NOR2 gate?',
+        question: 'Which two PDK files are paired together during LVS (Layout vs. Schematic) signoff to verify the fabricated mask matches the circuit?',
         options: [
-          'It implements the logic function in a single transistor stage, using fewer transistors and eliminating the high-capacitance intermediate interconnect wire',
-          'It operates at twice the supply voltage of discrete gates',
-          'It uses bipolar junction transistors instead of CMOS transistors',
-          'It replaces combinational logic with an internal flip-flop',
+          'The `.sdc` timing constraints compared against the `.upf` power intent file',
+          'The `.lib` timing tables compared against `filelist.f`',
+          'The chip’s routed GDSII/OASIS layout (`.gds`) compared against the synthesized netlist + standard-cell `.cdl` schematics',
+          'The `.tlup` parasitic file compared against the RTL testbench',
         ],
-        correctIndex: 0,
-        explanation: 'In CMOS, an AOI21 cell is built as a single unified pull-up/pull-down transistor stage with only 6 transistors. It eliminates the internal intermediate net and its associated capacitance, slashing delay and area.',
+        correctIndex: 2,
+        explanation: 'LVS extracts transistors and wires from the final `.gds`/`.oas` layout and checks 1-to-1 connectivity against the synthesized gate netlist expanded with standard-cell `.cdl` transistor schematics.',
       },
       {
-        question: 'What fundamental algorithm do modern logic synthesis engines use to perform technology mapping from generic logic trees to library gates?',
+        question: 'Why does the foundry supply a Layer Map (`.map` / `.layermap`) file inside the PDK?',
         options: [
-          'Tree covering using dynamic programming (DAGON algorithm)',
-          'Bubble sort',
-          'Dijkstra shortest path on PCB copper traces',
-          'Monte Carlo random coin flipping',
+          'To translate named EDA layers like `met1 drawing` into numerical GDSII stream layer/datatype IDs (like `68/20`)',
+          'To map Verilog variable names into binary truth tables',
+          'To calculate setup timing slack across clock domains',
+          'To convert SPICE models into UPF power switches',
         ],
         correctIndex: 0,
-        explanation: 'Technology mapping represents the logic as a subject graph and matches library pattern trees using dynamic programming tree-covering algorithms to find the minimum-cost (delay or area) implementation.',
+        explanation: 'GDSII files store shapes strictly by integer layer and datatype numbers (e.g., `68/20`), not string names. The `.layermap` tells P&R tools how to map `M1`/`VIA1` to GDS numbers.',
       },
     ],
   },
 
-  // ─── LEVEL 12: THE PPA TRADE-OFF BENCH & MULTI-VT ──────────────────────────
+  // ─── LEVEL 12: SYNTHESIS EXECUTION (.TCL SCRIPTS, GTECH & MAPPING) ──────────
   {
     id: 'syn-12',
     order: 12,
-    title: 'The PPA Balancing Act',
-    topic: 'Power, Performance & Area (PPA) Optimization and Multi-Vt Strategies',
+    title: 'Synthesis Scripts (.tcl) & Flow',
+    topic: 'Tcl Control Scripts (run_synth.tcl), target_library, GTECH & Tech Mapping',
     description:
-      'Master the golden triangle of ASIC engineering: Power, Performance, and Area. Optimize gate drive sizing, dynamic vs. leakage power, and deploy Multi-Vt (HVT/SVT/LVT) cell swapping.',
+      'See how engineers tie every file together in a real `run_synth.tcl` script! Step through library linking, GTECH elaboration, Boolean optimization, and standard-cell mapping.',
     xpReward: 50,
     starThresholds: [20, 38, 50],
     pointsRequired: 440,
-    duration: '~14 min',
+    duration: '~12 min',
     conceptExplanation: {
       summary:
-        'Every chip design is governed by the three conflicting vectors of PPA: Power, Performance (clock frequency), and Area. During synthesis, the tool constantly balances these trade-offs. To speed up a critical path, the optimizer can upsize gates (e.g. from X1 to X4), but this increases silicon area and dynamic switching power ($P_{\\text{dyn}} = \\alpha \\cdot C \\cdot V^2 \\cdot f$). Modern sub-micron libraries provide Multi-Threshold Voltage (Multi-Vt) cell variants with identical physical footprints: Low-Vt (LVT) cells switch extremely fast but suffer from high sub-threshold leakage current; High-Vt (HVT) cells switch slower but have near-zero leakage; and Standard-Vt (SVT) cells provide a balanced middle ground. An expert synthesis strategy utilizes LVT cells strictly on timing-critical paths and swaps non-critical paths to HVT cells to minimize battery drain.',
+        'A synthesis tool (Synopsys Design Compiler, Cadence Genus, or Yosys) is controlled by an automated **Tcl Run Script (`run_synth.tcl` or `synth.ys`)**. Understanding the exact Tcl file variables and command order is essential: First, set `search_path`, `target_library` (the `.db`/`.lib` gates synthesis is allowed to choose), and `link_library` (all `.db`/`.lib` macros needed to resolve references). Next, run `analyze`/`read_verilog` and `elaborate` to turn RTL into a generic **GTECH** netlist. Then load constraints (`read_sdc`, `load_upf`) and physical files (`tech.lef`, `cells.lef`, `.tlup` if topographical). Finally, execute `compile_ultra` (or `syn_generic` + `syn_map` + `syn_opt`) to minimize Boolean logic and map gates onto compact CMOS cells like `NAND2_X1` and `AOI21_X1`!',
       keyConcepts: [
-        'The PPA Triangle: Increasing Performance (speed) almost always increases Area and Power consumption.',
-        'Dynamic Power ($P_{\\text{dyn}} = \\alpha \\cdot C_{\\text{load}} \\cdot V_{\\text{DD}}^2 \\cdot f_{\\text{clk}}$): Dissipated when transistors charge and discharge capacitive nodes.',
-        'Static Leakage Power ($P_{\\text{leak}} = I_{\\text{leak}} \\cdot V_{\\text{DD}}$): Power consumed continuously even when the chip is idle due to sub-threshold transistor leakage.',
-        'Multi-Vt Strategy: Using fast, leaky Low-Vt (LVT) cells only where needed for timing closure, and swapping 80%+ of non-critical paths to low-leakage High-Vt (HVT) cells.',
-        'Footprint Compatibility: LVT, SVT, and HVT variants of the same cell share the exact same physical LEF boundary, allowing post-layout zero-cost swapping.',
+        '`target_library` vs. `link_library`: `target_library` contains standard cells synthesis can map new logic onto; `link_library` adds pre-built black-box macros (SRAMs, I/O pads) so references resolve.',
+        '`read_verilog` + `elaborate`: Parses `.v` RTL, evaluates `parameter` widths, and creates unmapped generic **GTECH** gates.',
+        '`read_sdc` & `read_upf`: Applies clock targets, I/O budgets, and power domain rules BEFORE optimization starts.',
+        'Optimization & Mapping (`compile_ultra`): Minimizes Boolean expressions and covers logic trees with real `.lib` cells (including fast single-stage `AOI21`/`OAI22` cells).',
+        'Why Complex Cells (`AOI21`) Matter: Mapping `Y = ~((A & B) | C)` to one `AOI21` cell uses 6 transistors instead of 10 discrete transistors.',
       ],
       whyItMatters:
-        'In battery-powered smartphones and IoT devices, an uncontrolled synthesis run using all-LVT gates can drain the battery in hours even in standby mode.',
+        'A single wrong variable in `run_synth.tcl`—like forgetting `target_library` or reading `.sdc` after `compile`—leaves you with unmapped GTECH gates or severe timing failures.',
       beginnerAnalogy:
-        'Think of Multi-Vt like sports cars versus electric commuter cars. Low-Vt (LVT) is a Formula 1 supercar: it accelerates blisteringly fast, but guzzles fuel (high leakage current). High-Vt (HVT) is a hybrid commuter car: it cruises at normal speed while using almost zero fuel. You only put the race car on the critical path!',
+        'Think of `run_synth.tcl` as the factory foreman’s checklist script. First it unlocks the warehouse (`target_library`), reads the blueprint (`read_verilog`), sketches rough generic parts (`elaborate` GTECH), sets the delivery deadline (`read_sdc`), and then runs the assembly machines (`compile_ultra`) to build real parts!',
       beginnerTip:
-        'Aim to keep 80% or more of your chip using HVT cells. Only use power-hungry LVT cells on the small percentage of paths that are failing timing.',
+        'Always verify `target_library` points to your standard cells (`.db`/`.lib`), and remember: load `.sdc` BEFORE `compile`, never after!',
     },
     explorerData: {
-      type: 'multi_vt_explorer',
-      title: 'Multi-Vt Threshold Voltage Flavor Comparison (NAND2_X1)',
-      flavors: [
-        { flavor: 'LVT (Low-Vt)', delay: '32 ps', leakage: '120 nW', usage: 'Timing-critical paths only (10–15% of chip)' },
-        { flavor: 'SVT (Standard-Vt)', delay: '48 ps', leakage: '18 nW', usage: 'Balanced paths with moderate slack' },
-        { flavor: 'HVT (High-Vt)', delay: '72 ps', leakage: '2.1 nW', usage: 'Non-critical paths with ample slack (70–80% of chip)' },
+      type: 'tcl_pipeline_stepper',
+      title: 'Interactive `run_synth.tcl` Command & Compilation Stepper',
+      steps: [
+        {
+          cmd: 'set target_library "sc_hd_ss.db"\nset link_library "* $target_library sram_macro.db"',
+          phase: '1. Library Setup',
+          filesLoaded: 'Liberty .db/.lib + Macro .db',
+          effect: 'Tells synthesis which standard cells it can pick (`target`) and resolves memory/IO macros (`link`).',
+        },
+        {
+          cmd: 'read_verilog -f filelist.f\nelaborate chip_top\ncurrent_design chip_top',
+          phase: '2. RTL Elaboration',
+          filesLoaded: 'RTL (.v / .sv)',
+          effect: 'Parses RTL AST, unrolls generate loops, checks bit-widths, and produces generic GTECH gates.',
+        },
+        {
+          cmd: 'read_sdc ./constraints/chip_top.sdc\nload_upf ./power/chip_top.upf',
+          phase: '3. Load Constraints',
+          filesLoaded: 'Constraints (.sdc) & Power (.upf)',
+          effect: 'Applies clock frequency targets, I/O budgets, DRC max transition/fanout, and power domains.',
+        },
+        {
+          cmd: 'compile_ultra -gate_clock -scan',
+          phase: '4. Opt & Tech Mapping',
+          filesLoaded: 'Internal Optimization + Mapping',
+          effect: 'Folds constants, balances Multi-Vt/drive strengths, maps trees into AOI/NAND/SDFF cells.',
+        },
       ],
     },
     labData: {
-      type: 'ppa_optimization_bench',
-      instructions: 'A 5-stage datapath has +350 ps of positive timing slack but exceeds the total leakage power budget by 45%. Swap non-critical path cells from LVT to HVT to meet the leakage budget without inducing negative setup slack.',
-      targetGoal: 'Reduce leakage power by > 50% while maintaining setup slack >= 0 ps.',
+      type: 'tcl_and_mapping_lab',
+      instructions: 'Complete the synthesis script configuration (`target_library` + `read_sdc` before `compile_ultra`) and trigger Technology Mapping to pack discrete `AND2+NOR2` gates into an integrated `AOI21` cell.',
+      targetGoal: 'Configure valid Tcl sequence and map logic to `AOI21_X1` (50% area reduction).',
     },
     quizData: [
       {
-        question: 'Why do synthesis engineers prefer to use High-Vt (HVT) standard cells on paths that have plenty of positive timing slack?',
+        question: 'In a synthesis Tcl script, what is the difference between `target_library` and `link_library`?',
         options: [
-          'HVT cells have significantly lower static sub-threshold leakage power without jeopardizing overall chip clock frequency',
-          'HVT cells operate without any supply voltage',
-          'HVT cells run 10x faster than Low-Vt cells',
-          'HVT cells do not require metal interconnect wires',
+          '`link_library` deletes unused gates during elaboration',
+          '`target_library` holds `.sdc` clocks while `link_library` holds `.gds` polygons',
+          '`target_library` is only for Verilog testbenches',
+          '`target_library` lists the standard cells synthesis can map RTL logic onto; `link_library` includes `target_library` plus pre-built macros (SRAMs, I/O pads) already instantiated in RTL',
         ],
-        correctIndex: 0,
-        explanation: 'Because non-critical paths have surplus timing slack, the slower switching speed of HVT cells does not cause timing violations, while their higher threshold voltage slashes leakage current by up to 50x.',
+        correctIndex: 3,
+        explanation: 'Synthesis chooses new gates (NAND, NOR, DFF) strictly from `target_library`, while `link_library` resolves every cell or hard IP macro (like SRAM) referenced in the design.',
       },
       {
-        question: 'If a designer doubles the clock frequency (f) and doubles the load capacitance (C) of a digital block, what happens to its dynamic power consumption (Pdyn)?',
+        question: 'Why does technology mapping prefer complex standard cells like `AOI21` (`Y = ~((A · B) + C)`) over cascading discrete `AND2` + `NOR2` gates?',
         options: [
-          'Dynamic power quadruples (increases by 4x), because Pdyn is directly proportional to C · f',
-          'Dynamic power remains completely unchanged',
-          'Dynamic power is cut in half',
-          'Dynamic power decreases exponentially',
+          'AOI21 cells skip DRC and LVS signoff checks',
+          'An integrated `AOI21` cell executes the function in one transistor stage with fewer transistors and zero intermediate wire capacitance',
+          'AOI21 cells automatically add DFT scan chains',
+          'Discrete AND2 gates cannot drive flip-flops',
         ],
-        correctIndex: 0,
-        explanation: 'Dynamic power formula is $P_{\\text{dyn}} = \\alpha \\cdot C \\cdot V^2 \\cdot f$. Doubling both $C$ and $f$ scales power by $2 \\times 2 = 4\\times$.',
+        correctIndex: 1,
+        explanation: 'CMOS naturally builds inverting complex structures (`AOI`/`OAI`) in a single pull-up/pull-down stage (6 transistors for AOI21 vs 10 for AND+NOR), saving both silicon area and propagation delay.',
       },
     ],
   },
 
-  // ─── LEVEL 13: STATIC TIMING ANALYSIS (STA) IN SYNTHESIS ───────────────────
+  // ─── LEVEL 13: SYNTHESIS OUTPUT FILES & SIGNOFF REPORTS ────────────────────
   {
     id: 'syn-13',
     order: 13,
-    title: 'Static Timing Analysis (STA)',
-    topic: 'Setup Slack, Arrival Time, Required Time & Critical Timing Paths',
+    title: 'Synthesis Output Files & Reports',
+    topic: 'Gate Netlist (_synth.v), SDF (.sdf), Mapped SDC, DDC & QoR Reports (.rpt)',
     description:
-      'Learn the mathematical engine that certifies chip speed! Trace register-to-register paths, calculate Data Arrival Time vs. Data Required Time, and evaluate Setup Slack ($WNS \\ge 0$).',
+      'Inspect every single file produced BY synthesis! Read real gate-level netlists, `.sdf` delay files, `.ddc` checkpoints, and `timing.rpt` / `check_design.rpt` signoff reports.',
     xpReward: 50,
     starThresholds: [20, 38, 50],
     pointsRequired: 490,
-    duration: '~14 min',
+    duration: '~13 min',
     conceptExplanation: {
       summary:
-        'Static Timing Analysis (STA) is the exhaustive verification method used by synthesis and physical design tools to prove that a circuit meets its target clock frequency under all operational conditions without needing simulation testbenches. STA decomposes the design into timing paths, the most common being Register-to-Register paths (launch flip-flop to capture flip-flop). For setup time compliance, data launched at clock edge $T_0$ must propagate through clock-to-Q ($T_{\\text{clk}\\rightarrow\\text{Q}}$) and combinational logic ($T_{\\text{comb}}$) to arrive at the capture flip-flop before the next clock edge ($T_{\\text{period}}$) minus setup time ($T_{\\text{setup}}$) and uncertainty ($T_{\\text{unc}}$). The difference between Required Time and Arrival Time is Slack ($\\text{Slack} = \\text{Required Time} - \\text{Arrival Time}$). A positive slack indicates timing is satisfied; negative slack represents a timing violation (Worst Negative Slack, WNS < 0).',
+        'When `compile_ultra` finishes, your synthesis script writes out a formal **Deliverables Bundle** used by multiple engineering teams: (1) **Gate-Level Netlist (`design_synth.v`)**: Structural Verilog containing *only* instantiated library cells (`NAND2_X1 U1 (...)`), with zero behavioral `always` blocks—handed to Floorplanning & GLS Verification; (2) **Mapped Constraints (`design_mapped.sdc`)**: Clean SDC constraints propagated for downstream P&R; (3) **Standard Delay Format (`design.sdf`)**: Estimated cell & wire timing delays exported for **Gate-Level Simulation (GLS)**; (4) **Binary Design Database (`design.ddc` / `.db`)**: Tool checkpoint saving the full synthesized netlist + constraints in memory; and (5) **Quality of Results Reports (`timing.rpt`, `area.rpt`, `power.rpt`, `check_design.rpt`)**: Proving **WNS >= 0** (positive setup slack), zero unintended latches, and zero unmapped GTECH gates.',
       keyConcepts: [
-        'Register-to-Register Path: From launch flip-flop clock pin, through launch DFF, through combinational gates, to capture DFF data pin.',
-        'Data Arrival Time (AT): $\\text{AT} = T_{\\text{launch\\_clk}} + T_{\\text{clk}\\rightarrow\\text{Q}} + T_{\\text{comb\\_delay}}$.',
-        'Data Required Time (RT): $\\text{RT} = T_{\\text{period}} + T_{\\text{capture\\_clk}} - T_{\\text{setup}} - T_{\\text{uncertainty}}$.',
-        'Setup Timing Slack: $\\text{Slack} = \\text{RT} - \\text{AT}$. Must be $\\ge 0$ for error-free synchronous operation.',
-        'WNS & TNS: Worst Negative Slack (the single worst path slack) and Total Negative Slack (the sum of all negative slacks in the design).',
+        'Gate-Level Netlist (`_synth.v`): Pure structural Verilog instantiating physical PDK library gates (`DFF_X1`, `INV_X2`, `AOI21_X1`).',
+        'SDF (`design.sdf`): Standard Delay Format—ASCII file containing min/typ/max cell propagation & interconnect delays for Gate-Level Simulation.',
+        'Mapped SDC (`_mapped.sdc`): Updated timing constraints passed together with `_synth.v` into Floorplanning.',
+        'Design Database (`.ddc` / `.db`): Saved internal synthesis session database allowing instant reload without re-synthesizing.',
+        'QoR & Sanity Reports (`.rpt`): `report_timing` (WNS/TNS), `report_area`, `report_power`, and `check_design` (catches floating pins, latches, unmapped GTECH).',
       ],
       whyItMatters:
-        'A single timing violation on a critical path means the chip cannot run at its target frequency. Synthesis uses STA continuously to guide gate sizing and logic restructuring.',
+        'Handing off a netlist with `WNS < 0` (setup violation) or missing `.sdf`/`.sdc` files causes downstream Place & Route teams to waste weeks chasing impossible timing closure.',
       beginnerAnalogy:
-        'Think of STA like calculating whether an airplane flight will land on time before the connecting flight gates close. If your flight arrives at 3:15 PM (Arrival Time) and your connecting flight gate closes at 3:30 PM (Required Time), you have +15 minutes of positive slack! If you arrive at 3:35 PM, your slack is -5 minutes and you miss your connection!',
+        'Think of Synthesis Outputs like graduating from a construction architect to the site builders: `_synth.v` is the final brick-by-brick assembly manual, `.sdf` is the timing stop-watch sheet for quality testers, `_mapped.sdc` is the speed contract, and `.rpt` reports are the signed safety inspection certificates!',
       beginnerTip:
-        'Slack >= 0 is the magic number of digital design. If Worst Negative Slack (WNS) is negative, your chip will experience bit errors at that clock frequency.',
+        'Before signing off synthesis, ALWAYS check three numbers in your `.rpt` files: `WNS >= 0.00 ns`, `Unmapped Cells = 0`, and `Inferred Latches = 0`!',
     },
     explorerData: {
-      type: 'sta_path_analyzer',
-      title: 'Register-to-Register Timing Path Slack Calculator',
-      defaultValues: {
-        clockPeriod: 2.0,      // ns (500 MHz)
-        clkToQ: 0.25,          // ns
-        combDelay: 1.20,       // ns
-        setupTime: 0.15,       // ns
-        uncertainty: 0.10,     // ns
-      },
-      formulas: {
-        arrivalTime: 'Tclk_q + Tcomb = 0.25 + 1.20 = 1.45 ns',
-        requiredTime: 'Tperiod - Tsetup - Tunc = 2.00 - 0.15 - 0.10 = 1.75 ns',
-        slack: 'Required - Arrival = 1.75 - 1.45 = +0.30 ns (TIMING MET)',
-      },
+      type: 'output_bundle_inspector',
+      title: 'Synthesis Output Deliverables Inspector (`syn_out/`)',
+      outputs: [
+        {
+          id: 'gate_v',
+          file: 'chip_synth.v',
+          consumer: 'Floorplanning (P&R) + GLS Verification',
+          snippet: `module chip_top (clk, rst_n, a, b, y);\n  wire n1;\n  NAND2_X1 U1 (.A(a), .B(b), .Y(n1));\n  DFF_X1   U2 (.D(n1), .CK(clk), .Q(y));\nendmodule`,
+          desc: 'Pure structural Verilog—every single behavioral operator has been replaced with real library cells.',
+        },
+        {
+          id: 'sdf',
+          file: 'chip_synth.sdf',
+          consumer: 'Gate-Level Simulation (GLS)',
+          snippet: `(CELL (CELLTYPE "NAND2_X1") (INSTANCE U1)\n  (DELAY (ABSOLUTE\n    (IOPATH A Y (0.041:0.041:0.041) (0.038:0.038:0.038))))\n)`,
+          desc: 'Standard Delay Format annotating realistic gate delays onto `chip_synth.v` during simulation.',
+        },
+        {
+          id: 'timing_rpt',
+          file: 'reports/timing.rpt',
+          consumer: 'Synthesis Engineer Signoff',
+          snippet: `Startpoint: U_REG1/CK | Endpoint: U_REG2/D\nData Required Time :  1.75 ns\nData Arrival Time  :  1.63 ns\nSlack (MET)        : +0.12 ns  (WNS >= 0!)`,
+          desc: 'Proves Worst Negative Slack (WNS) >= 0 so every path meets target clock frequency.',
+        },
+        {
+          id: 'sdc_ddc',
+          file: 'chip_mapped.sdc + chip.ddc',
+          consumer: 'Floorplanning & Session Reload',
+          snippet: `# chip_mapped.sdc passed to Floorplan/Innovus/ICC2\n# chip.ddc stores compiled binary session for ECO`,
+          desc: 'Propagates clock/IO constraints to Floorplanning and saves an instant binary checkpoint.',
+        },
+      ],
     },
     labData: {
-      type: 'timing_closure_lab',
-      instructions: 'A critical datapath has an arrival time of 2.15 ns against a required time of 1.90 ns (Slack = -0.25 ns, violating timing!). Upsize critical path logic buffers to reduce combinational delay by 350 ps and achieve timing closure.',
-      targetGoal: 'Convert negative slack (WNS = -0.25 ns) into positive slack (WNS >= +0.10 ns).',
+      type: 'qor_output_audit',
+      instructions: 'Inspect the synthesis timing path (`Slack = -0.05 ns` with `BUF_X1`). Upsize the buffer (`BUF_X2` or `BUF_X4`) to achieve `Slack >= 0.00 ns`, and check off the required `.sdf` + `_synth.v` handoff files.',
+      targetGoal: 'Achieve positive setup slack (`WNS >= 0.00 ns`) and certify the output file bundle.',
     },
     quizData: [
       {
-        question: 'If a register-to-register path has a Data Arrival Time of 1.85 ns and a Data Required Time of 1.60 ns, what is the setup slack and what does it indicate?',
+        question: 'Which synthesis output file exports calculated gate and wire timing delays for Gate-Level Simulation (GLS)?',
         options: [
-          'Slack = -0.25 ns; it indicates a timing violation where data arrives too late, causing potential bit corruption',
-          'Slack = +0.25 ns; timing is comfortably met',
-          'Slack = 0.00 ns; the path is running at exactly the speed of light',
-          'Slack = +3.45 ns; the clock period can be immediately doubled',
+          'Unified Power Format (`.upf`)',
+          'Standard Delay Format (`.sdf`)',
+          'GDSII Polygon Stream (`.gds`)',
+          'Library Exchange Format (`.lef`)',
         ],
-        correctIndex: 0,
-        explanation: '$\\text{Slack} = \\text{Required Time} - \\text{Arrival Time} = 1.60 - 1.85 = -0.25\\text{ ns}$. Because slack is negative, data arrives 250 ps after the setup window closes, causing a setup timing violation.',
+        correctIndex: 1,
+        explanation: '`.sdf` (Standard Delay Format) stores exact rise/fall propagation delays and timing checks (`setup`/`hold`) so Verilog simulators can verify post-synthesis timing behavior.',
       },
       {
-        question: 'What is the definition of Worst Negative Slack (WNS) in a static timing analysis report?',
+        question: 'How does a post-synthesis Gate-Level Netlist (`_synth.v`) differ structurally from the input RTL Verilog file?',
         options: [
-          'The slack of the most violating (most negative) timing path across the entire design',
-          'The average power consumed by all registers during negative clock edges',
-          'The total number of unplaced standard cells in the netlist',
-          'The maximum delay through the reset network',
+          'The gate-level netlist contains SPICE transistor differential equations',
+          'The gate-level netlist is written in binary GDSII format',
+          'The gate-level netlist adds testbench `$display` statements for debugging',
+          'The gate-level netlist contains only instantiated foundry standard-cell gates (`NAND2_X1`, `DFF_X1`) and wires, with no behavioral `always` blocks or `+` operators',
         ],
-        correctIndex: 0,
-        explanation: 'WNS represents the worst violation in the chip. If WNS is 0 or positive, all timing paths in that clock domain have satisfied their setup requirements.',
+        correctIndex: 3,
+        explanation: 'Synthesis converts all behavioral RTL expressions (`always`, `if-else`, `+`) into structural standard-cell module instantiations interconnected by wires.',
       },
     ],
   },
 
-  // ─── LEVEL 14: DFT SCAN INSERTION & SILICON ARCHITECT CAPSTONE ─────────────
+  // ─── LEVEL 14: SILICON FOUNDRY CAPSTONE ────────────────────────────────────
   {
     id: 'syn-14',
     order: 14,
-    title: 'The Silicon Architect Capstone',
-    topic: 'Design for Testability (DFT), Scan Chains & Final Netlist Handoff',
+    title: 'The Silicon Foundry Capstone',
+    topic: 'Complete PDK, File Architecture, DFT Scan & Floorplan Handoff',
     description:
-      'The ultimate synthesis milestone! Replace standard flip-flops with Scan DFFs, stitch scan chains for manufacturing testability, analyze Quality of Results (QoR) reports, and export the certified gate-level netlist.',
+      'Master the complete Synthesis file map! Verify every input, PDK file, DFT scan output, and QoR signoff report to hand off a clean gate-level netlist to Floorplanning.',
     xpReward: 60,
     starThresholds: [24, 45, 60],
     pointsRequired: 540,
     duration: '~15 min',
     conceptExplanation: {
       summary:
-        'In the final stage of synthesis, two critical operations occur: Design for Testability (DFT) insertion and Final Quality of Results (QoR) Signoff. When silicon chips are manufactured on silicon wafers, physical defects (dust particles, metal voids, oxide shorts) can render individual transistors defective. Standard sequential circuits are impossible to test exhaustively because internal registers cannot be observed directly. DFT solves this by replacing standard D flip-flops with Scan Flip-Flops (SDFF), which feature a Scan-In (SI), Scan-Enable (SE), and Scan-Out (SO) port. In test mode, all flip-flops are chained together into a giant shift register (Scan Chain), allowing Automated Test Equipment (ATE) to shift in test patterns (ATPG) and capture manufacturing faults (stuck-at-0 and stuck-at-1 faults) with > 99% fault coverage. Once DFT is complete, the synthesis engineer reviews Quality of Results (QoR) reports for timing, area, and power, certifies the design, and exports the golden gate-level Verilog netlist (`design_synth.v`) for downstream Floorplanning.',
+        'Congratulations on reaching the Silicon Foundry Capstone! Before your gate-level netlist enters Kingdom 3 (Floorplanning), synthesis performs one final essential step: **DFT (Design for Testability) Scan Insertion**. Standard flip-flops (`DFF`) are replaced with Scan Flip-Flops (`SDFF`) connected into a serial shift chain (`Scan-In` → `Scan-Out`) so factory test machines can verify manufactured silicon chips for physical defects. As a Lead Synthesis Architect, you now understand the entire ASIC Synthesis & PDK file pipeline from end to end: Input RTL (`.v`, `filelist.f`) + Constraints (`.sdc`, `.upf`) + PDK & Cell Libraries (`.lib`/`.db`, `tech.lef`, `cells.lef`, `.tlup`) driven by `run_synth.tcl` produce certified Outputs (`_synth.v`, `_mapped.sdc`, `.sdf`, `.ddc`, `.rpt`)—while leaving `.gds`, `.cdl`, and `.drc`/`.lvs` for Physical Signoff.',
       keyConcepts: [
-        'Manufacturing Faults vs Design Bugs: Functional simulation catches design bugs; DFT catches physical silicon manufacturing defects.',
-        'Scan Flip-Flop (SDFF): A standard DFF augmented with a 2:1 multiplexer on the D input controlled by Scan-Enable (SE).',
-        'Functional Mode vs Scan Test Mode: When SE = 0, the chip operates normally; when SE = 1, registers form a continuous serial shift chain.',
-        'Stuck-at Fault Models: Simulates whether an internal silicon wire is permanently shorted to ground (stuck-at-0) or VDD (stuck-at-1).',
-        'Quality of Results (QoR) Review: Verifying that WNS >= 0, total cell area is within budget, leakage power is legal, and no unmapped GTECH gates remain.',
-        'Netlist Handoff: Delivering `design_synth.v` and updated SDC constraints to Kingdom 3 (Floorplanning).',
+        'Complete Input Bundle: RTL (`.v`/`.sv`), Liberty (`.lib`/`.db`), Constraints (`.sdc`), Power Intent (`.upf`), and Physical LEF/RC (`tech.lef`, `cells.lef`, `.tlup`).',
+        'What Synthesis Does NOT Read: `.gds`/`.oas`, `.drc`/`.lvs` ruledecks, `.cdl` schematics, and `_tb.v` testbenches.',
+        'DFT Scan Insertion: Converts DFFs into `SDFF` Scan Flip-Flops (controlled by `SE` Scan Enable) and exports a `.scandef` file for P&R scan reordering.',
+        'Final QoR Certification: `WNS >= 0 ps`, `Unmapped GTECH = 0`, `Unintended Latches = 0`, and `DFT Scan Coverage > 99%`.',
+        'Handoff to Floorplanning (Kingdom 3): Delivers `design_synth.v` + `design_mapped.sdc` + `design.scandef` + PDK LEF/Tech files.',
       ],
       whyItMatters:
-        'A chip without DFT scan chains cannot be tested after fabrication. Shipping untested chips leads to shipping defective silicon to customers.',
+        'Mastering the exact inputs, outputs, and PDK boundaries of Logic Synthesis is the cornerstone skill of every ASIC Synthesis, Physical Design, and STA engineer.',
       beginnerAnalogy:
-        'Think of DFT scan chains like adding diagnostic ports and check-engine sensors to a car. After the car rolls off the factory assembly line, the technician plugs in an OBD scanner to test every single piston and wire in 10 seconds before shipping the car to the customer!',
+        'You have now mastered every passport, blueprint, ingredient chart, and inspection certificate in the Silicon Foundry! Checking DFT Scan Chains is like plugging in the car’s OBD factory scanner before rolling your finished blueprint out to the Floorplanning construction site.',
       beginnerTip:
-        'Design for Testability isn\'t optional: without scan chains, an ASIC with 10 million transistors would be completely impossible to test for manufacturing defects!',
+        'Bookmark this file map in your mind: **Input** = `.v + .lib/.db + .sdc (+ .upf/.lef/.tlup)`; **Output** = `_synth.v + _mapped.sdc + .sdf + .rpt`!',
     },
     explorerData: {
-      type: 'dft_scan_chain_visualizer',
-      title: 'Scan Chain Insertion & Fault Coverage Architecture',
-      dftModes: [
-        { mode: 'Normal Functional Mode (SE = 0)', behavior: 'Each flip-flop samples its upstream combinational datapath logic on the clock edge.' },
-        { mode: 'Scan Shift Mode (SE = 1)', behavior: 'Flip-flops disconnect from datapath and form a serial shift register: SI -> DFF1 -> DFF2 -> DFF3 -> SO.' },
-        { mode: 'Scan Capture Mode', behavior: 'Applies test vector to combinational logic and captures response in one clock cycle to detect stuck-at faults.' },
+      type: 'capstone_file_ecosystem',
+      title: 'Complete ASIC Synthesis & PDK Master Reference Matrix',
+      categories: [
+        {
+          name: 'Designer Inputs',
+          color: '#818cf8',
+          files: ['.v / .sv (Synthesizable RTL)', 'filelist.f (RTL Manifest)', '.sdc (Timing Constraints)', '.upf / .cpf (Power Intent)'],
+        },
+        {
+          name: 'PDK & Cell Library (Used in Synthesis)',
+          color: '#f59e0b',
+          files: ['.lib / .db (Liberty Timing & Power)', 'tech.lef + cells.lef (Physical Synthesis)', '.tlup / .captable (Wire RC Tables)', '.v (Cell Sim) via GLS'],
+        },
+        {
+          name: 'PDK Files (Other Stages Only)',
+          color: '#94a3b8',
+          files: ['.sp / .mod (SPICE -> builds .lib)', '.gds / .oas (Final Mask Layout)', '.cdl (Transistor Netlist -> LVS)', '.drc / .lvs / .map (Signoff)'],
+        },
+        {
+          name: 'Synthesis Outputs -> Next Stages',
+          color: '#10b981',
+          files: ['_synth.v (Gate Netlist -> Floorplan)', '_mapped.sdc (Constraints -> Floorplan)', '.sdf (Delays -> Gate-Level Sim)', '.ddc + .rpt + .scandef (DB & Signoff)'],
+        },
       ],
     },
     labData: {
-      type: 'synthesis_capstone_signoff',
-      instructions: 'Review the comprehensive synthesis sign-off report for the top-level ASIC core: verify 100% scan chain stitching, resolve the remaining fanout violation, confirm WNS >= 0, and certify netlist handoff.',
-      targetGoal: 'Achieve Quality of Results (QoR) certification and export the golden gate-level netlist.',
+      type: 'capstone_signoff_lab',
+      instructions: 'Complete the 3-part Foundry Capstone Signoff: (1) Confirm the valid Synthesis Input File bundle, (2) Enable DFT Scan Chain insertion (`SDFF`), and (3) Review & certify QoR (`WNS >= 0`, `0` unmapped cells) to export the Floorplanning handoff package.',
+      targetGoal: 'Complete all 3 capstone verification checks to earn the Synthesizer achievement and unlock Floorplanning.',
     },
     quizData: [
       {
-        question: 'Why do ASIC engineers replace standard D flip-flops with Scan D flip-flops (SDFF) during synthesis?',
+        question: 'Which complete file package is handed off from Synthesis to the Floorplanning & Place-and-Route team?',
         options: [
-          'To connect all internal registers into a serial shift chain during factory testing, enabling automated test equipment to detect physical manufacturing defects',
-          'To make the flip-flops run at double the clock frequency',
-          'To reduce the total silicon area of the registers',
-          'To allow the chip to be reprogrammed like an FPGA',
+          'Only the raw behavioral RTL testbench (`_tb.v`) and `.sp` SPICE models',
+          'Only the final `.gds` mask layout and `.drc` ruledeck',
+          'The synthesized gate-level netlist (`_synth.v`), mapped `.sdc` constraints, optional `.scandef`, plus PDK/Library `.lib` & `.lef`/`.tlup` files',
+          'Only the `.sdf` simulation delay file',
         ],
-        correctIndex: 0,
-        explanation: 'Scan flip-flops enable testability. In test mode (SE = 1), registers form a shift register allowing test patterns to be loaded into any internal state node and responses read out to catch stuck-at hardware defects.',
+        correctIndex: 2,
+        explanation: 'Floorplanning and Place & Route require the synthesized structural netlist (`_synth.v`), timing constraints (`_mapped.sdc`), scan chain definition (`.scandef`), and PDK physical/timing libraries (`.lef`, `.lib`, `.tlup`).',
       },
       {
-        question: 'What is the primary indicator of successful timing closure in a synthesis Quality of Results (QoR) summary report?',
+        question: 'Which PDK file is NEVER loaded as an input to a standard digital logic synthesis run?',
         options: [
-          'Worst Negative Slack (WNS) is greater than or equal to 0.0 ps with zero setup timing violations',
-          'The number of cells in the netlist exactly equals 1,000',
-          'Total power consumption is exactly zero milliwatts',
-          'The Verilog source file size is less than 10 kilobytes',
+          'Technology & Cell LEF files (`tech.lef`, `cells.lef`) during physical synthesis',
+          'Foundry DRC ruledecks (`.drc`) and full GDSII mask layouts (`.gds`)',
+          'Design Constraint files (`.sdc`)',
+          'Standard-Cell Liberty timing files (`.lib` / `.db`)',
         ],
-        correctIndex: 0,
-        explanation: 'WNS $\\ge 0$ proves mathematically that all critical timing paths meet their setup requirements under the specified clock frequency, clock uncertainty, and I/O constraints.',
+        correctIndex: 1,
+        explanation: 'DRC ruledecks and raw GDSII polygon layouts are strictly for post-routing physical verification and tapeout—logic synthesis works at the cell abstraction level (`.lib`, `.lef`, `.tlup`).',
       },
     ],
   },

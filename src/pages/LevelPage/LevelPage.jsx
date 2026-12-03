@@ -22,6 +22,7 @@ import { RT_EXPANDED_CURRICULUM } from '../../activities/routing/expanded/rtExpa
 import ActivityHost from '../../components/ActivityHost/ActivityHost.jsx';
 import { hasActivity } from '../../activities/activityRegistry.js';
 import { getRTLBlockLevelData } from '../../activities/rtl/rtlBlockLevelsData.js';
+import FormattedText from '../../components/FormattedText/FormattedText.jsx';
 import './LevelPage.css';
 
 // ─── Stars display ────────────────────────────────────────────────────────────
@@ -379,7 +380,7 @@ export default function LevelPage({ isExploreMode = false }) {
         <div className="card level-page__concept-card" style={{ marginBottom: '1.5rem' }}>
           <div className="level-page__explanation-body">
             <p className="level-page__explanation-summary">
-              {conceptExp?.summary || level.description}
+              <FormattedText text={conceptExp?.summary || level.description} />
             </p>
 
             {conceptExp?.beginnerAnalogy && (
@@ -392,17 +393,17 @@ export default function LevelPage({ isExploreMode = false }) {
                   borderRadius: '0 8px 8px 0',
                   margin: '0.85rem 0',
                   fontSize: '0.88rem',
-                  lineHeight: 1.5,
-                  color: '#92400e',
+                  lineHeight: 1.55,
+                  color: '#78350f',
                 }}
               >
                 <strong style={{ color: '#b45309', display: 'flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.25rem' }}>
                   <span>💡</span> Everyday Beginner Analogy:
                 </strong>
-                <div>{conceptExp.beginnerAnalogy}</div>
+                <div><FormattedText text={conceptExp.beginnerAnalogy} /></div>
                 {conceptExp.beginnerTip && (
-                  <div style={{ marginTop: '0.45rem', fontSize: '0.84rem', color: '#78350f', fontWeight: 600 }}>
-                    ✨ Beginner Tip: {conceptExp.beginnerTip}
+                  <div style={{ marginTop: '0.45rem', fontSize: '0.85rem', color: '#78350f', fontWeight: 400 }}>
+                    <strong>✨ Beginner Tip:</strong> <FormattedText text={conceptExp.beginnerTip} />
                   </div>
                 )}
               </div>
@@ -415,7 +416,7 @@ export default function LevelPage({ isExploreMode = false }) {
                 </strong>
                 <ul className="level-page__concepts-list">
                   {conceptExp.keyConcepts.map((concept, i) => (
-                    <li key={i}>{concept}</li>
+                    <li key={i}><FormattedText text={concept} /></li>
                   ))}
                 </ul>
               </div>
@@ -423,14 +424,18 @@ export default function LevelPage({ isExploreMode = false }) {
 
             <div className="level-page__why-it-matters">
               <strong>🔍 Why This Matters in Digital Design:</strong>{' '}
-              {conceptExp?.whyItMatters ||
-                (kingdom.id === 'rtl-understanding'
-                  ? `RTL is the foundation of every chip. Mastering "${level.title}" gives you the fundamental mental models that every digital ASIC engineer uses daily — from writing synthesizable Verilog to achieving timing closure.`
-                  : kingdom.id === 'synthesis'
-                  ? `Synthesis converts human-readable RTL into real hardware gates. Understanding "${level.title}" teaches you how EDA tools optimize logic to meet timing, area, and power budgets.`
-                  : kingdom.id === 'floorplanning'
-                  ? `Floorplanning shapes the silicon die. The principles in "${level.title}" directly determine macro placement, power grid robustness, and routing feasibility.`
-                  : `Understanding "${level.title}" in ${kingdom.name} is essential for creating high-performance, error-free silicon hardware.`)}
+              <FormattedText
+                text={
+                  conceptExp?.whyItMatters ||
+                  (kingdom.id === 'rtl-understanding'
+                    ? `RTL is the foundation of every chip. Mastering "${level.title}" gives you the fundamental mental models that every digital ASIC engineer uses daily — from writing synthesizable Verilog to achieving timing closure.`
+                    : kingdom.id === 'synthesis'
+                    ? `Synthesis converts human-readable RTL into real hardware gates. Understanding "${level.title}" teaches you how EDA tools optimize logic to meet timing, area, and power budgets.`
+                    : kingdom.id === 'floorplanning'
+                    ? `Floorplanning shapes the silicon die. The principles in "${level.title}" directly determine macro placement, power grid robustness, and routing feasibility.`
+                    : `Understanding "${level.title}" in ${kingdom.name} is essential for creating high-performance, error-free silicon hardware.`)
+                }
+              />
             </div>
           </div>
         </div>

@@ -2,22 +2,23 @@
  * SynthesisLevelChallenge.jsx
  * ============================
  * Interactive learning activity engine for Synthesis Kingdom levels (syn-1 to syn-14).
+ * Focused on PDKs, all ASIC synthesis & foundry file types, constraints, and outputs.
  *
- * Provides a structured 3-tab learning journey:
- * 1. 🔬 Tab 1: Foundry Explorer — Visual interactive inspection of the core concept.
- * 2. ⚡ Tab 2: Interactive Lab — Hands-on mission challenge with live parameter controls and simulations.
- * 3. 🧠 Tab 3: Knowledge Checkpoint — Targeted technical questions testing ASIC synthesis mastery.
+ * 3-tab structure per level:
+ * 1. 🔬 Part A: Foundry Explorer — Interactive file viewers, PDK trees & live models.
+ * 2. ⚡ Part B: Interactive Lab — SVG schematic + tailored hands-on verification challenge.
+ * 3. 🧠 Part C: Knowledge Check — Seeded-shuffled technical MCQs with rationale.
  */
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { getSynthesisLevelData, SYNTHESIS_LEVELS } from './synthesisLevelsData.js';
 import { SynthesisDiagram } from './SynthesisDiagrams.jsx';
+import FormattedText from '../../components/FormattedText/FormattedText.jsx';
 import './SynthesisLevelChallenge.css';
 
 export default function SynthesisLevelChallenge({
   level,
   onVerify,
-  alreadyCompleted = false,
 }) {
   const levelData = useMemo(() => {
     return getSynthesisLevelData(level.id) || SYNTHESIS_LEVELS[0];
@@ -26,74 +27,126 @@ export default function SynthesisLevelChallenge({
   // Active tab: 'explorer' | 'lab' | 'quiz'
   const [activeTab, setActiveTab] = useState('explorer');
 
-  // Quiz state: { [qIdx]: selectedOptionIndex }
+  // Quiz & feedback state
   const [quizAnswers, setQuizAnswers] = useState({});
-
-  // Lab challenge states (per-level interactive state)
-  const [labSolved, setLabSolved] = useState(false);
   const [verificationFeedback, setVerificationFeedback] = useState(null);
 
-  // ─── Level-specific interactive simulator states ─────────────────────────────
-  // syn-1: Pipeline stage selector
+  // ─── Per-level Interactive Explorer & Lab States ─────────────────────────────
+  // syn-1: Ecosystem stages + Mandatory 3-input bundle (plus trap options)
   const [activeStageIdx, setActiveStageIdx] = useState(0);
-  const [pipelineInputs, setPipelineInputs] = useState({ rtl: false, lib: false, sdc: false });
+  const [pipelineInputs, setPipelineInputs] = useState({
+    rtl: false,
+    lib: false,
+    sdc: false,
+    tb: false,
+    gds: false,
+  });
 
-  // syn-2: PDK vault slotting
+  // syn-2: PDK Folder Explorer + PDK role matching
+  const [activePdkFolderIdx, setActivePdkFolderIdx] = useState(0);
   const [pdkAssigned, setPdkAssigned] = useState({});
 
-  // syn-3: Drive strength selection
+  // syn-3: RTL vs Testbench tabs + Sanitizer toggles (removed non-synthesizable lines)
+  const [activeRtlTab, setActiveRtlTab] = useState('rtl');
+  const [removedTbLines, setRemovedTbLines] = useState({
+    initial: false,
+    delay: false,
+    display: false,
+  });
+
+  // syn-4: PVT Corner Simulator
+  const [pvtCorner, setPvtCorner] = useState({
+    process: 'TT',
+    voltage: '1.08',
+    temp: '25',
+  });
+
+  // syn-5: Standard-cell 5-file switcher + Drive/Vt selector
+  const [activeCellViewId, setActiveCellViewId] = useState('lib');
   const [selectedDrive, setSelectedDrive] = useState('INV_X2');
-  const [customLoadCap, setCustomLoadCap] = useState(20); // fF
+  const [selectedVt, setSelectedVt] = useState('LVT');
 
-  // syn-4: NLDM 2D table coordinates
-  const [selectedSlew, setSelectedSlew] = useState(50); // ps
-  const [selectedCap, setSelectedCap] = useState(15);   // fF
+  // syn-6: Liberty (.lib) & NLDM 2D Table + format choice
+  const [selectedSlew, setSelectedSlew] = useState(50);
+  const [selectedCap, setSelectedCap] = useState(15);
+  const [libBinaryChoice, setLibBinaryChoice] = useState('.lib');
 
-  // syn-5: LEF pin alignment offset
-  const [pinOffset, setPinOffset] = useState(0.08); // illegal grid offset (must snap to 0.0)
+  // syn-7: Tech LEF vs Cell LEF viewer + Grid snap + Load order
+  const [activeLefTab, setActiveLefTab] = useState('tech');
+  const [pinOffset, setPinOffset] = useState(0.08);
+  const [lefOrderTechFirst, setLefOrderTechFirst] = useState(false);
 
-  // syn-6: SDC clock period & uncertainty
-  const [clockPeriod, setClockPeriod] = useState(2.5); // ns
-  const [clockUncertainty, setClockUncertainty] = useState(0.2); // ns
+  // syn-8: Parasitic files explorer + Matching + Wire RC slider
+  const [activeParasiticTab, setActiveParasiticTab] = useState('wlm');
+  const [parasiticMatches, setParasiticMatches] = useState({ wlm: '', tlup: '', spef: '' });
+  const [wireLayer, setWireLayer] = useState('M1');
+  const [wireFanout, setWireFanout] = useState(6);
 
-  // syn-7: I/O delay values
-  const [inputDelay, setInputDelay] = useState(3.5); // ns
-  const [outputDelay, setOutputDelay] = useState(3.0); // ns
+  // syn-9: SDC live builder & budget
+  const [clockPeriod, setClockPeriod] = useState(5.0);
+  const [clockUncertainty, setClockUncertainty] = useState(0.10);
+  const [inputDelay, setInputDelay] = useState(2.2);
+  const [outputDelay, setOutputDelay] = useState(1.0);
 
-  // syn-8: GTECH element toggle
-  const [selectedVerilogOp, setSelectedVerilogOp] = useState('+');
+  // syn-10: UPF domain crossings
+  const [upfIsoEnabled, setUpfIsoEnabled] = useState(false);
+  const [upfLsEnabled, setUpfLsEnabled] = useState(false);
 
-  // syn-9: Boolean optimization rules
-  const [appliedRules, setAppliedRules] = useState({ constantFold: false, commonSub: false, deMorgan: false });
+  // syn-11: Backend PDK matrix + Signoff-only audit checkboxes
+  const [activeBackendTab, setActiveBackendTab] = useState('gds');
+  const [backendAudit, setBackendAudit] = useState({
+    gds: false,
+    cdl: false,
+    drc: false,
+    map: false,
+    lib: false,
+    sdc: false,
+  });
 
-  // syn-10: Latch fix toggle
-  const [latchFixed, setLatchFixed] = useState(false);
-
-  // syn-11: Tech mapping complex cell
+  // syn-12: Tcl stepper + Script config + AOI21 mapping
+  const [activeTclIdx, setActiveTclIdx] = useState(0);
+  const [tclTargetSet, setTclTargetSet] = useState(false);
+  const [tclSdcBeforeCompile, setTclSdcBeforeCompile] = useState(false);
   const [mappedComplexCell, setMappedComplexCell] = useState(false);
 
-  // syn-12: Multi-Vt assignments across 4 stages
-  const [stageVt, setStageVt] = useState(['HVT', 'SVT', 'LVT', 'HVT']);
-
-  // syn-13: STA slack buffer sizing
+  // syn-13: Output files explorer + Buffer sizing + Handoff checks
+  const [activeOutputTab, setActiveOutputTab] = useState('gate_v');
   const [bufferSize, setBufferSize] = useState('BUF_X1');
+  const [handoffExports, setHandoffExports] = useState({ netlist: false, sdf: false });
 
-  // syn-14: DFT scan enable & capstone signoff
+  // syn-14: Capstone checks
+  const [capstoneInputsChecked, setCapstoneInputsChecked] = useState(false);
   const [scanEnabled, setScanEnabled] = useState(false);
   const [qorReviewed, setQorReviewed] = useState(false);
 
-  // ─── Calculation helpers ───────────────────────────────────────────────────
-  // syn-3: Drive strength delay calculation
-  const driveData = {
-    INV_X1: { r: 1200, capIn: 1.2, area: 1.8, maxCap: 15 },
-    INV_X2: { r: 600,  capIn: 2.3, area: 2.7, maxCap: 25 },
-    INV_X4: { r: 300,  capIn: 4.5, area: 4.5, maxCap: 45 },
-    INV_X8: { r: 150,  capIn: 8.9, area: 8.1, maxCap: 80 },
-  };
-  const currentDrive = driveData[selectedDrive] || driveData.INV_X2;
-  const computedDelayPs = Math.round(20 + (currentDrive.r * customLoadCap * 0.001) * 0.8);
+  // ─── Calculation Helpers ───────────────────────────────────────────────────
+  // syn-4: Simulated gate delay across PVT corner
+  const pvtDelayPs = useMemo(() => {
+    const pMult = pvtCorner.process === 'SS' ? 1.45 : pvtCorner.process === 'FF' ? 0.72 : 1.0;
+    const vMult = pvtCorner.voltage === '0.90' ? 1.32 : pvtCorner.voltage === '1.20' ? 0.85 : 1.0;
+    const tMult = pvtCorner.temp === '125' ? 1.18 : pvtCorner.temp === '-40' ? 0.88 : 1.0;
+    return Math.round(45 * pMult * vMult * tMult);
+  }, [pvtCorner]);
 
-  // syn-4: NLDM Bilinear interpolation
+  // syn-5: Standard cell Drive & Vt metrics
+  const cellDriveMetrics = {
+    INV_X1: { area: 1.8, baseDelay: 68 },
+    INV_X2: { area: 2.7, baseDelay: 43 },
+    INV_X4: { area: 4.5, baseDelay: 25 },
+    INV_X8: { area: 8.1, baseDelay: 17 },
+  };
+  const vtMetrics = {
+    LVT: { delayScale: 0.82, leakageNw: 120 },
+    SVT: { delayScale: 1.0, leakageNw: 18 },
+    HVT: { delayScale: 1.38, leakageNw: 2.1 },
+  };
+  const currentCellArea = cellDriveMetrics[selectedDrive]?.area || 2.7;
+  const currentCellDelay = Math.round(
+    (cellDriveMetrics[selectedDrive]?.baseDelay || 43) * (vtMetrics[selectedVt]?.delayScale || 1.0)
+  );
+  const currentCellLeakage = vtMetrics[selectedVt]?.leakageNw || 18;
+
+  // syn-6: NLDM bilinear delay
   const nldmDelay = useMemo(() => {
     const base = 25;
     const slewFactor = (selectedSlew / 200) * 45;
@@ -101,64 +154,64 @@ export default function SynthesisLevelChallenge({
     return Math.round(base + slewFactor + capFactor);
   }, [selectedSlew, selectedCap]);
 
-  // syn-6: SDC effective combinational window
-  const effectiveWindow = (clockPeriod - clockUncertainty - 0.15).toFixed(2);
+  // syn-8: Wire RC delay estimate
+  const wireRcDelayPs = useMemo(() => {
+    const mult = wireLayer === 'M4' ? 0.45 : wireLayer === 'M2' ? 0.75 : 1.0;
+    return Math.round(wireFanout * 14 * mult);
+  }, [wireLayer, wireFanout]);
 
-  // syn-12: Multi-Vt power and slack
-  const leakagePowerUw = useMemo(() => {
-    const vtLeakage = { LVT: 120, SVT: 18, HVT: 2.1 };
-    return stageVt.reduce((sum, vt) => sum + (vtLeakage[vt] || 20), 0);
-  }, [stageVt]);
+  // syn-9: SDC remaining internal budget
+  const sdcInternalBudget = useMemo(() => {
+    return (clockPeriod - clockUncertainty - inputDelay - 0.15).toFixed(2);
+  }, [clockPeriod, clockUncertainty, inputDelay]);
 
-  const pathSlackPs = useMemo(() => {
-    const vtDelay = { LVT: 25, SVT: 45, HVT: 75 };
-    const totalDelay = stageVt.reduce((sum, vt) => sum + (vtDelay[vt] || 45), 0);
-    return 280 - totalDelay; // Target budget 280 ps
-  }, [stageVt]);
-
-  // syn-13: STA slack calculation
+  // syn-13: STA slack
   const staSlackNs = useMemo(() => {
     const bufDelays = { BUF_X1: 0.45, BUF_X2: 0.28, BUF_X4: 0.15 };
     const delay = bufDelays[bufferSize] || 0.45;
-    const arrivalTime = 0.25 + 1.20 + delay; // Tclk_q + logic + buffer
-    const requiredTime = 2.0 - 0.15 - 0.10; // Tperiod - Tsetup - Tunc = 1.75
+    const arrivalTime = 0.25 + 1.2 + delay;
+    const requiredTime = 2.0 - 0.15 - 0.1;
     return (requiredTime - arrivalTime).toFixed(2);
   }, [bufferSize]);
 
-  // Reset quiz answers and verification feedback on level change
+  // Reset per-level transient feedback & quiz answers when navigating levels
   useEffect(() => {
+    setActiveTab('explorer');
     setQuizAnswers({});
     setVerificationFeedback(null);
   }, [levelData.id]);
 
-  // Seeded deterministic shuffle for MCQs so correct option is not always Option A (index 0)
+  // Randomly jumble MCQ options on level load and prevent repeated correct letters
   const shuffledQuizData = useMemo(() => {
     const questions = levelData.quizData || [];
-    return questions.map((q, qIndex) => {
+    const usedCorrectIndices = new Set();
+
+    return questions.map((q) => {
       const origOptions = q.options || [];
       const optionsWithOrig = origOptions.map((opt, originalIdx) => ({
         text: opt,
         isCorrect: originalIdx === (q.correctIndex ?? 0),
       }));
 
-      // Seeded shuffle using levelId + question index
-      const shuffled = [...optionsWithOrig];
-      let seed = 0;
-      const seedStr = `${levelData.id}-q-${qIndex}-seed`;
-      for (let i = 0; i < seedStr.length; i++) {
-        seed = (seed * 31 + seedStr.charCodeAt(i)) & 0xffffffff;
-      }
-      const pseudoRand = () => {
-        seed = (seed * 1664525 + 1013904223) & 0xffffffff;
-        return (seed >>> 0) / 4294967296;
-      };
+      let shuffled = [...optionsWithOrig];
+      let newCorrectIndex = 0;
 
-      for (let i = shuffled.length - 1; i > 0; i--) {
-        const j = Math.floor(pseudoRand() * (i + 1));
-        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      // Shuffle up to 8 times until we land on a distinct correct position when possible
+      for (let attempt = 0; attempt < 8; attempt++) {
+        shuffled = [...optionsWithOrig];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        newCorrectIndex = shuffled.findIndex((item) => item.isCorrect);
+        if (!usedCorrectIndices.has(newCorrectIndex)) {
+          break;
+        }
       }
 
-      const newCorrectIndex = shuffled.findIndex((item) => item.isCorrect);
+      if (newCorrectIndex >= 0) {
+        usedCorrectIndices.add(newCorrectIndex);
+      }
 
       return {
         ...q,
@@ -168,152 +221,190 @@ export default function SynthesisLevelChallenge({
     });
   }, [levelData.id, levelData.quizData]);
 
-  // Handle quiz option selection
   const handleSelectQuiz = (qIdx, optIdx) => {
     setQuizAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
   };
 
-  // Grade quiz
   const quizResults = useMemo(() => {
-    const questions = shuffledQuizData;
     let correctCount = 0;
-    questions.forEach((q, idx) => {
-      if (quizAnswers[idx] === q.correctIndex) {
-        correctCount++;
-      }
+    shuffledQuizData.forEach((q, idx) => {
+      if (quizAnswers[idx] === q.correctIndex) correctCount++;
     });
     return {
       correctCount,
-      totalCount: questions.length,
-      allCorrect: correctCount === questions.length && questions.length > 0,
+      totalCount: shuffledQuizData.length,
+      allCorrect: correctCount === shuffledQuizData.length && shuffledQuizData.length > 0,
     };
   }, [shuffledQuizData, quizAnswers]);
 
-  // ─── Verification & Completion Engine ───────────────────────────────────────
+  // ─── Verification Engine (All 14 Levels Have Custom Validation) ──────────────
   const handleVerifySubmission = () => {
-    let labScorePassed = false;
-    let customFeedback = '';
+    let labPassed = false;
+    let feedback = '';
 
     switch (levelData.id) {
       case 'syn-1': {
-        const hasAllInputs = pipelineInputs.rtl && pipelineInputs.lib && pipelineInputs.sdc;
-        labScorePassed = hasAllInputs || activeStageIdx >= 3;
-        customFeedback = labScorePassed
-          ? '🎯 Synthesis pipeline verified! All inputs mapped and gate-level netlist generated.'
-          : '⚠️ Incomplete pipeline inputs! Ensure RTL (.v), Library (.lib), and Constraints (.sdc) are checked.';
+        const validCore = pipelineInputs.rtl && pipelineInputs.lib && pipelineInputs.sdc;
+        const noWrongFiles = !pipelineInputs.tb && !pipelineInputs.gds;
+        labPassed = validCore && noWrongFiles;
+        feedback = labPassed
+          ? '🎯 Perfect Synthesis Input Bundle! RTL (.v), Liberty (.lib), and SDC (.sdc) selected—with testbenches and GDSII excluded.'
+          : !noWrongFiles
+          ? '⚠️ Extra non-synthesis file selected! Uncheck simulation testbench (_tb.v) and mask layout (.gds)—synthesis does not read them.'
+          : '⚠️ Missing mandatory input! Synthesis requires all 3: RTL (.v), Liberty (.lib), and Constraints (.sdc).';
         break;
       }
       case 'syn-2': {
-        const assignedCount = Object.keys(pdkAssigned).length;
-        labScorePassed = assignedCount >= 3 || labSolved;
-        customFeedback = labScorePassed
-          ? '🧱 PDK vault technology files correctly mapped to their synthesis and signoff roles!'
-          : '⚠️ Categorize at least 3 PDK files into their EDA consumption slots.';
+        const expected = {
+          lib: 'synthesis',
+          tech_lef: 'physical_syn',
+          spice: 'char',
+          drc: 'signoff',
+          map: 'signoff',
+        };
+        const correctMatches = Object.keys(expected).filter((k) => pdkAssigned[k] === expected[k]).length;
+        labPassed = correctMatches === 5;
+        feedback = labPassed
+          ? '🧱 PDK Vault Mastered! All 5 foundry artifacts mapped to their exact EDA consumer stages.'
+          : `⚠️ ${correctMatches}/5 PDK roles matched correctly. Remember: .lib feeds Synthesis, tech.lef feeds Physical Syn/P&R, SPICE builds .lib, and DRC/Layer Map run at Tapeout Signoff.`;
         break;
       }
       case 'syn-3': {
-        labScorePassed = selectedDrive === 'INV_X4' || selectedDrive === 'INV_X8' || computedDelayPs <= 35;
-        customFeedback = labScorePassed
-          ? `⚡ Optimal drive strength verified! Selected ${selectedDrive} delivers ${computedDelayPs} ps transition under ${customLoadCap} fF load.`
-          : `⚠️ Sizing too weak! Selected ${selectedDrive} yields ${computedDelayPs} ps delay. Upsize drive strength to meet <= 35 ps target.`;
+        labPassed = removedTbLines.initial && removedTbLines.delay && removedTbLines.display;
+        feedback = labPassed
+          ? '✅ RTL Sanitized! All simulation-only constructs (`initial`, `#10`, `$display`) removed—synthesizable hardware compiles cleanly.'
+          : '⚠️ Simulation constructs remain in the RTL input! Click all 3 non-synthesizable lines (`initial`, `#10`, `$display`) to strip them.';
         break;
       }
       case 'syn-4': {
-        labScorePassed = nldmDelay > 0;
-        customFeedback = `📊 2D NLDM interpolation verified! Propagation delay computed at ${nldmDelay} ps (Slew: ${selectedSlew} ps, Load: ${selectedCap} fF).`;
+        labPassed = pvtCorner.process === 'SS' && pvtCorner.voltage === '0.90' && pvtCorner.temp === '125';
+        feedback = labPassed
+          ? `🌡️ Worst-Case Setup Corner Verified (${pvtCorner.process}, ${pvtCorner.voltage}V, ${pvtCorner.temp}°C → ${pvtDelayPs} ps)! Characterized .lib guarantees setup speed in worst-case silicon.`
+          : '⚠️ Not the slowest Setup corner! Select Slow-Slow (SS), Min Voltage (0.90V), and Hot Temp (125°C) to test worst-case slow switching.';
         break;
       }
       case 'syn-5': {
-        labScorePassed = Math.abs(pinOffset) < 0.01;
-        customFeedback = labScorePassed
-          ? '📦 LEF abstract verified! Pin geometry snapped to legal Metal 1 routing pitch with zero obstruction conflicts.'
-          : '⚠️ Illegal pin placement! Drag the grid slider to align the pin onto the exact 0.00 µm routing track.';
+        const speedOk = currentCellDelay <= 30;
+        const areaOk = currentCellArea <= 5.0;
+        const leakOk = currentCellLeakage <= 50;
+        labPassed = speedOk && areaOk && leakOk;
+        feedback = labPassed
+          ? `🧱 Optimal Cell Chosen: ${selectedDrive}_${selectedVt} (${currentCellDelay} ps, ${currentCellArea} µm², ${currentCellLeakage} nW leakage)!`
+          : `⚠️ Target missed with ${selectedDrive}_${selectedVt} (${currentCellDelay} ps, ${currentCellArea} µm², ${currentCellLeakage} nW). Try INV_X4 with SVT or HVT!`;
         break;
       }
       case 'syn-6': {
-        labScorePassed = clockPeriod > 0 && clockUncertainty > 0 && parseFloat(effectiveWindow) > 0.5;
-        customFeedback = labScorePassed
-          ? `⏱️ SDC clock constraints verified! Master clock period ${clockPeriod} ns with ${clockUncertainty} ns uncertainty yields ${effectiveWindow} ns combinational budget.`
-          : '⚠️ Invalid timing budget. Ensure uncertainty does not exceed clock period.';
+        const tableMatched = selectedSlew === 100 && selectedCap === 30;
+        const formatMatched = libBinaryChoice === '.db';
+        labPassed = tableMatched && formatMatched;
+        feedback = labPassed
+          ? `📊 Liberty Mastery Verified! At (Slew=100 ps, Cload=30 fF) NLDM delay is ${nldmDelay} ps, and Synopsys tools load compiled .db binaries.`
+          : !tableMatched
+          ? `⚠️ Set Slew slider to 100 ps and Load Capacitance slider to 30 fF (currently ${selectedSlew} ps, ${selectedCap} fF).`
+          : '⚠️ Select `.db` as the compiled Synopsys binary Liberty format!';
         break;
       }
       case 'syn-7': {
-        const internalBudget = (10.0 - inputDelay - 0.3).toFixed(2);
-        labScorePassed = parseFloat(internalBudget) > 0;
-        customFeedback = `🛣️ I/O delay constraints verified! Input delay (${inputDelay} ns) preserves ${internalBudget} ns internal logic budget without setup violations.`;
+        const aligned = Math.abs(pinOffset) < 0.01;
+        labPassed = aligned && lefOrderTechFirst;
+        feedback = labPassed
+          ? '📐 LEF Verification Passed! Pin A snapped cleanly to 0.00 µm Metal 1 grid and `tech.lef` loads before `cells.lef`.'
+          : !aligned
+          ? '⚠️ Pin A is off-grid! Slide Pin Offset to exactly 0.00 µm.'
+          : '⚠️ Confirm the mandatory load order: `tech.lef` must load BEFORE `cells.lef`!';
         break;
       }
       case 'syn-8': {
-        labScorePassed = true;
-        customFeedback = '⚙️ Verilog AST elaboration verified! High-level behavioral operators translated cleanly into technology-independent GTECH gates.';
+        const matchOk =
+          parasiticMatches.wlm === 'logical' &&
+          parasiticMatches.tlup === 'physical' &&
+          parasiticMatches.spef === 'postroute';
+        const rcOk = wireRcDelayPs <= 60;
+        labPassed = matchOk && rcOk;
+        feedback = labPassed
+          ? `〰️ Parasitic Flow Certified! Files matched cleanly and ${wireLayer} wire RC delay is ${wireRcDelayPs} ps (<= 60 ps budget).`
+          : !matchOk
+          ? '⚠️ Match all 3 parasitic formats: WLM (.lib) → Logical Synth, .tlup/.captable → Physical Synth, .spef → Post-Route STA.'
+          : `⚠️ Wire RC delay (${wireRcDelayPs} ps) exceeds 60 ps! Promote to Metal 2/4 or buffer down fanout.`;
         break;
       }
       case 'syn-9': {
-        const rulesCount = Object.values(appliedRules).filter(Boolean).length;
-        labScorePassed = rulesCount >= 2;
-        customFeedback = labScorePassed
-          ? '⚡ Boolean optimization verified! Constant folding and common subexpression elimination reduced literal count by 75%!'
-          : '⚠️ Activate at least 2 Boolean optimization rules to minimize the logic network.';
+        const periodOk = clockPeriod <= 4.0;
+        const uncOk = clockUncertainty >= 0.2;
+        const inOk = inputDelay <= 1.5;
+        const budgetOk = parseFloat(sdcInternalBudget) >= 2.0;
+        labPassed = periodOk && uncOk && inOk && budgetOk;
+        feedback = labPassed
+          ? `⏱️ SDC Timing Budget Certified! Period ${clockPeriod} ns, Uncertainty ${clockUncertainty} ns, Input Delay ${inputDelay} ns → ${sdcInternalBudget} ns internal combinational window!`
+          : '⚠️ Check constraints: Clock Period <= 4.0 ns (250+ MHz), Uncertainty >= 0.20 ns, Input Delay <= 1.5 ns, and Internal Budget >= 2.00 ns.';
         break;
       }
       case 'syn-10': {
-        labScorePassed = latchFixed;
-        customFeedback = labScorePassed
-          ? '🛡️ Latch hazard eliminated! Default assignment added; synthesized clean combinational multiplexer with zero transparent latches.'
-          : '⚠️ Unintended latch detected! Click "Apply Default Assignment Fix" to eliminate the latch hazard.';
+        labPassed = upfIsoEnabled && upfLsEnabled;
+        feedback = labPassed
+          ? '🔋 UPF Power Crossing Secured! Isolation Cell clamps floating sleep nets and Level Shifter translates 0.8V → 1.2V safely.'
+          : '⚠️ Enable BOTH Isolation (`set_isolation`) and Level Shifter (`set_level_shifter`) to protect the 0.8V → 1.2V crossing!';
         break;
       }
       case 'syn-11': {
-        labScorePassed = mappedComplexCell;
-        customFeedback = labScorePassed
-          ? '🧱 Technology mapping verified! Replaced discrete gates with AOI21 cell, slashing silicon area by 50% and stage delay by 53 ps.'
-          : '⚠️ Technology mapping incomplete! Click "Map to AOI21 Standard Cell" to optimize logic covering.';
+        const pickedBackend = backendAudit.gds && backendAudit.cdl && backendAudit.drc && backendAudit.map;
+        const excludedSyn = !backendAudit.lib && !backendAudit.sdc;
+        labPassed = pickedBackend && excludedSyn;
+        feedback = labPassed
+          ? '🗺️ PDK Audit Complete! You separated Backend/Signoff files (.gds, .cdl, .drc, .map) from Synthesis inputs (.lib, .sdc).'
+          : '⚠️ Select ONLY the 4 Backend/Signoff files (.gds, .cdl, .drc, .map) and leave .lib/.sdc unchecked.';
         break;
       }
       case 'syn-12': {
-        labScorePassed = pathSlackPs >= 0 && leakagePowerUw <= 150;
-        customFeedback = labScorePassed
-          ? `⚖️ PPA balance achieved! Timing slack is +${pathSlackPs} ps (WNS >= 0) and leakage power is ${leakagePowerUw} µW within budget!`
-          : `⚠️ PPA violation! Slack is ${pathSlackPs} ps and leakage is ${leakagePowerUw} µW. Adjust stage Multi-Vt flavors to balance timing and power.`;
+        labPassed = tclTargetSet && tclSdcBeforeCompile && mappedComplexCell;
+        feedback = labPassed
+          ? '⚙️ `run_synth.tcl` & Tech Mapping Verified! `target_library` linked, `.sdc` loaded pre-compile, and logic mapped to compact `AOI21_X1`.'
+          : '⚠️ Complete all 3 steps: link `target_library`, load `.sdc` before `compile_ultra`, and map to `AOI21_X1`.';
         break;
       }
       case 'syn-13': {
-        labScorePassed = parseFloat(staSlackNs) >= 0;
-        customFeedback = labScorePassed
-          ? `📈 Timing closure certified! Buffer ${bufferSize} achieved setup slack of +${staSlackNs} ns (WNS >= 0).`
-          : `⚠️ Timing violation! Slack is ${staSlackNs} ns (negative). Upsize the buffer to BUF_X2 or BUF_X4 to achieve positive slack.`;
+        const timingOk = parseFloat(staSlackNs) >= 0;
+        const exportsOk = handoffExports.netlist && handoffExports.sdf;
+        labPassed = timingOk && exportsOk;
+        feedback = labPassed
+          ? `📦 Synthesis Outputs Verified! Slack = +${staSlackNs} ns (WNS >= 0), with _synth.v and .sdf exported cleanly.`
+          : !timingOk
+          ? `⚠️ ` + `timing.rpt still shows negative slack (${staSlackNs} ns)! Upsize buffer to BUF_X2 or BUF_X4.`
+          : '⚠️ Check both output files (`chip_synth.v` and `chip_synth.sdf`) to complete the deliverable bundle!';
         break;
       }
       case 'syn-14': {
-        labScorePassed = scanEnabled && qorReviewed;
-        customFeedback = labScorePassed
-          ? '🏆 Synthesis Capstone Certified! 100% scan chain stitching complete, WNS >= 0 ps, and gate-level netlist exported to Floorplanning!'
-          : '⚠️ Complete both checklist items: Enable DFT Scan Chains and Review QoR Signoff Reports.';
+        labPassed = capstoneInputsChecked && scanEnabled && qorReviewed;
+        feedback = labPassed
+          ? '🏆 SILICON FOUNDRY CAPSTONE CERTIFIED! PDK, File Ecosystem, DFT Scan (.scandef), and Floorplan Handoff (_synth.v + _mapped.sdc + .sdf) approved!'
+          : '⚠️ Complete all 3 Capstone Signoff steps below before final certification.';
         break;
       }
       default:
-        labScorePassed = true;
-        customFeedback = 'Challenge completed successfully!';
+        labPassed = true;
+        feedback = 'Challenge verified!';
     }
 
     const quizScore = quizResults.correctCount;
     const allQuizCorrect = quizResults.allCorrect;
-    const passed = labScorePassed && (quizResults.totalCount === 0 || allQuizCorrect);
+    const passed = labPassed && (quizResults.totalCount === 0 || allQuizCorrect);
 
     const maxScore = levelData.xpReward || 40;
-    const score = passed
-      ? maxScore
-      : Math.round(maxScore * (labScorePassed ? 0.7 : 0.4));
-    const stars = passed ? 3 : labScorePassed ? 2 : 1;
+    const score = passed ? maxScore : Math.round(maxScore * (labPassed ? 0.7 : 0.4));
+    const stars = passed ? 3 : labPassed ? 2 : 1;
 
     const result = {
       passed,
       score,
       stars,
-      feedback: customFeedback,
+      feedback: !labPassed
+        ? feedback
+        : !allQuizCorrect
+        ? `${feedback} (Also answer all Part C Knowledge Check questions correctly for full 3-star completion!)`
+        : feedback,
       designData: {
         levelId: levelData.id,
-        labSolved: labScorePassed,
+        labSolved: labPassed,
         quizScore: `${quizScore}/${quizResults.totalCount}`,
       },
     };
@@ -333,14 +424,14 @@ export default function SynthesisLevelChallenge({
           className={`syn-tab-btn ${activeTab === 'explorer' ? 'syn-tab-btn--active' : ''}`}
           onClick={() => setActiveTab('explorer')}
         >
-          🔬 Part A: Foundry Explorer
+          🔬 Part A: File &amp; PDK Explorer
         </button>
         <button
           type="button"
           className={`syn-tab-btn ${activeTab === 'lab' ? 'syn-tab-btn--active' : ''}`}
           onClick={() => setActiveTab('lab')}
         >
-          ⚡ Part B: Interactive Lab Challenge
+          ⚡ Part B: Interactive Lab
         </button>
         <button
           type="button"
@@ -351,7 +442,9 @@ export default function SynthesisLevelChallenge({
         </button>
       </div>
 
-      {/* ─── TAB 1: FOUNDRY EXPLORER ────────────────────────────────────────── */}
+      {/* ═══════════════════════════════════════════════════════════════════════
+          TAB 1: FOUNDRY & FILE EXPLORER (PART A)
+         ═══════════════════════════════════════════════════════════════════════ */}
       {activeTab === 'explorer' && (
         <div className="syn-tab-pane">
           <div className="syn-card">
@@ -359,43 +452,33 @@ export default function SynthesisLevelChallenge({
               <span className="syn-card__icon">🔬</span>
               <div>
                 <h3 className="syn-card__title">
-                  {levelData.explorerData?.title || 'Foundry Interactive Explorer'}
+                  {levelData.explorerData?.title || 'Foundry File & PDK Explorer'}
                 </h3>
                 <p className="syn-card__sub">
-                  Interact with the live engineering models below to visualize how synthesis operates on this level's concepts:
+                  Inspect real foundry files, formats, and synthesis interactions below:
                 </p>
               </div>
             </div>
 
             {/* Beginner Analogy & Pro-Tip Callout */}
             {levelData.conceptExplanation?.beginnerAnalogy && (
-              <div
-                className="syn-beginner-callout"
-                style={{
-                  background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.08) 0%, rgba(129, 140, 248, 0.05) 100%)',
-                  border: '1px solid rgba(56, 189, 248, 0.3)',
-                  borderLeft: '4px solid #38bdf8',
-                  borderRadius: '10px',
-                  padding: '1rem 1.25rem',
-                  marginBottom: '1.25rem',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#38bdf8', fontWeight: 700, fontSize: '0.95rem', marginBottom: '0.4rem' }}>
+              <div className="syn-beginner-callout">
+                <div className="syn-beginner-callout__title">
                   <span>💡</span> Everyday Beginner Analogy
                 </div>
-                <p style={{ margin: 0, color: '#e2e8f0', fontSize: '0.9rem', lineHeight: 1.6 }}>
-                  {levelData.conceptExplanation.beginnerAnalogy}
+                <p className="syn-beginner-callout__text">
+                  <FormattedText text={levelData.conceptExplanation.beginnerAnalogy} />
                 </p>
                 {levelData.conceptExplanation.beginnerTip && (
-                  <div style={{ marginTop: '0.65rem', paddingTop: '0.65rem', borderTop: '1px dashed rgba(56, 189, 248, 0.25)', display: 'flex', alignItems: 'flex-start', gap: '0.4rem', color: '#cbd5e1', fontSize: '0.85rem' }}>
+                  <div className="syn-beginner-callout__tip">
                     <span style={{ color: '#f59e0b', fontWeight: 700 }}>✨ Pro-Tip:</span>
-                    <span>{levelData.conceptExplanation.beginnerTip}</span>
+                    <span><FormattedText text={levelData.conceptExplanation.beginnerTip} /></span>
                   </div>
                 )}
               </div>
             )}
 
-            {/* Level 1: Synthesis Pipeline Stepper */}
+            {/* syn-1: 4-Stage File Ecosystem Stepper */}
             {levelData.id === 'syn-1' && (
               <div className="syn-pipeline-view">
                 <div className="syn-pipeline-stepper">
@@ -406,19 +489,16 @@ export default function SynthesisLevelChallenge({
                       className={`syn-pipeline-step ${activeStageIdx === idx ? 'syn-pipeline-step--active' : ''}`}
                       onClick={() => setActiveStageIdx(idx)}
                     >
-                      <span className="syn-pipeline-step__num">{idx}</span>
+                      <span className="syn-pipeline-step__num">{idx + 1}</span>
                       <span className="syn-pipeline-step__icon">{stage.icon}</span>
-                      <span className="syn-pipeline-step__name">{stage.name.split(':')[1] || stage.name}</span>
+                      <span className="syn-pipeline-step__name">{stage.name.replace(/^\d+\.\s*/, '')}</span>
                     </button>
                   ))}
                 </div>
-
                 {levelData.explorerData.stages[activeStageIdx] && (
                   <div className="syn-stage-details">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.5rem' }}>
-                      <span className="badge badge--available">
-                        {levelData.explorerData.stages[activeStageIdx].badge}
-                      </span>
+                      <span className="badge badge--available">{levelData.explorerData.stages[activeStageIdx].badge}</span>
                       <strong>{levelData.explorerData.stages[activeStageIdx].name}</strong>
                     </div>
                     <p style={{ color: '#cbd5e1', fontSize: '0.88rem', margin: '0 0 0.75rem' }}>
@@ -426,9 +506,7 @@ export default function SynthesisLevelChallenge({
                     </p>
                     <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                       {levelData.explorerData.stages[activeStageIdx].items.map((it, i) => (
-                        <span key={i} className="syn-chip">
-                          ✓ {it}
-                        </span>
+                        <span key={i} className="syn-chip">📄 {it}</span>
                       ))}
                     </div>
                   </div>
@@ -436,87 +514,181 @@ export default function SynthesisLevelChallenge({
               </div>
             )}
 
-            {/* Level 2: PDK Vault Files */}
+            {/* syn-2: Interactive PDK Folder Explorer */}
             {levelData.id === 'syn-2' && (
-              <div className="syn-vault-grid">
-                {levelData.explorerData.items.map((item) => (
-                  <div key={item.id} className="syn-vault-item">
-                    <div className="syn-vault-item__header">
-                      <span className="syn-chip">{item.type}</span>
+              <div className="syn-file-browser">
+                <div className="syn-file-tabs">
+                  {levelData.explorerData.folders.map((folder, idx) => (
+                    <button
+                      key={folder.id}
+                      type="button"
+                      className={`syn-file-tab ${activePdkFolderIdx === idx ? 'syn-file-tab--active' : ''}`}
+                      onClick={() => setActivePdkFolderIdx(idx)}
+                    >
+                      📁 {folder.path}
+                    </button>
+                  ))}
+                </div>
+                {levelData.explorerData.folders[activePdkFolderIdx] && (
+                  <div className="syn-stage-details">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                      <strong style={{ color: '#38bdf8' }}>
+                        {levelData.explorerData.folders[activePdkFolderIdx].path}
+                        {levelData.explorerData.folders[activePdkFolderIdx].file}
+                      </strong>
+                      <span className="syn-chip">
+                        Synthesis Reads? {levelData.explorerData.folders[activePdkFolderIdx].usedBySynthesis}
+                      </span>
                     </div>
-                    <strong style={{ display: 'block', color: '#f8fafc', margin: '0.35rem 0' }}>
-                      {item.name}
-                    </strong>
-                    <p style={{ fontSize: '0.8rem', color: '#94a3b8', margin: 0 }}>
-                      {item.desc}
+                    <p style={{ color: '#cbd5e1', fontSize: '0.88rem', margin: '0 0 0.5rem' }}>
+                      {levelData.explorerData.folders[activePdkFolderIdx].desc}
                     </p>
+                    <div style={{ fontSize: '0.8rem', color: '#f59e0b', fontWeight: 700 }}>
+                      Primary Stage: {levelData.explorerData.folders[activePdkFolderIdx].stage}
+                    </div>
                   </div>
-                ))}
+                )}
               </div>
             )}
 
-            {/* Level 3: Drive Strength Scaling */}
+            {/* syn-3: RTL (.v) vs Testbench (_tb.v) vs filelist.f */}
             {levelData.id === 'syn-3' && (
-              <div className="syn-drive-explorer">
-                <div style={{ marginBottom: '1rem' }}>
-                  <label style={{ fontSize: '0.86rem', color: '#cbd5e1', display: 'block', marginBottom: '0.4rem' }}>
-                    Select Inverter Drive Strength Variant:
-                  </label>
-                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                    {['INV_X1', 'INV_X2', 'INV_X4', 'INV_X8'].map((variant) => (
-                      <button
-                        key={variant}
-                        type="button"
-                        className={`btn ${selectedDrive === variant ? 'btn--primary' : 'btn--secondary'} btn--sm`}
-                        onClick={() => setSelectedDrive(variant)}
-                      >
-                        {variant}
-                      </button>
-                    ))}
+              <div className="syn-file-browser">
+                <div className="syn-file-tabs">
+                  {levelData.explorerData.files.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      className={`syn-file-tab ${activeRtlTab === f.id ? 'syn-file-tab--active' : ''}`}
+                      onClick={() => setActiveRtlTab(f.id)}
+                    >
+                      📄 {f.name}
+                    </button>
+                  ))}
+                </div>
+                {(() => {
+                  const fileObj = levelData.explorerData.files.find((f) => f.id === activeRtlTab) || levelData.explorerData.files[0];
+                  return (
+                    <div className="syn-stage-details">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                        <strong>{fileObj.name}</strong>
+                        <span className="syn-chip" style={{ color: fileObj.accepted ? '#10b981' : '#f43f5e' }}>
+                          {fileObj.badge}
+                        </span>
+                      </div>
+                      <pre className="syn-code-preview">{fileObj.code}</pre>
+                      <p style={{ color: '#cbd5e1', fontSize: '0.85rem', margin: 0 }}>{fileObj.note}</p>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
+            {/* syn-4: SPICE & PVT Corner Explorer */}
+            {levelData.id === 'syn-4' && (
+              <div>
+                <pre className="syn-code-preview">{levelData.explorerData.spiceSnippet}</pre>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.75rem', marginTop: '0.75rem' }}>
+                  <div className="syn-stat-box">
+                    <span className="syn-stat-box__lbl">Process Corner</span>
+                    <div style={{ display: 'flex', gap: '0.35rem', marginTop: '0.25rem' }}>
+                      {['SS', 'TT', 'FF'].map((p) => (
+                        <button
+                          key={p}
+                          type="button"
+                          className={`btn btn--sm ${pvtCorner.process === p ? 'btn--primary' : 'btn--secondary'}`}
+                          onClick={() => setPvtCorner((prev) => ({ ...prev, process: p }))}
+                        >
+                          {p}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="syn-stat-box">
+                    <span className="syn-stat-box__lbl">Supply Voltage</span>
+                    <div style={{ display: 'flex', gap: '0.35rem', marginTop: '0.25rem' }}>
+                      {['0.90', '1.08', '1.20'].map((v) => (
+                        <button
+                          key={v}
+                          type="button"
+                          className={`btn btn--sm ${pvtCorner.voltage === v ? 'btn--primary' : 'btn--secondary'}`}
+                          onClick={() => setPvtCorner((prev) => ({ ...prev, voltage: v }))}
+                        >
+                          {v}V
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="syn-stat-box">
+                    <span className="syn-stat-box__lbl">Temperature</span>
+                    <div style={{ display: 'flex', gap: '0.35rem', marginTop: '0.25rem' }}>
+                      {['-40', '25', '125'].map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          className={`btn btn--sm ${pvtCorner.temp === t ? 'btn--primary' : 'btn--secondary'}`}
+                          onClick={() => setPvtCorner((prev) => ({ ...prev, temp: t }))}
+                        >
+                          {t}°C
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
-
-                <div style={{ marginBottom: '1rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', color: '#cbd5e1' }}>
-                    <span>Output Load Capacitance (Cload):</span>
-                    <strong style={{ color: '#38bdf8' }}>{customLoadCap} fF</strong>
-                  </div>
-                  <input
-                    type="range"
-                    min="5"
-                    max="60"
-                    value={customLoadCap}
-                    onChange={(e) => setCustomLoadCap(Number(e.target.value))}
-                    style={{ width: '100%', accentColor: '#38bdf8' }}
-                  />
-                </div>
-
                 <div className="syn-stat-grid">
                   <div className="syn-stat-box">
-                    <span className="syn-stat-box__lbl">Transistor Area</span>
-                    <span className="syn-stat-box__val">{currentDrive.area} µm²</span>
-                  </div>
-                  <div className="syn-stat-box">
-                    <span className="syn-stat-box__lbl">Input Pin Cap</span>
-                    <span className="syn-stat-box__val">{currentDrive.capIn} fF</span>
-                  </div>
-                  <div className="syn-stat-box">
-                    <span className="syn-stat-box__lbl">Output Transition Delay</span>
-                    <span className="syn-stat-box__val" style={{ color: computedDelayPs <= 35 ? '#10b981' : '#f59e0b' }}>
-                      {computedDelayPs} ps
+                    <span className="syn-stat-box__lbl">Generated Liberty Filename</span>
+                    <span className="syn-stat-box__val" style={{ fontSize: '0.95rem', color: '#38bdf8', fontFamily: 'monospace' }}>
+                      sc_{pvtCorner.process.toLowerCase()}_{pvtCorner.voltage}v_{pvtCorner.temp}c.lib
                     </span>
+                  </div>
+                  <div className="syn-stat-box">
+                    <span className="syn-stat-box__lbl">SPICE-Characterized Gate Delay</span>
+                    <span className="syn-stat-box__val" style={{ color: '#fbbf24' }}>{pvtDelayPs} ps</span>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* Level 4: NLDM 2D Table */}
-            {levelData.id === 'syn-4' && (
-              <div className="syn-nldm-explorer">
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+            {/* syn-5: 5 Views of One Standard Cell */}
+            {levelData.id === 'syn-5' && (
+              <div className="syn-file-browser">
+                <div className="syn-file-tabs">
+                  {levelData.explorerData.views.map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      className={`syn-file-tab ${activeCellViewId === v.id ? 'syn-file-tab--active' : ''}`}
+                      onClick={() => setActiveCellViewId(v.id)}
+                    >
+                      {v.ext}
+                    </button>
+                  ))}
+                </div>
+                {(() => {
+                  const viewObj = levelData.explorerData.views.find((v) => v.id === activeCellViewId) || levelData.explorerData.views[0];
+                  return (
+                    <div className="syn-stage-details">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                        <strong style={{ color: '#38bdf8' }}>{viewObj.ext}</strong>
+                        <span className="syn-chip">Used by: {viewObj.consumer}</span>
+                      </div>
+                      <pre className="syn-code-preview">{viewObj.snippet}</pre>
+                      <p style={{ color: '#cbd5e1', fontSize: '0.85rem', margin: 0 }}>{viewObj.role}</p>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
+            {/* syn-6: Liberty (.lib) Syntax + Live 2D NLDM Table */}
+            {levelData.id === 'syn-6' && (
+              <div>
+                <pre className="syn-code-preview">{levelData.explorerData.libSnippet}</pre>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '0.75rem' }}>
                   <div>
-                    <label style={{ fontSize: '0.84rem', color: '#cbd5e1', display: 'block', marginBottom: '0.25rem' }}>
-                      Input Transition Slew: <strong style={{ color: '#38bdf8' }}>{selectedSlew} ps</strong>
+                    <label style={{ fontSize: '0.84rem', color: '#cbd5e1', display: 'block' }}>
+                      index_1 Input Slew: <strong style={{ color: '#38bdf8' }}>{selectedSlew} ps</strong>
                     </label>
                     <input
                       type="range"
@@ -529,8 +701,8 @@ export default function SynthesisLevelChallenge({
                     />
                   </div>
                   <div>
-                    <label style={{ fontSize: '0.84rem', color: '#cbd5e1', display: 'block', marginBottom: '0.25rem' }}>
-                      Load Capacitance: <strong style={{ color: '#38bdf8' }}>{selectedCap} fF</strong>
+                    <label style={{ fontSize: '0.84rem', color: '#cbd5e1', display: 'block' }}>
+                      index_2 Load Cap (Cload): <strong style={{ color: '#38bdf8' }}>{selectedCap} fF</strong>
                     </label>
                     <input
                       type="range"
@@ -543,193 +715,99 @@ export default function SynthesisLevelChallenge({
                     />
                   </div>
                 </div>
-
                 <div className="syn-stat-grid">
                   <div className="syn-stat-box">
-                    <span className="syn-stat-box__lbl">2D Interpolated Propagation Delay</span>
+                    <span className="syn-stat-box__lbl">Interpolated Propagation Delay</span>
                     <span className="syn-stat-box__val" style={{ color: '#38bdf8' }}>{nldmDelay} ps</span>
                   </div>
                   <div className="syn-stat-box">
-                    <span className="syn-stat-box__lbl">Timing Model Type</span>
-                    <span className="syn-stat-box__val" style={{ fontSize: '1rem', color: '#a78bfa' }}>
-                      Non-Linear Delay Model (NLDM)
-                    </span>
+                    <span className="syn-stat-box__lbl">Binary Synopsys Equivalent</span>
+                    <span className="syn-stat-box__val" style={{ color: '#a78bfa', fontSize: '1rem' }}>.lib → compiled .db</span>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* General Explorer for other levels */}
-            {!['syn-1', 'syn-2', 'syn-3', 'syn-4'].includes(levelData.id) && (
-              <div className="syn-generic-explorer">
-                <div className="syn-callout">
-                  <strong>🎯 Engineering Focus:</strong> {levelData.topic}
+            {/* syn-7: Tech LEF vs Cell LEF */}
+            {levelData.id === 'syn-7' && (
+              <div className="syn-file-browser">
+                <div className="syn-file-tabs">
+                  <button
+                    type="button"
+                    className={`syn-file-tab ${activeLefTab === 'tech' ? 'syn-file-tab--active' : ''}`}
+                    onClick={() => setActiveLefTab('tech')}
+                  >
+                    1. tech.lef (Load First — PDK Metal Stack)
+                  </button>
+                  <button
+                    type="button"
+                    className={`syn-file-tab ${activeLefTab === 'cell' ? 'syn-file-tab--active' : ''}`}
+                    onClick={() => setActiveLefTab('cell')}
+                  >
+                    2. cells.lef (Load Second — Gate Macros)
+                  </button>
                 </div>
-                <p style={{ color: '#cbd5e1', fontSize: '0.9rem', lineHeight: 1.6, margin: '0.75rem 0' }}>
-                  {levelData.conceptExplanation?.summary}
-                </p>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem', marginTop: '1rem' }}>
-                  {levelData.conceptExplanation?.keyConcepts.map((kc, i) => (
-                    <div key={i} className="syn-concept-box">
-                      <span style={{ color: '#f59e0b', marginRight: '0.35rem' }}>⚡</span>
-                      <span>{kc}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div style={{ marginTop: '1.25rem', textAlign: 'right' }}>
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={() => setActiveTab('lab')}
-              >
-                Proceed to Part B: Lab Challenge →
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ─── TAB 2: INTERACTIVE LAB CHALLENGE ─────────────────────────────────── */}
-      {activeTab === 'lab' && (
-        <div className="syn-tab-pane">
-          <div className="syn-card">
-            <div className="syn-card__header">
-              <span className="syn-card__icon">⚡</span>
-              <div>
-                <h3 className="syn-card__title">Hands-On Synthesis Mission</h3>
-                <p className="syn-card__sub">{levelData.labData?.instructions}</p>
-              </div>
-            </div>
-
-            <div className="syn-lab-objective">
-              <strong>🎯 Target Goal:</strong> {levelData.labData?.targetGoal}
-            </div>
-
-            {/* Technical SVG Figure / Schematic */}
-            <SynthesisDiagram
-              levelId={levelData.id}
-              state={{
-                selectedDrive,
-                customLoadCap,
-                selectedSlew,
-                selectedCap,
-                pinOffset,
-                clockPeriod,
-                clockUncertainty,
-                inputDelay,
-                outputDelay,
-                latchFixed,
-                mappedComplexCell,
-                stageVt,
-                bufferSize,
-                scanEnabled,
-              }}
-            />
-
-            {/* Level 1 Lab: Synthesis Pipeline Inputs */}
-            {levelData.id === 'syn-1' && (
-              <div className="syn-lab-content">
-                <p style={{ fontSize: '0.88rem', color: '#cbd5e1', marginBottom: '0.75rem' }}>
-                  Check off the three required inputs to feed into the synthesis compiler:
-                </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                  <label className="syn-check-label">
-                    <input
-                      type="checkbox"
-                      checked={pipelineInputs.rtl}
-                      onChange={(e) => setPipelineInputs((p) => ({ ...p, rtl: e.target.checked }))}
-                    />
-                    <span><strong>Synthesizable RTL (.v):</strong> Hardware behavioral description</span>
-                  </label>
-                  <label className="syn-check-label">
-                    <input
-                      type="checkbox"
-                      checked={pipelineInputs.lib}
-                      onChange={(e) => setPipelineInputs((p) => ({ ...p, lib: e.target.checked }))}
-                    />
-                    <span><strong>Liberty Target Cell Library (.lib):</strong> Foundry timing &amp; power tables</span>
-                  </label>
-                  <label className="syn-check-label">
-                    <input
-                      type="checkbox"
-                      checked={pipelineInputs.sdc}
-                      onChange={(e) => setPipelineInputs((p) => ({ ...p, sdc: e.target.checked }))}
-                    />
-                    <span><strong>Design Constraints (.sdc):</strong> Clock frequency and timing budgets</span>
-                  </label>
+                <div className="syn-stage-details">
+                  <pre className="syn-code-preview">
+                    {activeLefTab === 'tech' ? levelData.explorerData.techLef : levelData.explorerData.cellLef}
+                  </pre>
+                  <p style={{ color: '#cbd5e1', fontSize: '0.85rem', margin: 0 }}>
+                    {activeLefTab === 'tech'
+                      ? 'Tech LEF defines manufacturing layer rules (`PITCH`, `WIDTH`, `DIRECTION`) and placement `SITE` rows.'
+                      : 'Cell LEF gives each gate a black-box boundary (`SIZE`), `PIN` access shapes, and internal routing keep-outs (`OBS`).'}
+                  </p>
                 </div>
               </div>
             )}
 
-            {/* Level 3 Lab: Drive strength buffer selection */}
-            {levelData.id === 'syn-3' && (
-              <div className="syn-lab-content">
-                <p style={{ fontSize: '0.88rem', color: '#cbd5e1' }}>
-                  Target: Drive a <strong>35 fF</strong> capacitive clock load with <strong>transition delay &lt;= 30 ps</strong> while keeping cell area under <strong>6.0 µm²</strong>.
-                </p>
-                <div style={{ display: 'flex', gap: '0.5rem', margin: '0.75rem 0' }}>
-                  {['INV_X1', 'INV_X2', 'INV_X4', 'INV_X8'].map((v) => (
+            {/* syn-8: Parasitic Progression Viewer */}
+            {levelData.id === 'syn-8' && (
+              <div className="syn-file-browser">
+                <div className="syn-file-tabs">
+                  {levelData.explorerData.files.map((f) => (
                     <button
-                      key={v}
+                      key={f.id}
                       type="button"
-                      className={`btn ${selectedDrive === v ? 'btn--primary' : 'btn--secondary'} btn--sm`}
-                      onClick={() => { setSelectedDrive(v); setCustomLoadCap(35); }}
+                      className={`syn-file-tab ${activeParasiticTab === f.id ? 'syn-file-tab--active' : ''}`}
+                      onClick={() => setActiveParasiticTab(f.id)}
                     >
-                      {v} ({driveData[v].area} µm²)
+                      {f.name}
                     </button>
                   ))}
                 </div>
-                <div className="syn-stat-box" style={{ background: '#0b1329' }}>
-                  <span>Result with {selectedDrive} under 35 fF load:</span>
-                  <strong style={{ color: computedDelayPs <= 30 ? '#10b981' : '#f59e0b', fontSize: '1.2rem' }}>
-                    Delay = {computedDelayPs} ps (Target: &lt;= 30 ps)
-                  </strong>
-                </div>
+                {(() => {
+                  const pObj = levelData.explorerData.files.find((f) => f.id === activeParasiticTab) || levelData.explorerData.files[0];
+                  return (
+                    <div className="syn-stage-details">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.5rem' }}>
+                        <strong style={{ color: '#38bdf8' }}>{pObj.stage}</strong>
+                        <span className="syn-chip">Accuracy: {pObj.accuracy}</span>
+                      </div>
+                      <pre className="syn-code-preview">{pObj.snippet}</pre>
+                    </div>
+                  );
+                })()}
               </div>
             )}
 
-            {/* Level 5 Lab: LEF pin snap */}
-            {levelData.id === 'syn-5' && (
-              <div className="syn-lab-content">
-                <p style={{ fontSize: '0.88rem', color: '#cbd5e1' }}>
-                  The input pin <code>A</code> currently has an illegal off-grid offset of <strong>{pinOffset.toFixed(2)} µm</strong>. Snap the pin to the legal routing grid track (0.00 µm):
-                </p>
-                <input
-                  type="range"
-                  min="-0.10"
-                  max="0.10"
-                  step="0.01"
-                  value={pinOffset}
-                  onChange={(e) => setPinOffset(Number(e.target.value))}
-                  style={{ width: '100%', accentColor: '#10b981', margin: '0.5rem 0' }}
-                />
-                <div style={{ textAlign: 'center', fontWeight: 700, color: Math.abs(pinOffset) < 0.01 ? '#10b981' : '#f59e0b' }}>
-                  {Math.abs(pinOffset) < 0.01 ? '✓ Legal Grid Alignment: 0.00 µm' : `Current Offset: ${pinOffset.toFixed(2)} µm (Illegal)`}
-                </div>
-              </div>
-            )}
-
-            {/* Level 6 Lab: SDC clock builder */}
-            {levelData.id === 'syn-6' && (
-              <div className="syn-lab-content">
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            {/* syn-9: Live SDC Script Builder */}
+            {levelData.id === 'syn-9' && (
+              <div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem' }}>
                   <div>
-                    <label style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>Clock Period (ns): {clockPeriod} ns</label>
+                    <label style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>Clock Period: {clockPeriod} ns</label>
                     <input
                       type="range"
-                      min="1.0"
-                      max="5.0"
-                      step="0.1"
+                      min="2.0"
+                      max="6.0"
+                      step="0.2"
                       value={clockPeriod}
                       onChange={(e) => setClockPeriod(Number(e.target.value))}
                       style={{ width: '100%', accentColor: '#38bdf8' }}
                     />
                   </div>
                   <div>
-                    <label style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>Clock Uncertainty (ns): {clockUncertainty} ns</label>
+                    <label style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>Uncertainty: {clockUncertainty} ns</label>
                     <input
                       type="range"
                       min="0.05"
@@ -740,46 +818,539 @@ export default function SynthesisLevelChallenge({
                       style={{ width: '100%', accentColor: '#38bdf8' }}
                     />
                   </div>
+                  <div>
+                    <label style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>Input Delay: {inputDelay} ns</label>
+                    <input
+                      type="range"
+                      min="0.5"
+                      max="3.0"
+                      step="0.1"
+                      value={inputDelay}
+                      onChange={(e) => setInputDelay(Number(e.target.value))}
+                      style={{ width: '100%', accentColor: '#38bdf8' }}
+                    />
+                  </div>
                 </div>
-                <div className="syn-stat-box" style={{ marginTop: '0.75rem', background: '#0b1329' }}>
-                  <span>Effective Combinational Logic Budget:</span>
-                  <strong style={{ color: '#38bdf8', fontSize: '1.2rem' }}>{effectiveWindow} ns</strong>
+                <pre className="syn-code-preview">
+{`# Generated design.sdc
+create_clock -name sys_clk -period ${clockPeriod.toFixed(2)} [get_ports clk]
+set_clock_uncertainty ${clockUncertainty.toFixed(2)} [get_clocks sys_clk]
+set_input_delay  -clock sys_clk ${inputDelay.toFixed(2)} [all_inputs]
+set_output_delay -clock sys_clk ${outputDelay.toFixed(2)} [all_outputs]
+set_max_transition 0.25 [current_design]`}
+                </pre>
+              </div>
+            )}
+
+            {/* syn-10: UPF Viewer */}
+            {levelData.id === 'syn-10' && (
+              <div>
+                <pre className="syn-code-preview">{levelData.explorerData.upfSnippet}</pre>
+                <div className="syn-stat-grid">
+                  <div className="syn-stat-box">
+                    <span className="syn-stat-box__lbl">Isolation Cell (`ISO`)</span>
+                    <span style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>Clamps sleeping domain outputs to `0` or `1` so `X` never corrupts Always-On logic.</span>
+                  </div>
+                  <div className="syn-stat-box">
+                    <span className="syn-stat-box__lbl">Level Shifter (`LS`)</span>
+                    <span style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>Translates `0.8V` signals cleanly to `1.2V` across multi-voltage boundaries.</span>
+                  </div>
                 </div>
               </div>
             )}
 
-            {/* Level 10 Lab: Latch elimination */}
+            {/* syn-11: Backend PDK File Matrix */}
+            {levelData.id === 'syn-11' && (
+              <div className="syn-file-browser">
+                <div className="syn-file-tabs">
+                  {levelData.explorerData.files.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      className={`syn-file-tab ${activeBackendTab === f.id ? 'syn-file-tab--active' : ''}`}
+                      onClick={() => setActiveBackendTab(f.id)}
+                    >
+                      {f.ext}
+                    </button>
+                  ))}
+                </div>
+                {(() => {
+                  const bObj = levelData.explorerData.files.find((f) => f.id === activeBackendTab) || levelData.explorerData.files[0];
+                  return (
+                    <div className="syn-stage-details">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.5rem' }}>
+                        <strong style={{ color: '#fbbf24' }}>{bObj.format} · Consumer: {bObj.consumer}</strong>
+                        <span className="syn-chip" style={{ color: '#f87171' }}>Synthesis? {bObj.synthesisUses}</span>
+                      </div>
+                      <pre className="syn-code-preview">{bObj.snippet}</pre>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
+            {/* syn-12: Tcl Run Script Stepper */}
+            {levelData.id === 'syn-12' && (
+              <div className="syn-pipeline-view">
+                <div className="syn-pipeline-stepper">
+                  {levelData.explorerData.steps.map((s, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      className={`syn-pipeline-step ${activeTclIdx === idx ? 'syn-pipeline-step--active' : ''}`}
+                      onClick={() => setActiveTclIdx(idx)}
+                    >
+                      <span className="syn-pipeline-step__num">{idx + 1}</span>
+                      <span className="syn-pipeline-step__name">{s.phase.replace(/^\d+\.\s*/, '')}</span>
+                    </button>
+                  ))}
+                </div>
+                {levelData.explorerData.steps[activeTclIdx] && (
+                  <div className="syn-stage-details">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
+                      <strong style={{ color: '#38bdf8' }}>{levelData.explorerData.steps[activeTclIdx].phase}</strong>
+                      <span className="syn-chip">Files: {levelData.explorerData.steps[activeTclIdx].filesLoaded}</span>
+                    </div>
+                    <pre className="syn-code-preview">{levelData.explorerData.steps[activeTclIdx].cmd}</pre>
+                    <p style={{ color: '#cbd5e1', fontSize: '0.85rem', margin: 0 }}>{levelData.explorerData.steps[activeTclIdx].effect}</p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* syn-13: Output Bundle Inspector */}
+            {levelData.id === 'syn-13' && (
+              <div className="syn-file-browser">
+                <div className="syn-file-tabs">
+                  {levelData.explorerData.outputs.map((out) => (
+                    <button
+                      key={out.id}
+                      type="button"
+                      className={`syn-file-tab ${activeOutputTab === out.id ? 'syn-file-tab--active' : ''}`}
+                      onClick={() => setActiveOutputTab(out.id)}
+                    >
+                      📦 {out.file}
+                    </button>
+                  ))}
+                </div>
+                {(() => {
+                  const oObj = levelData.explorerData.outputs.find((o) => o.id === activeOutputTab) || levelData.explorerData.outputs[0];
+                  return (
+                    <div className="syn-stage-details">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', marginBottom: '0.5rem' }}>
+                        <strong style={{ color: '#34d399' }}>{oObj.file}</strong>
+                        <span className="syn-chip">Read By: {oObj.consumer}</span>
+                      </div>
+                      <pre className="syn-code-preview">{oObj.snippet}</pre>
+                      <p style={{ color: '#cbd5e1', fontSize: '0.85rem', margin: 0 }}>{oObj.desc}</p>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
+            {/* syn-14: Capstone Master File Reference Matrix */}
+            {levelData.id === 'syn-14' && (
+              <div className="syn-vault-grid">
+                {levelData.explorerData.categories.map((cat, idx) => (
+                  <div key={idx} className="syn-vault-item" style={{ borderTop: `3px solid ${cat.color}` }}>
+                    <strong style={{ color: cat.color, display: 'block', marginBottom: '0.5rem' }}>{cat.name}</strong>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.6 }}>
+                      {cat.files.map((f, i) => (
+                        <li key={i}>{f}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div style={{ marginTop: '1.25rem', textAlign: 'right' }}>
+              <button type="button" className="btn btn--primary" onClick={() => setActiveTab('lab')}>
+                Proceed to Part B: Interactive Lab →
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          TAB 2: INTERACTIVE LAB CHALLENGE (PART B)
+         ═══════════════════════════════════════════════════════════════════════ */}
+      {activeTab === 'lab' && (
+        <div className="syn-tab-pane">
+          <div className="syn-card">
+            <div className="syn-card__header">
+              <span className="syn-card__icon">⚡</span>
+              <div>
+                <h3 className="syn-card__title">Hands-On Foundry Mission</h3>
+                <p className="syn-card__sub"><FormattedText text={levelData.labData?.instructions} /></p>
+              </div>
+            </div>
+
+            <div className="syn-lab-objective">
+              <strong>🎯 Target Goal:</strong> <FormattedText text={levelData.labData?.targetGoal} />
+            </div>
+
+            {/* Technical SVG Figure */}
+            <SynthesisDiagram
+              levelId={levelData.id}
+              state={{
+                pipelineInputs,
+                removedTbLines,
+                pvtCorner,
+                selectedDrive,
+                selectedVt,
+                selectedSlew,
+                selectedCap,
+                pinOffset,
+                lefOrderTechFirst,
+                wireLayer,
+                wireFanout,
+                clockPeriod,
+                clockUncertainty,
+                inputDelay,
+                outputDelay,
+                upfIsoEnabled,
+                upfLsEnabled,
+                mappedComplexCell,
+                bufferSize,
+                scanEnabled,
+                qorReviewed,
+                capstoneInputsChecked,
+              }}
+            />
+
+            {/* syn-1 Lab */}
+            {levelData.id === 'syn-1' && (
+              <div className="syn-lab-content">
+                <p style={{ fontSize: '0.88rem', color: '#cbd5e1', marginBottom: '0.75rem' }}>
+                  Check ONLY the 3 mandatory files required as inputs to logic synthesis:
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  {[
+                    { key: 'rtl', label: 'Synthesizable RTL (.v / .sv)', desc: 'Hardware behavior description' },
+                    { key: 'lib', label: 'Liberty Standard-Cell Library (.lib / .db)', desc: 'Foundry timing & power tables' },
+                    { key: 'sdc', label: 'Synopsys Design Constraints (.sdc)', desc: 'Target clock period & I/O budgets' },
+                    { key: 'tb', label: 'Simulation Testbench (_tb.v)', desc: 'Stimulus waveform & $display logs' },
+                    { key: 'gds', label: 'Final Photolithography Layout (.gds)', desc: 'Binary polygon mask file' },
+                  ].map((item) => (
+                    <label key={item.key} className="syn-check-label">
+                      <input
+                        type="checkbox"
+                        checked={pipelineInputs[item.key]}
+                        onChange={(e) => setPipelineInputs((p) => ({ ...p, [item.key]: e.target.checked }))}
+                      />
+                      <span><strong>{item.label}:</strong> {item.desc}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* syn-2 Lab */}
+            {levelData.id === 'syn-2' && (
+              <div className="syn-lab-content">
+                <p style={{ fontSize: '0.88rem', color: '#cbd5e1', marginBottom: '0.75rem' }}>
+                  Assign each PDK artifact to the stage that directly reads it:
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                  {[
+                    { id: 'lib', name: 'Liberty Timing Library (.lib)' },
+                    { id: 'tech_lef', name: 'Technology LEF (tech.lef)' },
+                    { id: 'spice', name: 'SPICE Device Models (.sp / .mod)' },
+                    { id: 'drc', name: 'DRC Ruledecks (.drc / SVRF)' },
+                    { id: 'map', name: 'GDS Layer Map (.map)' },
+                  ].map((item) => (
+                    <div key={item.id} className="syn-match-row">
+                      <strong style={{ color: '#f8fafc', fontSize: '0.88rem' }}>{item.name}</strong>
+                      <select
+                        className="syn-select"
+                        value={pdkAssigned[item.id] || ''}
+                        onChange={(e) => setPdkAssigned((prev) => ({ ...prev, [item.id]: e.target.value }))}
+                      >
+                        <option value="">-- Choose Stage --</option>
+                        <option value="synthesis">Logic Synthesis &amp; STA</option>
+                        <option value="physical_syn">Physical Synthesis &amp; Place-and-Route</option>
+                        <option value="char">Cell Library Characterization (Builds .lib)</option>
+                        <option value="signoff">Tapeout / Physical Signoff Only</option>
+                      </select>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* syn-3 Lab */}
+            {levelData.id === 'syn-3' && (
+              <div className="syn-lab-content">
+                <p style={{ fontSize: '0.88rem', color: '#cbd5e1', marginBottom: '0.75rem' }}>
+                  <FormattedText text="Click to strip out the 3 non-synthesizable simulation constructs from `design_input.v`:" />
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', fontFamily: 'monospace', fontSize: '0.85rem' }}>
+                  <div className="syn-code-line syn-code-line--hw">✓ input wire clk, rst_n, a, b; (Synthesizable Hardware)</div>
+                  <div className="syn-code-line syn-code-line--hw">✓ always @(posedge clk) q &lt;= a &amp; b; (Synthesizable Flip-Flop)</div>
+                  {[
+                    { key: 'initial', text: 'initial begin clk = 0; end // Simulation initialization' },
+                    { key: 'delay', text: '#10 a = 1\'b1; // Explicit time delay' },
+                    { key: 'display', text: '$display("Simulation output y=%b", q); // Console print' },
+                  ].map((line) => (
+                    <button
+                      key={line.key}
+                      type="button"
+                      className={`syn-code-toggle ${removedTbLines[line.key] ? 'syn-code-toggle--removed' : ''}`}
+                      onClick={() => setRemovedTbLines((p) => ({ ...p, [line.key]: !p[line.key] }))}
+                    >
+                      {removedTbLines[line.key] ? `✓ Stripped: // ${line.text}` : `⚠️ Click to Strip: ${line.text}`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* syn-4 Lab */}
+            {levelData.id === 'syn-4' && (
+              <div className="syn-lab-content">
+                <p style={{ fontSize: '0.88rem', color: '#cbd5e1', marginBottom: '0.75rem' }}>
+                  <FormattedText text="Select the worst-case Setup Timing Corner (slowest transistor switching) to generate your signoff `.lib`:" />
+                </p>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.75rem' }}>
+                  <div>
+                    <span className="syn-stat-box__lbl">Process:</span>
+                    <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.35rem' }}>
+                      {['SS', 'TT', 'FF'].map((p) => (
+                        <button key={p} type="button" className={`btn btn--sm ${pvtCorner.process === p ? 'btn--primary' : 'btn--secondary'}`} onClick={() => setPvtCorner((c) => ({ ...c, process: p }))}>{p}</button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <span className="syn-stat-box__lbl">Voltage:</span>
+                    <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.35rem' }}>
+                      {['0.90', '1.08', '1.20'].map((v) => (
+                        <button key={v} type="button" className={`btn btn--sm ${pvtCorner.voltage === v ? 'btn--primary' : 'btn--secondary'}`} onClick={() => setPvtCorner((c) => ({ ...c, voltage: v }))}>{v}V</button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <span className="syn-stat-box__lbl">Temperature:</span>
+                    <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.35rem' }}>
+                      {['-40', '25', '125'].map((t) => (
+                        <button key={t} type="button" className={`btn btn--sm ${pvtCorner.temp === t ? 'btn--primary' : 'btn--secondary'}`} onClick={() => setPvtCorner((c) => ({ ...c, temp: t }))}>{t}°C</button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <div className="syn-stat-box" style={{ marginTop: '0.85rem' }}>
+                  <span>Corner Result: <strong>{pvtCorner.process} / {pvtCorner.voltage}V / {pvtCorner.temp}°C</strong> → Gate Delay = <strong>{pvtDelayPs} ps</strong></span>
+                </div>
+              </div>
+            )}
+
+            {/* syn-5 Lab */}
+            {levelData.id === 'syn-5' && (
+              <div className="syn-lab-content">
+                <p style={{ fontSize: '0.88rem', color: '#cbd5e1', marginBottom: '0.75rem' }}>
+                  Choose Drive Strength &amp; Vt Flavor: Target <strong>Delay &lt;= 30 ps</strong>, <strong>Area &lt;= 5.0 µm²</strong>, and <strong>Leakage &lt;= 50 nW</strong>.
+                </p>
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
+                  {['INV_X1', 'INV_X2', 'INV_X4', 'INV_X8'].map((d) => (
+                    <button key={d} type="button" className={`btn btn--sm ${selectedDrive === d ? 'btn--primary' : 'btn--secondary'}`} onClick={() => setSelectedDrive(d)}>
+                      {d} ({cellDriveMetrics[d].area} µm²)
+                    </button>
+                  ))}
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.85rem' }}>
+                  {['LVT', 'SVT', 'HVT'].map((vt) => (
+                    <button key={vt} type="button" className={`btn btn--sm ${selectedVt === vt ? 'btn--primary' : 'btn--secondary'}`} onClick={() => setSelectedVt(vt)}>
+                      {vt} ({vtMetrics[vt].leakageNw} nW)
+                    </button>
+                  ))}
+                </div>
+                <div className="syn-stat-grid">
+                  <div className="syn-stat-box">
+                    <span className="syn-stat-box__lbl">Cell Delay</span>
+                    <span className="syn-stat-box__val" style={{ color: currentCellDelay <= 30 ? '#10b981' : '#f59e0b' }}>{currentCellDelay} ps (&lt;= 30)</span>
+                  </div>
+                  <div className="syn-stat-box">
+                    <span className="syn-stat-box__lbl">Cell Area</span>
+                    <span className="syn-stat-box__val" style={{ color: currentCellArea <= 5.0 ? '#10b981' : '#f43f5e' }}>{currentCellArea} µm² (&lt;= 5.0)</span>
+                  </div>
+                  <div className="syn-stat-box">
+                    <span className="syn-stat-box__lbl">Leakage Power</span>
+                    <span className="syn-stat-box__val" style={{ color: currentCellLeakage <= 50 ? '#10b981' : '#f43f5e' }}>{currentCellLeakage} nW (&lt;= 50)</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* syn-6 Lab */}
+            {levelData.id === 'syn-6' && (
+              <div className="syn-lab-content">
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '0.85rem' }}>
+                  <div>
+                    <label style={{ fontSize: '0.84rem', color: '#cbd5e1' }}>Set Input Slew to 100 ps: <strong>{selectedSlew} ps</strong></label>
+                    <input type="range" min="20" max="200" step="10" value={selectedSlew} onChange={(e) => setSelectedSlew(Number(e.target.value))} style={{ width: '100%', accentColor: '#38bdf8' }} />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '0.84rem', color: '#cbd5e1' }}>Set Load Cap to 30 fF: <strong>{selectedCap} fF</strong></label>
+                    <input type="range" min="5" max="60" step="5" value={selectedCap} onChange={(e) => setSelectedCap(Number(e.target.value))} style={{ width: '100%', accentColor: '#38bdf8' }} />
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '0.86rem', color: '#cbd5e1' }}>Which binary format does Synopsys Design Compiler load?</span>
+                  {['.lib', '.db', '.gds'].map((fmt) => (
+                    <button key={fmt} type="button" className={`btn btn--sm ${libBinaryChoice === fmt ? 'btn--primary' : 'btn--secondary'}`} onClick={() => setLibBinaryChoice(fmt)}>{fmt}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* syn-7 Lab */}
+            {levelData.id === 'syn-7' && (
+              <div className="syn-lab-content">
+                <p style={{ fontSize: '0.88rem', color: '#cbd5e1' }}>
+                  1. Snap Pin A onto the legal Metal 1 grid track (<strong>0.00 µm</strong>): currently <strong>{pinOffset.toFixed(2)} µm</strong>
+                </p>
+                <input
+                  type="range"
+                  min="-0.10"
+                  max="0.10"
+                  step="0.01"
+                  value={pinOffset}
+                  onChange={(e) => setPinOffset(Number(e.target.value))}
+                  style={{ width: '100%', accentColor: '#10b981', margin: '0.5rem 0 0.85rem' }}
+                />
+                <label className="syn-check-label">
+                  <input type="checkbox" checked={lefOrderTechFirst} onChange={(e) => setLefOrderTechFirst(e.target.checked)} />
+                  <span><FormattedText text="**2. Confirm Load Order:** Load `tech.lef` FIRST (defines metal layers) before `cells.lef`." /></span>
+                </label>
+              </div>
+            )}
+
+            {/* syn-8 Lab */}
+            {levelData.id === 'syn-8' && (
+              <div className="syn-lab-content">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1rem' }}>
+                  {[
+                    { id: 'wlm', label: 'Wireload Model (inside .lib)' },
+                    { id: 'tlup', label: 'TLUPlus (.tlup) / CapTable (from .itf)' },
+                    { id: 'spef', label: 'SPEF (.spef)' },
+                  ].map((item) => (
+                    <div key={item.id} className="syn-match-row">
+                      <strong style={{ fontSize: '0.86rem', color: '#f8fafc' }}>{item.label}</strong>
+                      <select
+                        className="syn-select"
+                        value={parasiticMatches[item.id]}
+                        onChange={(e) => setParasiticMatches((p) => ({ ...p, [item.id]: e.target.value }))}
+                      >
+                        <option value="">-- Select Stage --</option>
+                        <option value="logical">Early Logical Synthesis (Fanout Estimate)</option>
+                        <option value="physical">Physical Synthesis &amp; Place-and-Route (3D Metal RC)</option>
+                        <option value="postroute">Post-Route Signoff STA (Extracted Real RC)</option>
+                      </select>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <div>
+                    <span style={{ fontSize: '0.82rem', color: '#cbd5e1', marginRight: '0.5rem' }}>Metal Layer:</span>
+                    {['M1', 'M2', 'M4'].map((m) => (
+                      <button key={m} type="button" className={`btn btn--sm ${wireLayer === m ? 'btn--primary' : 'btn--secondary'}`} onClick={() => setWireLayer(m)} style={{ marginRight: '0.35rem' }}>{m}</button>
+                    ))}
+                  </div>
+                  <div style={{ flex: 1, minWidth: '180px' }}>
+                    <label style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>Net Fanout ({wireFanout}) → Wire RC: <strong>{wireRcDelayPs} ps</strong> (Target &lt;= 60 ps)</label>
+                    <input type="range" min="1" max="10" value={wireFanout} onChange={(e) => setWireFanout(Number(e.target.value))} style={{ width: '100%', accentColor: '#38bdf8' }} />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* syn-9 Lab */}
+            {levelData.id === 'syn-9' && (
+              <div className="syn-lab-content">
+                <p style={{ fontSize: '0.86rem', color: '#cbd5e1', marginBottom: '0.75rem' }}>
+                  <FormattedText text="Tune `.sdc` constraints: Target **Period <= 4.0 ns**, **Uncertainty >= 0.20 ns**, **Input Delay <= 1.5 ns**, and keep **Internal Logic Budget >= 2.00 ns**." />
+                </p>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.75rem' }}>
+                  <div>
+                    <label style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>Period: {clockPeriod} ns</label>
+                    <input type="range" min="2.0" max="5.0" step="0.1" value={clockPeriod} onChange={(e) => setClockPeriod(Number(e.target.value))} style={{ width: '100%', accentColor: '#38bdf8' }} />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>Uncertainty: {clockUncertainty} ns</label>
+                    <input type="range" min="0.05" max="0.4" step="0.05" value={clockUncertainty} onChange={(e) => setClockUncertainty(Number(e.target.value))} style={{ width: '100%', accentColor: '#38bdf8' }} />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>Input Delay: {inputDelay} ns</label>
+                    <input type="range" min="0.5" max="2.5" step="0.1" value={inputDelay} onChange={(e) => setInputDelay(Number(e.target.value))} style={{ width: '100%', accentColor: '#38bdf8' }} />
+                  </div>
+                </div>
+                <div className="syn-stat-box" style={{ marginTop: '0.85rem' }}>
+                  <span>Internal Combinational Logic Window:</span>
+                  <strong style={{ color: parseFloat(sdcInternalBudget) >= 2.0 ? '#10b981' : '#f59e0b', fontSize: '1.15rem' }}>
+                    {sdcInternalBudget} ns (Target &gt;= 2.00 ns)
+                  </strong>
+                </div>
+              </div>
+            )}
+
+            {/* syn-10 Lab */}
             {levelData.id === 'syn-10' && (
               <div className="syn-lab-content">
-                <p style={{ fontSize: '0.86rem', color: '#cbd5e1' }}>
-                  The code below contains an incomplete conditional statement that infers an unintended transparent latch:
-                </p>
-                <pre className="syn-code-preview">
-{latchFixed
-  ? `always @(*) begin\n  out = 1'b0; // Default assignment covers all branches!\n  if (en) out = data;\nend\n// Synthesizes: Pure Combinational Logic (0 Latches)`
-  : `always @(*) begin\n  if (en) out = data;\n  // HAZARD: Missing else! Inferred transparent latch!\nend`}
-                </pre>
-                <button
-                  type="button"
-                  className={`btn ${latchFixed ? 'btn--secondary' : 'btn--primary'} btn--sm`}
-                  onClick={() => setLatchFixed(!latchFixed)}
-                >
-                  {latchFixed ? 'Revert to Flawed Code' : '🛠️ Apply Default Assignment Fix'}
-                </button>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                  <label className="syn-check-label">
+                    <input type="checkbox" checked={upfIsoEnabled} onChange={(e) => setUpfIsoEnabled(e.target.checked)} />
+                    <span><FormattedText text="**`set_isolation iso_core`:** Insert Isolation Cell to clamp PD_CORE outputs to `0` during sleep." /></span>
+                  </label>
+                  <label className="syn-check-label">
+                    <input type="checkbox" checked={upfLsEnabled} onChange={(e) => setUpfLsEnabled(e.target.checked)} />
+                    <span><FormattedText text="**`set_level_shifter ls_core`:** Insert Level Shifter to translate 0.8V signals cleanly up to 1.2V." /></span>
+                  </label>
+                </div>
               </div>
             )}
 
-            {/* Level 11 Lab: Complex AOI21 mapping */}
+            {/* syn-11 Lab */}
             {levelData.id === 'syn-11' && (
               <div className="syn-lab-content">
-                <p style={{ fontSize: '0.86rem', color: '#cbd5e1' }}>
-                  Target: Map the Boolean expression <code>Y = ~((A &amp; B) | C)</code> into a single complex AOI21 standard cell:
+                <p style={{ fontSize: '0.88rem', color: '#cbd5e1', marginBottom: '0.75rem' }}>
+                  Check ONLY the 4 Backend / Physical Signoff files (do NOT select Synthesis files!):
                 </p>
-                <div className="syn-stat-box" style={{ background: '#0b1329', margin: '0.75rem 0' }}>
-                  <span>Current Implementation:</span>
-                  <strong style={{ color: mappedComplexCell ? '#10b981' : '#f59e0b' }}>
-                    {mappedComplexCell ? 'Integrated AOI21_X1 (6 Transistors, 2.4 µm², 42 ps Delay)' : 'Discrete AND2 + NOR2 (10 Transistors, 4.8 µm², 95 ps Delay)'}
-                  </strong>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.5rem' }}>
+                  {[
+                    { key: 'gds', label: 'GDSII / OASIS (.gds / .oas)' },
+                    { key: 'cdl', label: 'CDL Transistor Netlist (.cdl)' },
+                    { key: 'drc', label: 'DRC / LVS Ruledeck (.drc / .lvs)' },
+                    { key: 'map', label: 'GDS Layer Map (.map)' },
+                    { key: 'lib', label: 'Liberty Timing (.lib)' },
+                    { key: 'sdc', label: 'Timing Constraints (.sdc)' },
+                  ].map((item) => (
+                    <label key={item.key} className="syn-check-label">
+                      <input
+                        type="checkbox"
+                        checked={backendAudit[item.key]}
+                        onChange={(e) => setBackendAudit((p) => ({ ...p, [item.key]: e.target.checked }))}
+                      />
+                      <span>{item.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* syn-12 Lab */}
+            {levelData.id === 'syn-12' && (
+              <div className="syn-lab-content">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', marginBottom: '0.85rem' }}>
+                  <label className="syn-check-label">
+                    <input type="checkbox" checked={tclTargetSet} onChange={(e) => setTclTargetSet(e.target.checked)} />
+                    <span><FormattedText text='**`set target_library "sc_hd_ss.db"`:** Point synthesis to the standard-cell `.db` library.' /></span>
+                  </label>
+                  <label className="syn-check-label">
+                    <input type="checkbox" checked={tclSdcBeforeCompile} onChange={(e) => setTclSdcBeforeCompile(e.target.checked)} />
+                    <span><FormattedText text="**`read_sdc` before `compile_ultra`:** Load timing constraints before optimization." /></span>
+                  </label>
                 </div>
                 <button
                   type="button"
@@ -787,159 +1358,74 @@ export default function SynthesisLevelChallenge({
                   onClick={() => setMappedComplexCell(true)}
                   disabled={mappedComplexCell}
                 >
-                  {mappedComplexCell ? '✓ Mapped to AOI21 Standard Cell' : '⚡ Map to AOI21 Standard Cell'}
+                  {mappedComplexCell ? '✓ Mapped Logic to Integrated AOI21_X1' : '⚡ Run Technology Mapping → AOI21_X1'}
                 </button>
               </div>
             )}
 
-            {/* Level 12 Lab: Multi-Vt path balancer */}
-            {levelData.id === 'syn-12' && (
-              <div className="syn-lab-content">
-                <p style={{ fontSize: '0.86rem', color: '#cbd5e1' }}>
-                  Tune cell threshold flavors across the 4 stages. Target: <strong>Slack &gt;= 0 ps</strong> and <strong>Leakage &lt;= 150 µW</strong>:
-                </p>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.5rem', margin: '0.75rem 0' }}>
-                  {stageVt.map((flavor, sIdx) => (
-                    <div key={sIdx} style={{ background: '#111827', padding: '0.5rem', borderRadius: '6px', textAlign: 'center' }}>
-                      <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Stage {sIdx + 1}</span>
-                      <div style={{ fontWeight: 800, color: flavor === 'LVT' ? '#f43f5e' : flavor === 'SVT' ? '#38bdf8' : '#10b981', margin: '0.2rem 0' }}>
-                        {flavor}
-                      </div>
-                      <select
-                        value={flavor}
-                        onChange={(e) => {
-                          const updated = [...stageVt];
-                          updated[sIdx] = e.target.value;
-                          setStageVt(updated);
-                        }}
-                        style={{ fontSize: '0.75rem', background: '#1f2937', color: '#f8fafc', border: '1px solid #374151', borderRadius: '4px', padding: '2px' }}
-                      >
-                        <option value="HVT">HVT</option>
-                        <option value="SVT">SVT</option>
-                        <option value="LVT">LVT</option>
-                      </select>
-                    </div>
-                  ))}
-                </div>
-                <div className="syn-stat-grid">
-                  <div className="syn-stat-box">
-                    <span className="syn-stat-box__lbl">Path Slack (WNS)</span>
-                    <span className="syn-stat-box__val" style={{ color: pathSlackPs >= 0 ? '#10b981' : '#f43f5e' }}>
-                      {pathSlackPs >= 0 ? `+${pathSlackPs} ps` : `${pathSlackPs} ps (VIOLATION)`}
-                    </span>
-                  </div>
-                  <div className="syn-stat-box">
-                    <span className="syn-stat-box__lbl">Leakage Power</span>
-                    <span className="syn-stat-box__val" style={{ color: leakagePowerUw <= 150 ? '#10b981' : '#f59e0b' }}>
-                      {leakagePowerUw} µW (Target: &lt;= 150)
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Level 13 Lab: STA buffer sizing */}
+            {/* syn-13 Lab */}
             {levelData.id === 'syn-13' && (
               <div className="syn-lab-content">
-                <p style={{ fontSize: '0.86rem', color: '#cbd5e1' }}>
-                  The critical timing path currently violates setup time with BUF_X1 (Slack = -0.05 ns). Select a higher drive strength buffer to achieve timing closure (Slack &gt;= 0.00 ns):
+                <p style={{ fontSize: '0.86rem', color: '#cbd5e1', marginBottom: '0.6rem' }}>
+                  <FormattedText text="1. Fix critical path violation in `timing.rpt` (`BUF_X1` gives `-0.05 ns` slack). Upsize buffer to achieve `Slack >= 0.00 ns`:" />
                 </p>
-                <div style={{ display: 'flex', gap: '0.5rem', margin: '0.75rem 0' }}>
+                <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.85rem' }}>
                   {['BUF_X1', 'BUF_X2', 'BUF_X4'].map((b) => (
-                    <button
-                      key={b}
-                      type="button"
-                      className={`btn ${bufferSize === b ? 'btn--primary' : 'btn--secondary'} btn--sm`}
-                      onClick={() => setBufferSize(b)}
-                    >
-                      {b}
-                    </button>
+                    <button key={b} type="button" className={`btn btn--sm ${bufferSize === b ? 'btn--primary' : 'btn--secondary'}`} onClick={() => setBufferSize(b)}>{b}</button>
                   ))}
+                  <span className="syn-chip" style={{ alignSelf: 'center', color: parseFloat(staSlackNs) >= 0 ? '#10b981' : '#f43f5e' }}>
+                    Slack: {parseFloat(staSlackNs) >= 0 ? `+${staSlackNs} ns` : `${staSlackNs} ns`}
+                  </span>
                 </div>
-                <div className="syn-stat-box" style={{ background: '#0b1329' }}>
-                  <span>Setup Timing Slack (WNS):</span>
-                  <strong style={{ color: parseFloat(staSlackNs) >= 0 ? '#10b981' : '#f43f5e', fontSize: '1.2rem' }}>
-                    {parseFloat(staSlackNs) >= 0 ? `+${staSlackNs} ns (TIMING MET)` : `${staSlackNs} ns (VIOLATION)`}
-                  </strong>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  <label className="syn-check-label">
+                    <input type="checkbox" checked={handoffExports.netlist} onChange={(e) => setHandoffExports((p) => ({ ...p, netlist: e.target.checked }))} />
+                    <span><FormattedText text="**Export `chip_synth.v`:** Structural gate-level netlist for Floorplanning." /></span>
+                  </label>
+                  <label className="syn-check-label">
+                    <input type="checkbox" checked={handoffExports.sdf} onChange={(e) => setHandoffExports((p) => ({ ...p, sdf: e.target.checked }))} />
+                    <span><FormattedText text="**Export `chip_synth.sdf`:** Cell/wire delay annotations for Gate-Level Simulation." /></span>
+                  </label>
                 </div>
               </div>
             )}
 
-            {/* Level 14 Lab: Capstone signoff */}
+            {/* syn-14 Lab */}
             {levelData.id === 'syn-14' && (
               <div className="syn-lab-content">
-                <p style={{ fontSize: '0.86rem', color: '#cbd5e1' }}>
-                  Complete the final signoff checklist to certify the synthesis database for tapeout handoff:
-                </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', margin: '0.75rem 0' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
                   <label className="syn-check-label">
-                    <input
-                      type="checkbox"
-                      checked={scanEnabled}
-                      onChange={(e) => setScanEnabled(e.target.checked)}
-                    />
-                    <span><strong>Insert DFT Scan Chains:</strong> Convert DFFs to Scan DFFs (SDFF) with &gt; 99% fault coverage</span>
+                    <input type="checkbox" checked={capstoneInputsChecked} onChange={(e) => setCapstoneInputsChecked(e.target.checked)} />
+                    <span><strong>1. Certify Input Bundle:</strong> RTL (.v) + Liberty (.lib/.db) + SDC (.sdc) + Tech/Cell LEF + TLUPlus loaded (0 .gds/.drc).</span>
                   </label>
                   <label className="syn-check-label">
-                    <input
-                      type="checkbox"
-                      checked={qorReviewed}
-                      onChange={(e) => setQorReviewed(e.target.checked)}
-                    />
-                    <span><strong>Review Quality of Results (QoR):</strong> WNS = +0.12 ns, 0 unmapped cells, 0 DRC violations</span>
+                    <input type="checkbox" checked={scanEnabled} onChange={(e) => setScanEnabled(e.target.checked)} />
+                    <span><FormattedText text="**2. Insert DFT Scan Chains:** Replace DFFs with Scan DFFs (`SDFF`) and export `.scandef` (>99% fault coverage)." /></span>
+                  </label>
+                  <label className="syn-check-label">
+                    <input type="checkbox" checked={qorReviewed} onChange={(e) => setQorReviewed(e.target.checked)} />
+                    <span><FormattedText text="**3. Certify QoR & Handoff Bundle:** WNS = +0.12 ns, 0 latches, export `_synth.v`, `_mapped.sdc`, `.sdf`." /></span>
                   </label>
                 </div>
-              </div>
-            )}
-
-            {/* Generic Lab Fallback */}
-            {!['syn-1', 'syn-3', 'syn-5', 'syn-6', 'syn-10', 'syn-11', 'syn-12', 'syn-13', 'syn-14'].includes(levelData.id) && (
-              <div className="syn-lab-content">
-                <p style={{ fontSize: '0.88rem', color: '#cbd5e1' }}>
-                  Analyze the synthesis parameters for this level. When ready, click below to mark the lab experiment complete:
-                </p>
-                <button
-                  type="button"
-                  className={`btn ${labSolved ? 'btn--secondary' : 'btn--primary'} btn--sm`}
-                  onClick={() => setLabSolved(true)}
-                >
-                  {labSolved ? '✓ Lab Parameters Simulated & Verified' : '⚡ Simulate & Confirm Lab Parameters'}
-                </button>
               </div>
             )}
 
             {/* Verification Bar */}
             <div className="syn-verify-row">
-              <button
-                type="button"
-                className="btn btn--primary btn--lg"
-                onClick={handleVerifySubmission}
-              >
-                ✓ Verify &amp; Complete Challenge
+              <button type="button" className="btn btn--primary btn--lg" onClick={handleVerifySubmission}>
+                ✓ Verify &amp; Complete Lab
               </button>
-              <button
-                type="button"
-                className="btn btn--secondary"
-                onClick={() => setActiveTab('quiz')}
-              >
+              <button type="button" className="btn btn--secondary" onClick={() => setActiveTab('quiz')}>
                 Go to Part C: Knowledge Check →
               </button>
             </div>
 
             {verificationFeedback && (
-              <div
-                className={`syn-feedback-banner ${
-                  verificationFeedback.passed ? 'syn-feedback-banner--pass' : 'syn-feedback-banner--fail'
-                }`}
-              >
-                <div style={{ fontSize: '1.25rem' }}>
-                  {verificationFeedback.passed ? '🎉' : '⚠️'}
-                </div>
+              <div className={`syn-feedback-banner ${verificationFeedback.passed ? 'syn-feedback-banner--pass' : 'syn-feedback-banner--fail'}`}>
+                <div style={{ fontSize: '1.25rem' }}>{verificationFeedback.passed ? '🎉' : '⚠️'}</div>
                 <div>
                   <strong>{verificationFeedback.passed ? 'Verification Passed!' : 'Verification Incomplete'}</strong>
-                  <div style={{ fontSize: '0.86rem', marginTop: '0.2rem' }}>
-                    {verificationFeedback.feedback}
-                  </div>
+                  <div style={{ fontSize: '0.86rem', marginTop: '0.2rem' }}><FormattedText text={verificationFeedback.feedback} /></div>
                 </div>
                 {verificationFeedback.passed && (
                   <span className="badge badge--completed" style={{ marginLeft: 'auto' }}>
@@ -952,7 +1438,9 @@ export default function SynthesisLevelChallenge({
         </div>
       )}
 
-      {/* ─── TAB 3: KNOWLEDGE CHECKPOINT ────────────────────────────────────── */}
+      {/* ═══════════════════════════════════════════════════════════════════════
+          TAB 3: KNOWLEDGE CHECKPOINT (PART C — RANDOMIZED OPTIONS)
+         ═══════════════════════════════════════════════════════════════════════ */}
       {activeTab === 'quiz' && (
         <div className="syn-tab-pane">
           <div className="syn-card">
@@ -961,7 +1449,7 @@ export default function SynthesisLevelChallenge({
               <div>
                 <h3 className="syn-card__title">Foundry Knowledge Checkpoint</h3>
                 <p className="syn-card__sub">
-                  Solidify your ASIC synthesis mental model with targeted technical questions:
+                  Verify your understanding of PDKs, file formats, and synthesis concepts:
                 </p>
               </div>
             </div>
@@ -975,7 +1463,7 @@ export default function SynthesisLevelChallenge({
                 return (
                   <div key={qIdx} className="syn-quiz-item">
                     <strong className="syn-quiz-q">
-                      Q{qIdx + 1}: {qItem.question}
+                      Q{qIdx + 1}: <FormattedText text={qItem.question} />
                     </strong>
                     <div className="syn-quiz-options">
                       {qItem.shuffledOptions.map((opt, optIdx) => {
@@ -994,7 +1482,7 @@ export default function SynthesisLevelChallenge({
                             <span className="syn-quiz-opt__radio">
                               {isSelected ? (isCorrect ? '✓' : '✗') : String.fromCharCode(65 + optIdx)}
                             </span>
-                            <span>{opt}</span>
+                            <span><FormattedText text={opt} /></span>
                           </button>
                         );
                       })}
@@ -1003,7 +1491,7 @@ export default function SynthesisLevelChallenge({
                     {isAnswered && (
                       <div className={`syn-quiz-explanation ${isCorrect ? 'syn-quiz-explanation--pass' : 'syn-quiz-explanation--fail'}`}>
                         <strong>{isCorrect ? '✓ Correct Rationale:' : '✗ Misconception Alert:'}</strong>{' '}
-                        {qItem.explanation}
+                        <FormattedText text={qItem.explanation} />
                       </div>
                     )}
                   </div>
@@ -1012,14 +1500,20 @@ export default function SynthesisLevelChallenge({
             </div>
 
             <div className="syn-verify-row">
-              <button
-                type="button"
-                className="btn btn--primary btn--lg"
-                onClick={handleVerifySubmission}
-              >
+              <button type="button" className="btn btn--primary btn--lg" onClick={handleVerifySubmission}>
                 ✓ Verify &amp; Submit Score
               </button>
             </div>
+
+            {verificationFeedback && (
+              <div className={`syn-feedback-banner ${verificationFeedback.passed ? 'syn-feedback-banner--pass' : 'syn-feedback-banner--fail'}`}>
+                <div style={{ fontSize: '1.25rem' }}>{verificationFeedback.passed ? '🎉' : '⚠️'}</div>
+                <div>
+                  <strong>{verificationFeedback.passed ? 'Level Certified!' : 'Keep Going'}</strong>
+                  <div style={{ fontSize: '0.86rem', marginTop: '0.2rem' }}><FormattedText text={verificationFeedback.feedback} /></div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

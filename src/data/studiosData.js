@@ -36,34 +36,6 @@ export const STUDIOS = {
     externalIframeUrl: '/studios/rtl/index.html',
   },
 
-  'synthesis': {
-    id: 'synthesis-studio',
-    kingdomId: 'synthesis',
-    name: 'Silicon Foundry Studio',
-    subtitle: 'Logic Synthesis, Technology Mapping & Pre-Layout Timing',
-    emoji: '⚗️',
-    color: '#2563eb',
-    badge: 'Synthesis Foundry',
-    tagline: 'Transform behavioral RTL into optimized standard-cell gate netlists',
-    description:
-      'Translate behavioral RTL descriptions into optimized standard-cell gate netlists. Characterize Liberty (.lib) lookup tables, constrain clocks via Synopsys Design Constraints (SDC), and optimize pre-layout Worst Negative Slack (WNS).',
-    objectives: [
-      'Analyze standard-cell library timing arcs, transition times, and output load capacitance',
-      'Apply clock periods, input/output delays, and setup uncertainty via SDC constraints',
-      'Evaluate gate-level technology mapping trade-offs between Area, Delay, and Dynamic Power',
-      'Diagnose pre-layout setup violations before physical placement commits cells to rows',
-    ],
-    features: [
-      'Synopsys Design Constraints (SDC) interactive editor and rule validator',
-      'Liberty (.lib) Non-Linear Delay Model (NLDM) lookup table visualizer',
-      'Pre-layout timing path tracer and slack histogram analyzer',
-      'Gate-level area vs. frequency optimization trade-off explorer',
-    ],
-    componentType: 'sta',
-    stage: 'synthesis',
-    iframeUrl: '/studios/sta/index.html',
-  },
-
   'floorplanning': {
     id: 'floorplan-studio',
     kingdomId: 'floorplanning',

@@ -357,14 +357,14 @@ export default function KingdomPage({ isExploreMode = false }) {
               {kingdom.id === 'synthesis' && (unlocked || isExplore) && (
                 <div style={{ marginTop: '1.25rem', display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
                   <Link
-                    to={isExplore ? "/explore/level/syn-1" : "/level/syn-1"}
+                    to={isExplore ? "/explore/kingdom/synthesis/level/syn-1" : "/kingdom/synthesis/level/syn-1"}
                     className="btn btn--primary"
                     style={{ fontWeight: 700, padding: '0.65rem 1.35rem', fontSize: '0.95rem' }}
                   >
                     🚀 Start Kingdom: Level 1 →
                   </Link>
                   <span style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
-                    PDK Exploration &amp; Virtual Technology Vault
+                    PDK Exploration &amp; Foundry File Ecosystem
                   </span>
                 </div>
               )}

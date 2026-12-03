@@ -209,12 +209,12 @@ export const KINGDOMS = [
     gradient: 'linear-gradient(135deg, #d97706, #0284c7)',
     borderColor: '#f59e0b',
     description:
-      'The player has arrived at a semiconductor foundry. To create a working digital chip, they must understand the technology behind the manufacturing process, explore the standard-cell library, and transform RTL descriptions into a gate-level implementation.',
+      'Step inside the Silicon Foundry! Understand what a Process Design Kit (PDK) is, explore every ASIC synthesis & foundry file type (.v, .sp, .lib/.db, .lef, .tlup, .sdc, .upf, .gds, .sdf, .rpt), and turn RTL into a verified gate-level netlist.',
     storyline:
-      'The player has arrived at a semiconductor foundry. To create a working digital chip, they must understand the technology behind the manufacturing process, explore the standard-cell library, and transform RTL descriptions into a gate-level implementation.',
-    subconcept: 'PDKs, Cell Libraries & Logic Synthesis',
+      'The player has arrived at a semiconductor foundry. Before compiling RTL into physical gates, they must master the Process Design Kit (PDK) and every input, library, constraint, parasitic, script, and output file in the synthesis pipeline.',
+    subconcept: 'PDKs, Foundry Files & Logic Synthesis',
     subconcept_description:
-      'Explore foundry Process Design Kits (PDKs), standard-cell library characterization (.lib, LEF), Boolean logic optimization, SDC constraints, and technology mapping from Verilog RTL to silicon gates.',
+      'Master Process Design Kits (PDKs), Standard-Cell Libraries, Liberty (.lib/.db), Tech & Cell LEF (.lef), SPICE (.sp), Parasitics (.tlup/.spef), SDC (.sdc), UPF (.upf), Backend Signoff files (.gds/.cdl/.drc), and Synthesis Outputs (_synth.v, .sdf, .rpt).',
     pointsToUnlockNext: 180,
     levels: SYNTHESIS_LEVELS,
     sanityChecks: [], // Synthesis stage - netlist handoff
