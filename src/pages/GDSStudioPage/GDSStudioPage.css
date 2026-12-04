@@ -1,0 +1,956 @@
+/**
+ * GDSStudioPage.css
+ * =================
+ * Scoped layout, toolbar, inspector, canvas, cross-section, modal, and verification
+ * styles for the interactive GDSII & Physical Verification Studio.
+ * Harmonized with FloorplanStudioPage and CTSStudioPage dark CAD visual conventions.
+ */
+
+.gds-studio {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--gds-studio-top, 59px));
+  height: calc(100dvh - var(--gds-studio-top, 59px));
+  min-height: 520px;
+  background: #090d16;
+  color: #e2e8f0;
+  font-family: var(--font-body, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif);
+  overflow: hidden;
+}
+
+.gds-studio--fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  border-radius: 0;
+  border: none;
+}
+
+.gds-studio--embedded {
+  height: 760px;
+  min-height: 620px;
+  border-radius: 12px;
+  border: 1px solid #26364c;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+}
+
+/* ─── Toolbar ─────────────────────────────────────────────────────────────── */
+.gds-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.45rem 0.9rem;
+  background: #0f172a;
+  border-bottom: 1px solid #1e293b;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  z-index: 20;
+}
+
+.gds-toolbar__brand {
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: #38bdf8;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.gds-toolbar__badge {
+  font-size: 0.65rem;
+  padding: 0.14rem 0.42rem;
+  background: #0284c7;
+  color: #ffffff;
+  border-radius: 4px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.gds-toolbar__badge--explore {
+  background: #1e3a5f;
+  border: 1px solid #38bdf8;
+  color: #bae6fd;
+}
+
+.gds-toolbar__sep {
+  width: 1px;
+  height: 22px;
+  background: #334155;
+  margin: 0 0.18rem;
+  flex-shrink: 0;
+}
+
+.gds-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.32rem 0.62rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border-radius: 5px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #cbd5e1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.gds-btn:hover:not(:disabled) {
+  background: #2d3f56;
+  color: #f8fafc;
+  border-color: #475569;
+}
+
+.gds-btn:focus-visible,
+.gds-mini-btn:focus-visible,
+.gds-select:focus-visible,
+.gds-field-input:focus-visible,
+.gds-tab-btn:focus-visible,
+.gds-hier-item:focus-visible,
+.gds-violation-item:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 1px;
+}
+
+.gds-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.gds-btn--primary {
+  background: #0284c7;
+  border-color: #0369a1;
+  color: #ffffff;
+}
+
+.gds-btn--primary:hover:not(:disabled) {
+  background: #0369a1;
+}
+
+.gds-btn--active {
+  background: #1e3a5f;
+  border-color: #38bdf8;
+  color: #38bdf8;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+}
+
+.gds-btn--outline {
+  background: transparent;
+  border-color: #475569;
+  color: #94a3b8;
+}
+
+.gds-btn--outline:hover:not(:disabled) {
+  background: #1e293b;
+  color: #f1f5f9;
+}
+
+.gds-btn--danger {
+  color: #fca5a5;
+  border-color: #7f1d1d;
+}
+
+.gds-btn--danger:hover:not(:disabled) {
+  background: #7f1d1d;
+  color: #ffffff;
+}
+
+.gds-select {
+  background: #1e293b;
+  color: #f1f5f9;
+  border: 1px solid #334155;
+  border-radius: 5px;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gds-select:hover {
+  border-color: #475569;
+}
+
+.gds-toolbar__spacer {
+  margin-left: auto;
+}
+
+/* ─── Workspace 3-Pane Split ─────────────────────────────────────────────── */
+.gds-workspace {
+  display: grid;
+  grid-template-columns: 235px 1fr 315px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.gds-studio--embedded .gds-workspace {
+  grid-template-columns: 215px 1fr 295px;
+}
+
+.gds-sidebar-left,
+.gds-sidebar-right {
+  background: #0f172a;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 0.65rem;
+  gap: 0.75rem;
+  min-height: 0;
+}
+
+.gds-sidebar-left {
+  border-right: 1px solid #1e293b;
+}
+
+.gds-sidebar-right {
+  border-left: 1px solid #1e293b;
+}
+
+.gds-panel-section {
+  background: #131c31;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 0.65rem;
+}
+
+.gds-panel-title {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #93c5fd;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* ─── Layers & Hierarchy ──────────────────────────────────────────────────── */
+.gds-layer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.gds-layer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: 5px;
+  font-size: 0.75rem;
+  background: #0f172a;
+  border: 1px solid transparent;
+}
+
+.gds-layer-row--active {
+  border-color: #38bdf8;
+  background: #172554;
+}
+
+.gds-layer-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.gds-hier-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.gds-hier-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-left: 2px solid transparent;
+  font: inherit;
+  font-size: 0.75rem;
+  padding: 0.3rem 0.42rem;
+  border-radius: 4px;
+  color: #cbd5e1;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.gds-hier-item--sub {
+  padding-left: 1rem;
+}
+
+.gds-hier-item:hover {
+  background: #1e293b;
+  color: #f8fafc;
+}
+
+.gds-hier-item--active {
+  background: #1e3a5f;
+  color: #38bdf8;
+  border-left-color: #38bdf8;
+  font-weight: 700;
+}
+
+.gds-hier-meta {
+  margin-top: 0.38rem;
+  font-size: 0.69rem;
+  color: #94a3b8;
+}
+
+/* ─── Center Canvas & Bottom Footer ───────────────────────────────────────── */
+.gds-canvas-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #070b14;
+  overflow: hidden;
+  user-select: none;
+  min-height: 360px;
+  min-width: 0;
+}
+
+.gds-svg-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.gds-svg-viewport {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.gds-canvas-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.38rem 0.7rem;
+  background: #0f172a;
+  border-top: 1px solid #1e293b;
+  flex-shrink: 0;
+}
+
+.gds-canvas-footer__controls,
+.gds-canvas-footer__telemetry {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.gds-mini-btn {
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+  padding: 0.24rem 0.52rem;
+  border-radius: 5px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.gds-mini-btn:hover:not(:disabled) {
+  background: #2d3f56;
+  border-color: #475569;
+  color: #ffffff;
+}
+
+.gds-mini-btn--compact {
+  font-size: 0.66rem;
+  padding: 0.12rem 0.38rem;
+}
+
+.gds-mini-btn--danger {
+  border-color: #7f1d1d;
+  color: #fca5a5;
+}
+
+.gds-mini-btn--danger:hover:not(:disabled) {
+  background: #7f1d1d;
+  color: #ffffff;
+}
+
+.gds-coord-pill {
+  background: #131c31;
+  border: 1px solid #1e293b;
+  color: #cbd5e1;
+  padding: 0.22rem 0.5rem;
+  border-radius: 5px;
+  font-size: 0.71rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.gds-coord-pill--ruler {
+  border-color: #06b6d4;
+  color: #67e8f9;
+}
+
+/* ─── Right Tabs & Inspector ─────────────────────────────────────────────── */
+.gds-right-tabs {
+  display: flex;
+  border-bottom: 1px solid #1e293b;
+  flex-shrink: 0;
+}
+
+.gds-tab-btn {
+  flex: 1;
+  background: #0f172a;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #94a3b8;
+  padding: 0.52rem 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.gds-tab-btn:hover {
+  color: #e2e8f0;
+  background: #111c33;
+}
+
+.gds-tab-btn--active {
+  color: #38bdf8;
+  border-bottom-color: #38bdf8;
+  background: #111c33;
+}
+
+.gds-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin-top: 0.4rem;
+}
+
+.gds-field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.gds-field-input {
+  background: #0b1120;
+  border: 1px solid #334155;
+  border-radius: 5px;
+  color: #f8fafc;
+  padding: 0.28rem 0.42rem;
+  font-size: 0.77rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.gds-field-input:hover {
+  border-color: #475569;
+}
+
+.gds-field-input--compact {
+  width: 78px;
+}
+
+.gds-quick-via-details {
+  margin-bottom: 0.55rem;
+  font-size: 0.73rem;
+  color: #cbd5e1;
+}
+
+.gds-quick-via-summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #93c5fd;
+}
+
+.gds-quick-via-row {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  margin-top: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.gds-inspector-meta {
+  font-size: 0.74rem;
+  color: #cbd5e1;
+  margin-bottom: 0.5rem;
+  line-height: 1.5;
+}
+
+.gds-studio code {
+  background: #1e293b;
+  color: #7dd3fc;
+  padding: 0.08rem 0.28rem;
+  border-radius: 4px;
+  font-size: 0.72rem;
+}
+
+/* ─── Verification Dashboard ─────────────────────────────────────────────── */
+.gds-verify-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.gds-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.gds-readiness-box {
+  padding: 0.65rem;
+  border-radius: 8px;
+  border: 1px solid;
+  margin-bottom: 0.6rem;
+}
+
+.gds-readiness-box--pass {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: #10b981;
+  color: #a7f3d0;
+}
+
+.gds-readiness-box--fail {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: #ef4444;
+  color: #fecaca;
+}
+
+.gds-checks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  margin-bottom: 0.75rem;
+}
+
+.gds-check-row {
+  background: #131c31;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  padding: 0.45rem 0.55rem;
+}
+
+.gds-check-row__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.77rem;
+  gap: 0.35rem;
+}
+
+.gds-check-row__scope {
+  font-size: 0.69rem;
+  color: #94a3b8;
+  margin-top: 0.18rem;
+  line-height: 1.35;
+}
+
+.gds-status-pill {
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 0.12rem 0.42rem;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.gds-status--pass { background: #064e3b; color: #34d399; }
+.gds-status--fail { background: #7f1d1d; color: #fca5a5; }
+.gds-status--notrun { background: #334155; color: #cbd5e1; }
+.gds-status--na { background: #1e293b; color: #94a3b8; border: 1px solid #475569; }
+.gds-status--unavailable { background: #451a03; color: #fdba74; }
+
+.gds-violations-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: #cbd5e1;
+  margin-bottom: 0.4rem;
+}
+
+.gds-violations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.gds-violation-item {
+  text-align: left;
+  background: #171525;
+  border: 1px solid #7f1d1d;
+  border-radius: 6px;
+  padding: 0.45rem 0.55rem;
+  color: #f8fafc;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.gds-violation-item:hover {
+  border-color: #ef4444;
+  background: #23192c;
+}
+
+.gds-violation-item--active {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 1px #38bdf8;
+}
+
+.gds-violation-item__head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.2rem;
+}
+
+.gds-rule-chip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fca5a5;
+}
+
+.gds-layer-chip {
+  font-size: 0.68rem;
+  color: #93c5fd;
+  font-weight: 700;
+}
+
+.gds-violation-item__desc { font-size: 0.74rem; font-weight: 600; }
+.gds-violation-item__meas { font-size: 0.7rem; color: #fde68a; margin-top: 0.15rem; }
+.gds-violation-item__fix { font-size: 0.69rem; color: #86efac; margin-top: 0.15rem; }
+
+.gds-devices-box {
+  margin-top: 0.65rem;
+  background: #131c31;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  padding: 0.45rem;
+  font-size: 0.72rem;
+}
+
+.gds-device-row {
+  margin-top: 0.2rem;
+  color: #cbd5e1;
+}
+
+.gds-export-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-top: 0.65rem;
+}
+
+.gds-empty-note {
+  font-size: 0.76rem;
+  color: #86efac;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: 6px;
+  padding: 0.5rem;
+}
+
+/* ─── Cross-Section Explorer ─────────────────────────────────────────────── */
+.gds-xsec-disclaimer {
+  font-size: 0.72rem;
+  color: #fed7aa;
+  background: rgba(124, 45, 18, 0.35);
+  border: 1px solid #9a3412;
+  border-radius: 6px;
+  padding: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.gds-xsec-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.gds-xsec-row {
+  text-align: left;
+  background: #131c31;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  padding: 0.45rem 0.55rem;
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+.gds-xsec-row--absent { opacity: 0.65; }
+.gds-xsec-row--selected { background: #172554; border-color: #38bdf8; }
+
+.gds-xsec-row__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.gds-xsec-row__meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: #94a3b8;
+  margin-top: 0.2rem;
+}
+
+.gds-xsec-row__role {
+  font-size: 0.69rem;
+  color: #cbd5e1;
+  margin-top: 0.2rem;
+}
+
+.gds-xsec-badge {
+  font-size: 0.64rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
+.gds-xsec-substrate {
+  background: #334155;
+  color: #e2e8f0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 0.55rem;
+  border-radius: 6px;
+  margin-top: 0.25rem;
+}
+
+/* ─── Non-Shifting Floating Toast & Modal ───────────────────────────────── */
+.gds-toast {
+  position: absolute;
+  bottom: 0.85rem;
+  right: 0.85rem;
+  z-index: 40;
+  background: #0f172a;
+  border: 1px solid #38bdf8;
+  color: #e0f2fe;
+  padding: 0.48rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.77rem;
+  font-weight: 600;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+  max-width: 360px;
+  pointer-events: none;
+}
+
+.gds-modal::backdrop {
+  background: rgba(2, 6, 23, 0.78);
+}
+
+.gds-studio :focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+.gds-modal[open] {
+  margin: auto;
+  padding: 0;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  box-shadow: 0 20px 30px -5px rgba(0, 0, 0, 0.6);
+  width: 92%;
+  max-width: 740px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #e2e8f0;
+}
+
+.gds-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: #131c31;
+  border-bottom: 1px solid #1e293b;
+}
+
+.gds-modal__header h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.gds-modal__body {
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.gds-modal__pre {
+  margin: 0;
+  background: #020617;
+  border: 1px solid #1e293b;
+  color: #e2e8f0;
+  padding: 0.85rem;
+  border-radius: 8px;
+  overflow: auto;
+  max-height: 55vh;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.gds-modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.7rem 1rem;
+  background: #111827;
+  border-top: 1px solid #1e293b;
+}
+
+/* ─── Responsive Breakpoints (1920, 1440, 1024 desktop & 390 mobile) ──── */
+@media (max-width: 1280px) {
+  .gds-workspace,
+  .gds-studio--embedded .gds-workspace {
+    grid-template-columns: 205px 1fr 270px;
+  }
+}
+
+@media (max-width: 1080px) {
+  .gds-workspace,
+  .gds-studio--embedded .gds-workspace {
+    grid-template-columns: 185px 1fr 245px;
+  }
+}
+
+@media (max-width: 860px) {
+  .gds-studio {
+    height: auto;
+    overflow: visible;
+  }
+  .gds-studio--embedded {
+    height: auto;
+    max-height: none;
+    overflow: hidden;
+  }
+  .gds-workspace,
+  .gds-studio--embedded .gds-workspace {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+  .gds-canvas-wrap {
+    order: 0;
+    min-height: 360px;
+    height: 430px;
+  }
+  .gds-sidebar-right {
+    order: 1;
+    border-left: none;
+    border-top: 1px solid #1e293b;
+  }
+  .gds-sidebar-left {
+    order: 2;
+    border-right: none;
+    border-top: 1px solid #1e293b;
+  }
+}
+
+/* ─── CMP Windowed Density Summary & Controls inside Verification Panel ─── */
+.gds-cmp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.55rem 0.6rem;
+  border-radius: 6px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  font-size: 0.72rem;
+}
+
+.gds-cmp-card__hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  color: #e2e8f0;
+}
+
+.gds-cmp-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  color: #cbd5e1;
+}
+
+.gds-cmp-tag {
+  padding: 0.08rem 0.36rem;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
+.gds-cmp-tag.pass {
+  background: #064e3b;
+  color: #6ee7b7;
+}
+
+.gds-cmp-tag.fail {
+  background: #7f1d1d;
+  color: #fecaca;
+}
+
+.gds-cmp-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+.gds-studio.gds-studio--fullscreen {
+  height: 100dvh;
+  min-height: 0;
+}
+
+@media (max-width: 860px) {
+  .gds-studio--fullscreen .gds-workspace {
+    flex: 0 0 auto;
+  }
+
+  .gds-studio.gds-studio--fullscreen {
+    overflow-y: auto;
+  }
+}
+
+/* Phones: let the toolbar brand badges wrap instead of widening the page. */
+@media (max-width: 600px) {
+  .gds-toolbar__brand {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+}

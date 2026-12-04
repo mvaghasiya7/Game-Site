@@ -507,6 +507,29 @@ export default function KingdomPage({ isExploreMode = false }) {
               </div>
             )}
 
+            {kingdom.id === 'gds' && (
+              <div className="kingdom-external-lab-card" data-testid="gds-studio-banner">
+                <div className="kingdom-external-lab-info">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
+                    <h3>💾 GDS Tape-Out Studio</h3>
+                    <span className="badge badge--available">Layout Editor &amp; Physical Verification</span>
+                  </div>
+                  <p>
+                    Edit mask geometry, import and export binary GDSII, and run merged-region DRC, label-based LVS, per-etch-stage antenna checks and CMP density with dummy fill.
+                  </p>
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <Link
+                    to={isExplore ? '/explore/studio/gds' : '/studio/gds'}
+                    className="btn btn--primary"
+                    data-testid="launch-gds-studio-btn"
+                  >
+                    💾 Launch GDS Studio
+                  </Link>
+                </div>
+              </div>
+            )}
+
             {/* Progress bar in normal mode */}
             {!isExplore && (
               <div className="kingdom-page__progress-section">
