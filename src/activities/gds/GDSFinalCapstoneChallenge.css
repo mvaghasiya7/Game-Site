@@ -1,0 +1,170 @@
+.gds-capstone-challenge {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.gds-trophy-banner {
+  border-color: #d97706;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+}
+
+.gds5-banner-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.55rem;
+}
+
+.gds5-banner-title {
+  margin: 0;
+  color: #78350f;
+}
+
+.gds5-edu-badge {
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #d97706;
+  color: #b45309;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.gds5-banner-desc {
+  margin: 0;
+  color: #78350f;
+}
+
+.gds5-checklist-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.gds5-hdr-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.gds5-progress-pill {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.gds5-reset-btn {
+  padding: 0.32rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gds5-bug-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0.6rem;
+}
+
+.gds5-bug-item {
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  border: 1px solid #cbd5e1;
+}
+
+.gds5-bug-item.open {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #7f1d1d;
+}
+
+.gds5-bug-item.fixed {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #14532d;
+}
+
+.gds5-bug-title {
+  font-weight: 700;
+}
+
+.gds5-bug-hint {
+  margin-top: 0.25rem;
+  font-size: 0.74rem;
+  color: #991b1b;
+}
+
+.gds5-unavailable-bar {
+  margin-top: 0.85rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 8px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #78350f;
+  font-size: 0.8rem;
+}
+
+.gds5-studio-shell {
+  width: 100%;
+}
+
+.gds5-export-box {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  padding: 0.9rem;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+}
+
+.gds5-verify-export-btn {
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.gds5-verify-export-btn.verified {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+}
+
+.gds5-export-msg {
+  font-size: 0.82rem;
+  color: #334155;
+  font-weight: 600;
+}
+
+/* Narrow screens: let the long verify label wrap inside the lesson card (the shared .btn is nowrap). */
+@media (max-width: 600px) {
+  .gds-capstone-challenge .gds5-bug-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gds-capstone-challenge .btn--lg {
+    white-space: normal;
+    max-width: 100%;
+    text-align: center;
+  }
+}

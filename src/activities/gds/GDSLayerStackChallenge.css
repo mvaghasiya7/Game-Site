@@ -1,0 +1,237 @@
+.gds-stack-challenge {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.gds3-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.gds3-sub {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.84rem;
+  color: #475569;
+}
+
+.gds3-exp-toggle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.gds3-pill-btn {
+  padding: 0.34rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.gds3-pill-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.gds3-pill-btn:focus-visible,
+.gds3-fit-btn:focus-visible,
+.gds3-text-input:focus-visible {
+  outline: 2px solid var(--color-primary, #7c3aed);
+  outline-offset: 1px;
+}
+
+.gds3-pill-btn.active {
+  background: var(--color-primary, #7c3aed);
+  border-color: var(--color-primary-light, #6d28d9);
+  color: #ffffff;
+}
+
+.gds3-pill-btn.active.warn {
+  background: #b91c1c;
+  border-color: #991b1b;
+  color: #ffffff;
+}
+
+.gds3-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+
+@media (max-width: 860px) {
+  .gds3-split-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.gds3-canvas-pane {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0b1120;
+}
+
+.gds3-layer-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.45rem 0.65rem;
+  background: #0f172a;
+  border-bottom: 1px solid #1e293b;
+}
+
+.gds3-layer-chip {
+  padding: 0.2rem 0.5rem;
+  border-radius: 5px;
+  border: 1px solid #334155;
+  border-left-width: 4px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gds3-layer-chip.on {
+  background: #1e293b;
+  color: #f8fafc;
+}
+
+.gds3-layer-chip.off {
+  background: #0b1120;
+  color: #64748b;
+  opacity: 0.6;
+}
+
+.gds3-fit-btn {
+  margin-left: auto;
+  padding: 0.2rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-size: 0.73rem;
+  cursor: pointer;
+}
+
+.gds3-svg-wrap {
+  height: 310px;
+  width: 100%;
+}
+
+.gds3-lvs-live-box {
+  padding: 0.65rem 0.85rem;
+  background: #f8fafc;
+  border-top: 1px solid #cbd5e1;
+  color: #0f172a;
+  font-size: 0.81rem;
+}
+
+.gds3-lvs-status--pass {
+  color: #15803d;
+}
+
+.gds3-lvs-status--fail {
+  color: #b91c1c;
+}
+
+.gds3-xsec-host {
+  background: #0b1120;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 0.75rem;
+  max-height: 410px;
+  overflow-y: auto;
+}
+
+.gds3-table-title {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.95rem;
+  color: #0f172a;
+}
+
+.gds3-table-scroll {
+  overflow-x: auto;
+}
+
+.gds3-layer-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  color: #1e293b;
+}
+
+.gds3-layer-table th,
+.gds3-layer-table td {
+  padding: 0.5rem 0.65rem;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}
+
+.gds3-layer-table th {
+  background: #f1f5f9;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.gds3-layer-table tr.highlight td {
+  background: #eff6ff;
+}
+
+.gds3-inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-top: 0.65rem;
+}
+
+.gds3-input-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.9rem;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.gds3-text-input {
+  padding: 0.5rem 0.75rem;
+  border-radius: 7px;
+  border: 1px solid #94a3b8;
+  font-size: 0.92rem;
+  font-weight: 700;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+/* Narrow screens: let the long verify label wrap inside the lesson card (the shared .btn is nowrap). */
+@media (max-width: 600px) {
+  .gds-stack-challenge .gds3-inputs-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gds-stack-challenge .btn--lg {
+    white-space: normal;
+    max-width: 100%;
+    text-align: center;
+  }
+}

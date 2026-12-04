@@ -1,0 +1,352 @@
+.gds-prep-challenge {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.gds4-sim-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.gds4-sub {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.84rem;
+  color: #475569;
+}
+
+.gds4-status-pill {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.gds4-status-pill.pass {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.gds4-status-pill.fail {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+.gds4-sim-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+
+@media (max-width: 840px) {
+  .gds4-sim-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.gds4-svg-box {
+  background: #0b1120;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 0.75rem;
+  display: flex;
+  align-items: center;
+}
+
+.gds4-svg-box svg {
+  min-height: 128px;
+}
+
+.gds4-controls-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.9rem;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+}
+
+.gds4-ctrl-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.gds4-btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.gds4-mode-btn {
+  text-align: left;
+  padding: 0.5rem 0.7rem;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 0.81rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gds4-mode-btn.active {
+  background: #2563eb;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.gds4-split-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 7px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  font-size: 0.8rem;
+  color: #1e3a8a;
+}
+
+.gds4-eval-readout {
+  padding: 0.65rem 0.75rem;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  font-size: 0.8rem;
+  color: #1e293b;
+  line-height: 1.45;
+}
+
+.gds4-calc-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.gds4-number-input {
+  width: 150px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 7px;
+  border: 1px solid #94a3b8;
+  font-size: 0.96rem;
+  font-weight: 700;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.gds4-limit-note {
+  font-size: 0.82rem;
+  color: #475569;
+}
+
+.gds4-cmp-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
+}
+
+.gds4-cmp-layer-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.gds4-cmp-select {
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid #94a3b8;
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.gds4-cmp-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.gds4-cmp-btn {
+  padding: 0.36rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gds4-cmp-btn:hover {
+  border-color: #0284c7;
+  background: #f0f9ff;
+}
+
+.gds4-cmp-btn--primary {
+  background: #0284c7;
+  border-color: #0369a1;
+  color: #ffffff;
+}
+
+.gds4-cmp-btn--primary:hover {
+  background: #0369a1;
+}
+
+.gds4-cmp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(260px, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+
+@media (max-width: 880px) {
+  .gds4-cmp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.gds4-cmp-canvas-box {
+  background: #0b1120;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.gds4-cmp-canvas-hint {
+  font-size: 0.74rem;
+  color: #cbd5e1;
+  text-align: center;
+}
+
+.gds4-cmp-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+}
+
+.gds4-cmp-section-hdr {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.gds4-cmp-heatmap {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.gds4-cmp-win-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.32rem 0.25rem;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.gds4-cmp-win-cell.low_density {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+.gds4-cmp-win-cell.high_density {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #991b1b;
+}
+
+.gds4-cmp-win-cell.pass {
+  background: #dcfce7;
+  border-color: #22c55e;
+  color: #14532d;
+}
+
+.gds4-cmp-win-cell.selected {
+  box-shadow: 0 0 0 2px #0284c7;
+}
+
+.gds4-cmp-pill {
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.gds4-cmp-pill.low_density {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.gds4-cmp-pill.high_density {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.gds4-cmp-pill.pass {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.gds4-cmp-drc-alert {
+  padding: 0.55rem 0.7rem;
+  border-radius: 7px;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.gds4-cmp-edu-box {
+  padding: 0.6rem 0.7rem;
+  border-radius: 7px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+/* Narrow screens: let the long verify label wrap inside the lesson card (the shared .btn is nowrap). */
+@media (max-width: 600px) {
+  .gds-prep-challenge .btn--lg {
+    white-space: normal;
+    max-width: 100%;
+    text-align: center;
+  }
+}

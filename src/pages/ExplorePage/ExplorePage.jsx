@@ -256,6 +256,13 @@ export default function ExplorePage() {
                     </Link>
                   </div>
                 )}
+                {k.id === 'gds' && (
+                  <div className="explore-kingdom-card__studio-badge" style={{ marginTop: '0.35rem' }}>
+                    <Link to="/explore/studio/gds" data-testid="explore-gds-studio-badge">
+                      💾 GDS Tape-Out Studio Available ›
+                    </Link>
+                  </div>
+                )}
 
                 {/* 5 Lessons List */}
                 <div className="explore-kingdom-card__lessons">

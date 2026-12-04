@@ -15,7 +15,7 @@
  *   - CTS: Clock Tree Studio (clock skew analyzer, buffer trees, propagated latency)
  *   - Routing: Routing Studio (multi-metal routing, SPEF parasitics, Elmore delay)
  *   - Filler Cells: Physical Sign-Off Studio (decap budgeting, CMP dummy metal fill, DRC)
- *   - GDS: GDS Tape-Out Studio (GDSII/OASIS streamout, golden DRC/LVS, tape-out sign-off)
+ *   - GDS: GDS Tape-Out Studio (layout editor, binary GDSII I/O, DRC, LVS, antenna, CMP sign-off)
  */
 
 import React, { useState, useMemo } from 'react';
@@ -27,6 +27,7 @@ import { isStudioUnlocked } from '../../logic/progressionEngine.js';
 import FloorplanStudioPage from '../FloorplanStudioPage/FloorplanStudioPage.jsx';
 import CTSStudioPage from '../CTSStudioPage/CTSStudioPage.jsx';
 import RoutingStudioPage from '../RoutingStudioPage/RoutingStudioPage.jsx';
+import GDSStudioPage from '../GDSStudioPage/GDSStudioPage.jsx';
 import './KingdomStudioPage.css';
 
 export default function KingdomStudioPage() {
@@ -43,7 +44,7 @@ export default function KingdomStudioPage() {
   const currentRtlTab = searchParams.get('tab') || 'fundamentals';
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // Physical Sign-Off state (for filler-cells and gds studios)
+  // Physical Sign-Off state (for the filler-cells studio)
   const [signoffRunning, setSignoffRunning] = useState(false);
   const [signoffCompleted, setSignoffCompleted] = useState(false);
   const [signoffLogs, setSignoffLogs] = useState([]);
@@ -89,7 +90,7 @@ export default function KingdomStudioPage() {
     }
   };
 
-  // Run sign-off simulation for filler-cells or gds
+  // Run sign-off simulation for filler-cells
   const handleRunSignoff = () => {
     setSignoffRunning(true);
     setSignoffCompleted(false);
@@ -98,23 +99,14 @@ export default function KingdomStudioPage() {
       `[CAD ENGINE] Loading design database for kingdom: ${kingdom.name}...`,
     ]);
 
-    const steps =
-      kingdomId === 'gds'
-        ? [
-            'Compiling DEF/LEF physical layout into OASIS streamout hierarchy...',
-            'Validating GDSII layer map and polygon boundaries across 8 metal layers...',
-            'Executing Golden DRC (Design Rule Check) clearance rules... PASS (0 violations)',
-            'Running Golden LVS (Layout vs Schematic) device extraction... PASS (Netlist matched)',
-            'Generating MD5 fabrication checksum and Tape-Out Release Package... READY!',
-          ]
-        : [
-            'Scanning empty placement sites across core rows...',
-            'Inserting non-functional standard filler cells (FILL1, FILL2, FILL4, FILL8)...',
-            'Ensuring continuous N-well and P-well tap substrate continuity... PASS',
-            'Budgeting decoupling capacitor (DECAP) cells for transient IR drop stability...',
-            'Synthesizing chemical-mechanical polishing (CMP) dummy metal fill patterns... PASS (Density 42%)',
-            'Running antenna ratio verification and diode protection clamp analysis... PASS (0 violations)',
-          ];
+    const steps = [
+      'Scanning empty placement sites across core rows...',
+      'Inserting non-functional standard filler cells (FILL1, FILL2, FILL4, FILL8)...',
+      'Ensuring continuous N-well and P-well tap substrate continuity... PASS',
+      'Budgeting decoupling capacitor (DECAP) cells for transient IR drop stability...',
+      'Synthesizing chemical-mechanical polishing (CMP) dummy metal fill patterns... PASS (Density 42%)',
+      'Running antenna ratio verification and diode protection clamp analysis... PASS (0 violations)',
+    ];
 
     steps.forEach((step, idx) => {
       setTimeout(() => {
@@ -235,6 +227,13 @@ export default function KingdomStudioPage() {
             {studio.componentType === 'routing' && (
               <div className="kingdom-studio-fullscreen-mount">
                 <RoutingStudioPage isExploreMode={isExplore} />
+              </div>
+            )}
+
+            {/* 1d. GDS Tape-Out Studio (real layout editor, DRC, LVS, antenna, CMP, GDSII I/O) */}
+            {studio.componentType === 'gds' && (
+              <div className="kingdom-studio-fullscreen-mount">
+                <GDSStudioPage embedded={true} isExploreMode={isExplore} />
               </div>
             )}
 
